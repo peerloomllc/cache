@@ -1859,8 +1859,14 @@ const STORAGE_META   = 'cache-v1-meta';  // salt (non-secret, public)
     }
   });
 })();
-const APP_VERSION = '1.10.2';
+const APP_VERSION = '1.11';
 const CHANGELOG = [
+  { version: '1.11', items: [
+    'New Liquidity tab: see how much cash, liquid investments and available credit you can tap right now, plan a lump-sum draw or monthly burn over 12 to 36 months and stress-test BTC or stock drops with LTV warnings. Supports Cash Only vs. Card + Cash mode, 0% promo APR end dates, cash advance limits and fees, linked Life Insurance policy loans and BTC IRA auto-exclusion',
+    'Dynamic BLOC credit limits: BTC-backed loans with collateral now default to a 50% max LTV credit limit in the Liquidity tab, so available borrowing updates live with BTC/USD price, collateral and drawn balance (with per-loan LTV overrides and optional hard dollar caps)',
+    'Header and mobile layout refresh: slimmed centered header with Net Worth and BTC price, Last saved moved to the bottom bar, collapsible credit card promo/cash advance drawer and stacked mobile cards on Cash Flow',
+    'Calculation fixes: included collateralized BTC in Forecast Models, stopped double-counting imported revolving debt in Cash Flow, fixed non-USD currency conversions across BTC LTV / snapshots / forecast / exports, updated forecast debit order to cash then stocks then retirement, stopped BTC loan auto-balance from overwriting manual balances and plotted negative net worth below zero on the Snapshot chart',
+  ]},
   { version: '1.10.2', items: [
     'Fonts and charts are now built into the app, so opening it no longer contacts Google Fonts or an outside server. Everything looks and works the same',
     'Credit cards and BTC-backed loans at 0% interest, such as promotional balance-transfer cards, now appear in the Revolving Interest by Account and by Category tables on the Cash Flow tab. They were previously left out because they had no interest cost',
