@@ -450,7 +450,7 @@
   body[data-privacy="on"] .cf-table td.r,
   body[data-privacy="on"] .cf-table td.cf-amt-cell,
   body[data-privacy="on"] .cf-rec-section-total,
-  body[data-privacy="on"] .fc-table tbody td:not(:first-child),
+  body[data-privacy="on"] #view-forecast .fc-table tbody td:not(:first-child),
   body[data-privacy="on"] .fc-tooltip,
   body[data-privacy="on"] .liq-blur,
   body[data-privacy="on"] .liq-chart-wrap,
@@ -793,6 +793,8 @@
     .liq-summary-strip{grid-template-columns:1fr 1fr;padding:12px 14px;gap:10px}
     .liq-chart-wrap{height:260px;padding:12px 12px 10px}
     .liq-input-sm,.liq-input-xs{width:auto !important;max-width:60%;min-width:90px}
+    .liq-plan-table td:last-child{justify-content:space-between;padding-top:6px}
+    .liq-plan-table td:last-child:before{display:inline}
     /* Holdings: compact on mobile */
     .holdings-section{padding:0 10px 10px 20px}
     .holdings-table input{font-size:14px;padding:2px 4px}
@@ -1552,7 +1554,7 @@
     <div class="liq-controls">
       <div class="liq-ctrl-group">
         <div class="liq-ctrl-label"><span>Need Amount ($)</span></div>
-        <input class="fc-input" type="number" step="500" min="0" id="liq-target-amount" value="25000" oninput="updateLiquidityPlanner('targetAmount', this.value)">
+        <input class="fc-input liq-blur" type="number" step="500" min="0" id="liq-target-amount" value="25000" oninput="updateLiquidityPlanner('targetAmount', this.value)">
       </div>
       <div class="liq-ctrl-group" style="flex:1 1 auto">
         <div class="liq-ctrl-label"><span>Draw Strategy</span></div>
@@ -1561,7 +1563,7 @@
     </div>
     <div class="liq-summary-strip" id="liq-plan-summary"></div>
     <div class="fc-table-wrap">
-      <table class="fc-table">
+      <table class="fc-table liq-plan-table">
         <thead><tr>
           <th>Source</th>
           <th>Tier</th>
@@ -1586,11 +1588,11 @@
       </div>
       <div class="liq-ctrl-group" id="liq-fc-repay-wrap">
         <div class="liq-ctrl-label"><span>Monthly Repayment ($)</span></div>
-        <input class="fc-input" type="number" step="100" min="0" id="liq-monthly-repay" value="1000" oninput="updateLiquidityPlanner('monthlyRepayment', this.value)">
+        <input class="fc-input liq-blur" type="number" step="100" min="0" id="liq-monthly-repay" value="1000" oninput="updateLiquidityPlanner('monthlyRepayment', this.value)">
       </div>
       <div class="liq-ctrl-group" id="liq-fc-burn-wrap" style="display:none">
         <div class="liq-ctrl-label"><span>Monthly Burn ($)</span></div>
-        <input class="fc-input" type="number" step="100" min="0" id="liq-monthly-burn" value="5000" oninput="updateLiquidityPlanner('monthlyBurn', this.value)">
+        <input class="fc-input liq-blur" type="number" step="100" min="0" id="liq-monthly-burn" value="5000" oninput="updateLiquidityPlanner('monthlyBurn', this.value)">
       </div>
       <div class="liq-ctrl-group">
         <div class="liq-ctrl-label"><span>Horizon</span></div>
@@ -6320,11 +6322,11 @@ function buildLiquidityTab() {
         if (src.cat === 'btc-loan') {
           const ltvVal = (ov.maxLtvPct !== undefined && ov.maxLtvPct !== '') ? ov.maxLtvPct : '';
           limitCell = `<div style="display:flex;gap:4px;justify-content:flex-end;flex-wrap:wrap">
-            <input class="fc-input liq-input-sm" type="number" min="0" step="500" placeholder="Limit ($)" value="${escHtml(String(limVal))}" oninput="updateLiquidityCreditLimit('${src.cat}','${src.id}',this.value)">
+            <input class="fc-input liq-input-sm liq-blur" type="number" min="0" step="500" placeholder="Limit ($)" value="${escHtml(String(limVal))}" oninput="updateLiquidityCreditLimit('${src.cat}','${src.id}',this.value)">
             <input class="fc-input liq-input-xs" type="number" min="0" max="100" step="5" placeholder="Max LTV %" value="${escHtml(String(ltvVal))}" title="Optional max LTV % against collateral" oninput="updateLiquidityOverride('${src.id}','maxLtvPct',this.value)">
           </div>`;
         } else {
-          limitCell = `<input class="fc-input liq-input-sm" type="number" min="0" step="500" placeholder="Credit Limit ($)" value="${escHtml(String(limVal))}" oninput="updateLiquidityCreditLimit('${src.cat}','${src.id}',this.value)">`;
+          limitCell = `<input class="fc-input liq-input-sm liq-blur" type="number" min="0" step="500" placeholder="Credit Limit ($)" value="${escHtml(String(limVal))}" oninput="updateLiquidityCreditLimit('${src.cat}','${src.id}',this.value)">`;
         }
         aprCell = `<span class="fc-ro">${src.apr.toFixed(2)}%</span>`;
       }
@@ -6363,13 +6365,13 @@ function buildLiquidityTab() {
              <option value="">- Select Asset -</option>
              ${assetOptions.map(o => `<option value="${o.id}"${o.id === ex.linkedId ? ' selected' : ''}>${escHtml(o.label)}</option>`).join('')}
            </select>`
-        : `<input class="fc-input liq-input-sm" type="number" min="0" step="500" placeholder="Drawn ($)" value="${escHtml(String(ex.drawn || ''))}" title="Current balance already drawn" oninput="updateLiquidityExtra('${ex.id}','drawn',this.value)">`;
+        : `<input class="fc-input liq-input-sm liq-blur" type="number" min="0" step="500" placeholder="Drawn ($)" value="${escHtml(String(ex.drawn || ''))}" title="Current balance already drawn" oninput="updateLiquidityExtra('${ex.id}','drawn',this.value)">`;
       const capInput = isAssetMode
         ? `<div style="display:flex;gap:4px;justify-content:flex-end;flex-wrap:wrap">
              <input class="fc-input liq-input-xs" type="number" min="0" max="100" step="5" placeholder="Max LTV %" value="${escHtml(String(ex.maxLtvPct || ''))}" oninput="updateLiquidityExtra('${ex.id}','maxLtvPct',this.value)">
-             <input class="fc-input liq-input-xs" type="number" min="0" step="500" placeholder="Drawn ($)" value="${escHtml(String(ex.drawn || ''))}" title="Existing loan against this asset" oninput="updateLiquidityExtra('${ex.id}','drawn',this.value)">
+             <input class="fc-input liq-input-xs liq-blur" type="number" min="0" step="500" placeholder="Drawn ($)" value="${escHtml(String(ex.drawn || ''))}" title="Existing loan against this asset" oninput="updateLiquidityExtra('${ex.id}','drawn',this.value)">
            </div>`
-        : `<input class="fc-input liq-input-sm" type="number" min="0" step="500" placeholder="Limit ($)" value="${escHtml(String(ex.limit || ''))}" oninput="updateLiquidityExtra('${ex.id}','limit',this.value)">`;
+        : `<input class="fc-input liq-input-sm liq-blur" type="number" min="0" step="500" placeholder="Limit ($)" value="${escHtml(String(ex.limit || ''))}" oninput="updateLiquidityExtra('${ex.id}','limit',this.value)">`;
 
       srcHtml.push(`<tr class="fc-extra-row">
         <td data-label="Facility"><input type="text" class="fc-extra-name" id="liq-extra-name-${ex.id}" placeholder="e.g. Policy Loan, Margin" value="${escHtml(ex.name || '')}" oninput="updateLiquidityExtra('${ex.id}','name',this.value)"></td>
