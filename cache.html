@@ -59,37 +59,32 @@
   body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(168,208,141,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(168,208,141,.025) 1px,transparent 1px);background-size:40px 40px;pointer-events:none;z-index:0}
 
   /* ── HEADER ── */
-  header{position:fixed;top:0;left:0;right:0;z-index:50;border-bottom:1px solid var(--border);padding:28px 48px 24px;display:flex;align-items:flex-end;justify-content:space-between;background:var(--header-bg,linear-gradient(180deg,#0d0f0e,#141714))}
-  .header-left h1{font-family:var(--serif);font-size:40px;font-weight:400;letter-spacing:-.5px;line-height:1}
+  header{position:fixed;top:0;left:0;right:0;z-index:55;border-bottom:1px solid var(--border);padding:12px 48px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px;background:var(--header-bg,linear-gradient(180deg,#0d0f0e,#141714))}
+  .header-left h1{font-family:var(--serif);font-size:34px;font-weight:400;letter-spacing:-.5px;line-height:1}
   .header-left h1 span{color:var(--accent);font-style:italic}
-  .header-left .subtitle{margin-top:6px;font-family:var(--mono);font-size:15px;color:var(--text-dim);letter-spacing:2px;text-transform:uppercase}
-  .header-right{text-align:right}
-  .net-worth-label{font-family:var(--mono);font-size:14px;letter-spacing:2px;text-transform:uppercase;color:var(--text-dim);margin-bottom:4px}
-  .net-worth-value{font-family:var(--serif);font-size:45px;letter-spacing:-1px;color:var(--accent);text-shadow:0 0 40px rgba(168,208,141,.3);transition:all .4s}
+  .header-center{text-align:center}
+  .header-right{justify-self:end;display:flex;flex-direction:column;align-items:center;gap:5px}
+  .net-worth-value{font-family:var(--serif);font-size:40px;line-height:1.05;letter-spacing:-1px;color:var(--accent);text-shadow:0 0 40px rgba(168,208,141,.3);transition:all .4s}
   .net-worth-value.negative{color:var(--red);text-shadow:0 0 40px rgba(224,112,112,.3)}
   .net-worth-value.sats{color:var(--btc);text-shadow:0 0 40px rgba(247,147,26,.3)}
-  .nw-unit-toggle{display:inline-flex;background:var(--surface2);border:1px solid var(--border);border-radius:3px;overflow:hidden;margin-top:6px}
+  .nw-unit-toggle{display:inline-flex;background:var(--surface2);border:1px solid var(--border);border-radius:3px;overflow:hidden}
   .nw-unit-toggle .unit-btn[disabled]{opacity:.35;cursor:not-allowed}
   body[data-display-unit="sats"] .s-value.assets{color:var(--btc)}
   body[data-display-unit="sats"] .section-total.asset{color:var(--btc)}
-  .last-updated{font-family:var(--mono);font-size:14px;color:var(--text-dim);margin-top:4px}
+  .btc-pill{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:2px 10px;border-radius:14px;background:var(--btc-glow);border:1px solid rgba(247,147,26,.28)}
+  .btc-logo{font-size:14px;color:var(--btc);line-height:1}
+  .btc-price-val{font-family:var(--mono);font-size:13px;font-weight:500;color:var(--btc);line-height:1.2}
+  .btc-price-val.loading{color:var(--text-dim);animation:pulse 1.5s ease-in-out infinite}
 
-  /* ── SUMMARY BAR ── */
-  .summary-bar{position:fixed;top:0;left:0;right:0;z-index:50;display:grid;grid-template-columns:1fr 1fr 1fr;border-bottom:1px solid var(--border);background:var(--surface)}
-  .summary-item{padding:16px 32px;border-right:1px solid var(--border);display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px}
+  /* ── SUMMARY BAR (scrolls with Ledger & Charts) ── */
+  .summary-bar-wrap{position:relative;z-index:10;max-width:1400px;margin:0 auto;padding:18px 32px 0}
+  .summary-bar{display:grid;grid-template-columns:1fr 1fr 1fr;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);overflow:hidden}
+  .summary-item{padding:14px 24px;border-right:1px solid var(--border);display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px}
   .summary-item:last-child{border-right:none}
-  .s-label{font-family:var(--mono);font-size:14px;letter-spacing:2px;text-transform:uppercase;color:var(--text-dim)}
-  .s-value{font-family:var(--mono);font-size:28px;font-weight:500}
+  .s-label{font-family:var(--mono);font-size:13px;letter-spacing:1.8px;text-transform:uppercase;color:var(--text-dim)}
+  .s-value{font-family:var(--mono);font-size:26px;font-weight:500}
   .s-value.assets{color:var(--accent)} .s-value.liabilities{color:var(--red)} .s-value.ratio{color:var(--gold)}
 
-  /* ── BTC TICKER BAR ── */
-  .btc-bar{position:fixed;top:0;left:0;right:0;z-index:55;display:flex;flex-direction:column;align-items:center;padding:6px 32px 4px;border-bottom:1px solid var(--border);background:var(--bar-bg,#0d0f0e)}
-  .btc-bar-left{display:flex;align-items:center;gap:12px}
-  .btc-logo{font-size:18px;color:var(--btc)}
-  .btc-price-label{font-family:var(--mono);font-size:14px;letter-spacing:2px;text-transform:uppercase;color:var(--text-dim)}
-  .btc-price-val{font-family:var(--mono);font-size:19px;font-weight:500;color:var(--btc)}
-  .btc-price-val.loading{color:var(--text-dim);animation:pulse 1.5s ease-in-out infinite}
-  .btc-bar-right{font-family:var(--mono);font-size:13px;color:var(--text-dim);display:flex;align-items:center;gap:8px;margin-top:2px}
   @keyframes pulse{0%,100%{opacity:.4}50%{opacity:1}}
   @keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
 
@@ -101,7 +96,7 @@
   .view{display:none} .view.active{display:block}
 
   /* ── MAIN LEDGER ── */
-  .main{position:relative;z-index:10;display:grid;grid-template-columns:1fr 1fr;gap:24px;max-width:1400px;margin:0 auto;padding:40px 32px 100px}
+  .main{position:relative;z-index:10;display:grid;grid-template-columns:1fr 1fr;gap:24px;max-width:1400px;margin:0 auto;padding:20px 32px 100px}
 
   /* ── SECTION ── */
   .section{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;animation:fadeUp .4s ease both}
@@ -288,7 +283,7 @@
   .nw-bar-fill-liab{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,var(--red-dim),var(--red));border-radius:3px;transition:width .5s;opacity:.6}
 
   /* ── CHARTS VIEW ── */
-  .charts-grid{position:relative;z-index:10;display:grid;grid-template-columns:1fr 1fr;gap:24px;max-width:1400px;margin:0 auto;padding:40px 32px 100px}
+  .charts-grid{position:relative;z-index:10;display:grid;grid-template-columns:1fr 1fr;gap:24px;max-width:1400px;margin:0 auto;padding:20px 32px 100px}
   .chart-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;animation:fadeUp .4s ease both}
   .chart-card.wide{grid-column:1/-1}
   .chart-card:nth-child(1){animation-delay:.05s}.chart-card:nth-child(2){animation-delay:.1s}
@@ -398,7 +393,7 @@
   .fc-pill-wrap{display:inline-flex;align-items:center;gap:6px}
   .fc-pill{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:14px;color:var(--text-muted);background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:7px 14px;cursor:pointer;transition:all .15s;white-space:nowrap}
   .fc-pill:hover{color:var(--text);border-color:var(--text-dim)}
-  .fc-pill.active{color:var(--text);border-color:var(--accent-dim);background:var(--surface2)}
+  .fc-pill.active{color:var(--accent);border-color:var(--accent);background:var(--accent-glow);font-weight:500}
   .fc-pill-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
   .fc-pill-action{font-family:var(--mono);font-size:13px;color:var(--text-dim);background:var(--surface);border:1px solid var(--border);border-radius:50%;width:30px;height:30px;padding:0;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:all .15s;flex-shrink:0}
   .fc-pill-action:hover{color:var(--text);border-color:var(--text-dim);background:var(--surface2)}
@@ -460,12 +455,37 @@
     user-select:none;
   }
 
+  /* ── CREDIT CARD COLLAPSIBLE PROMO & CASH ADVANCE DRAWER ── */
+  .cc-adv-wrap{grid-column:1/-1;margin-top:2px}
+  .cc-adv-toggle{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;background:rgba(255,255,255,.02);border:1px dashed var(--border-light);border-radius:4px;color:var(--text-muted);font-family:var(--mono);font-size:13px;cursor:pointer;text-align:left;transition:border-color .15s,color .15s}
+  .cc-adv-toggle:hover{border-color:var(--accent-dim);color:var(--text)}
+  .cc-adv-chip{color:var(--gold);font-size:12px;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .cc-adv-drawer{display:none;grid-template-columns:1fr 1fr 1fr;gap:8px 12px;padding-top:10px}
+  .cc-adv-drawer.open{display:grid}
+
   /* ── LIQUIDITY TAB ── */
-  .liq-controls{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--border);background:var(--surface2)}
-  .liq-ctrl-group{display:flex;flex-direction:column;gap:6px;min-width:160px}
+  .liq-controls{display:flex;flex-direction:column;gap:12px;padding:14px 20px;border-bottom:1px solid var(--border);background:var(--surface2)}
+  .liq-controls-row{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between}
+  .liq-ctrl-group{display:flex;flex-direction:column;gap:6px;min-width:150px}
   .liq-ctrl-label{font-family:var(--mono);font-size:12px;letter-spacing:1.2px;text-transform:uppercase;color:var(--text-dim);display:flex;justify-content:space-between;gap:10px}
   .liq-ctrl-label strong{color:var(--text);font-weight:500}
-  .liq-stress-bar{display:flex;flex-wrap:wrap;gap:20px;align-items:center;padding:14px 20px;border-bottom:1px solid var(--border);background:rgba(255,255,255,.015)}
+  .liq-seg{display:inline-flex;border:1px solid var(--border-light);border-radius:5px;overflow:hidden;background:var(--bg)}
+  .liq-seg button{font-family:var(--mono);font-size:13px;padding:6px 12px;border:none;background:transparent;color:var(--text-muted);cursor:pointer;transition:all .15s;white-space:nowrap}
+  .liq-seg button:hover{color:var(--text)}
+  .liq-seg button.active{background:var(--accent-glow);color:var(--accent);font-weight:500}
+  .liq-stress-toggle{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 20px;background:rgba(255,255,255,.015);border:none;border-bottom:1px solid var(--border);font-family:var(--mono);font-size:13px;color:var(--text-muted);cursor:pointer;text-align:left;transition:background .15s,color .15s}
+  .liq-stress-toggle:hover{background:rgba(255,255,255,.03);color:var(--text)}
+  .liq-stress-toggle.stressed{background:rgba(247,147,26,.06);color:var(--text)}
+  .liq-stress-summary{color:var(--text-dim);font-size:12px;margin-left:8px}
+  .liq-stress-toggle.stressed .liq-stress-summary{color:var(--btc)}
+  .liq-stress-bar{display:none;flex-wrap:wrap;gap:20px;align-items:center;padding:14px 20px;border-bottom:1px solid var(--border);background:rgba(255,255,255,.015)}
+  .liq-stress-bar.open{display:flex}
+  .liq-unit-box{display:inline-flex;align-items:center;background:var(--surface2);border:1px solid var(--border);border-radius:3px;overflow:hidden;transition:border-color .15s}
+  .liq-unit-box:focus-within{border-color:var(--accent-dim)}
+  .liq-unit-box span{font-family:var(--mono);font-size:12px;color:var(--text-dim);padding:4px 6px;background:rgba(255,255,255,.02);user-select:none;white-space:nowrap}
+  .liq-unit-box input{background:transparent !important;border:none !important;color:var(--text);font-family:var(--mono);font-size:14px;padding:4px 6px;width:78px;text-align:right;outline:none}
+  .liq-unit-box input.liq-u-xs{width:46px}
+  .liq-unit-box input.liq-u-md{width:104px}
   .liq-slider-group{flex:1 1 220px;display:flex;flex-direction:column;gap:5px}
   .liq-slider{width:100%;accent-color:var(--accent);cursor:pointer}
   .liq-alert{margin:12px 20px 0;padding:10px 14px;border-radius:4px;border:1px solid var(--red-dim);background:rgba(224,112,112,.08);color:var(--red);font-family:var(--mono);font-size:14px}
@@ -691,17 +711,18 @@
   @keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
 
   @media(max-width:900px){
-    .main,.charts-grid{grid-template-columns:1fr;padding:20px 16px 100px}
-    header{padding:10px 16px;flex-direction:row;align-items:center;gap:8px}
-    .header-left h1{font-size:28px}
-    .header-left .subtitle{display:none}
-    .header-right{flex-wrap:nowrap;gap:8px;text-align:right}
-    .net-worth-label{font-size:13px;letter-spacing:1.5px;margin-bottom:2px}
-    .net-worth-value{font-size:25px}
-    .last-updated{display:none}
+    .main,.charts-grid{grid-template-columns:1fr;padding:14px 16px 100px}
+    header{padding:10px 14px;grid-template-columns:1fr auto;gap:10px}
+    .header-left{display:none}
+    .header-center{text-align:center}
+    .header-right{gap:4px}
+    .net-worth-value{font-size:28px}
+    .btc-pill{padding:2px 8px}
+    .btc-logo,.btc-price-val{font-size:11px}
+    .summary-bar-wrap{padding:12px 16px 0}
     .summary-bar{grid-template-columns:1fr 1fr 1fr}
-    .summary-item{padding:6px 8px;gap:2px}
-    .s-label{font-size:11px;letter-spacing:1px}
+    .summary-item{padding:8px 6px;gap:2px}
+    .s-label{font-size:10px;letter-spacing:.8px}
     .chart-card.wide{grid-column:1}
     /* Save bar: icon-only non-primary buttons on mobile */
     .save-bar{padding:10px 12px;gap:8px;flex-wrap:nowrap;justify-content:center}
@@ -715,9 +736,6 @@
     .tab-nav{padding:0 4px;overflow-x:auto;-webkit-overflow-scrolling:touch;flex-wrap:nowrap;justify-content:space-around}
     .tab-btn{padding:9px 4px;flex-shrink:1;white-space:nowrap;font-size:11px;letter-spacing:0.3px}
     .tab-btn .tab-long{display:none}
-    .btc-bar{padding:4px 12px 3px;gap:2px}
-    .btc-price-label{display:none}
-    .btc-bar-right{font-size:11px;margin-top:0}
     .entry-fields{grid-template-columns:1fr;padding:0 12px 12px 18px}
     .entry-fields.three-col{grid-template-columns:1fr}
     /* Make pay/delete buttons always visible on touch (hover doesn't work) */
@@ -746,10 +764,24 @@
     .cf-card-header .cf-banner-text{display:none}
     .cf-card-title{font-size:13px;letter-spacing:1px}
     .cf-card-total{font-size:16px;white-space:nowrap}
-    /* Cash flow tables: horizontal scroll */
-    #cf-table-wrap,#cf-cat-wrap,#cf-rec-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
-    .cf-table{min-width:600px}
-    .cf-table th,.cf-table td{padding:7px 10px;font-size:15px}
+    /* Cash flow tables: stacked cards on mobile (no horizontal scroll) */
+    #cf-table-wrap,#cf-cat-wrap,#cf-rec-wrap{overflow-x:visible}
+    .cf-table,.cf-table tbody{display:block;min-width:0;width:100%}
+    .cf-table thead{display:none}
+    .cf-table tr{display:block;padding:10px 14px;border-bottom:1px solid rgba(255,255,255,.06)}
+    .cf-table tr:last-child{border-bottom:none}
+    .cf-table td{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border:none;text-align:left;gap:10px;font-size:14px}
+    .cf-table td:before{content:attr(data-label);font-size:11px;color:var(--text-dim);letter-spacing:1.1px;text-transform:uppercase;flex-shrink:0;white-space:nowrap}
+    .cf-table td:first-child{display:block;padding:0 0 6px;margin-bottom:4px;border-bottom:1px solid rgba(255,255,255,.04);font-size:15px}
+    .cf-table td:first-child:before{display:none}
+    .cf-table td.cf-bar-cell{display:none}
+    .cf-table td.cf-del-cell{justify-content:flex-end;padding-top:4px}
+    .cf-table td.cf-del-cell:before{display:none}
+    .cf-table .cf-delete-btn{opacity:1;padding:4px 8px}
+    .cf-table .cf-rec-name{width:100%;font-size:15px}
+    .cf-table tr.cf-total-row td{display:flex;justify-content:space-between;border-bottom:none;margin-bottom:0;padding:4px 0}
+    .cf-table tr.cf-total-row td:first-child{display:none}
+    .cc-adv-drawer.open{grid-template-columns:1fr}
     /* Forecast Models tab: compact pills, stacked card layout for tables */
     .fc-grid{padding:20px 12px 100px;gap:16px}
     .fc-intro{font-size:14px;padding:2px}
@@ -787,8 +819,10 @@
     .fc-table tr td.fc-empty{display:block;padding:24px 12px}
     .fc-table tr td.fc-empty:before{display:none}
     /* Liquidity tab mobile adjustments */
-    .liq-controls{padding:12px 14px;gap:12px}
+    .liq-controls{padding:12px 14px;gap:10px}
+    .liq-controls-row{gap:10px}
     .liq-ctrl-group{flex:1 1 100%;min-width:0}
+    .liq-stress-toggle{padding:10px 14px;font-size:12px}
     .liq-stress-bar{padding:12px 14px;gap:12px}
     .liq-summary-strip{grid-template-columns:1fr 1fr;padding:12px 14px;gap:10px}
     .liq-chart-wrap{height:260px;padding:12px 12px 10px}
@@ -855,31 +889,21 @@
   </div>
 </div>
 
-<div class="btc-bar" id="btcBar">
-  <div class="btc-bar-left">
-    <span class="btc-logo">₿</span>
-    <span class="btc-price-label" id="btcPairLabel">BTC / USD</span>
-    <span class="btc-price-val loading" id="btcPriceDisplay">Fetching…</span>
-  </div>
-  <div class="btc-bar-right">
-    <span id="btcPriceAge">—</span>
-  </div>
-</div>
-
 <header>
   <div class="header-left">
     <h1>Ca<span>che</span></h1>
-    <div class="subtitle">Personal Wealth Ledger</div>
   </div>
-  <div class="header-right" style="display:flex;align-items:flex-end;gap:16px">
-    <div>
-      <div class="net-worth-label">Net Worth <span class="changed-indicator" id="changedDot"></span></div>
-      <div class="net-worth-value" id="netWorthDisplay">—</div>
-      <div class="nw-unit-toggle" title="Denominate net worth and totals">
-        <button class="unit-btn active" id="display-unit-fiat" onclick="setDisplayUnit('fiat')">FIAT</button>
-        <button class="unit-btn" id="display-unit-sats" onclick="setDisplayUnit('sats')">SATS</button>
-      </div>
-      <div class="last-updated" id="lastUpdated">—</div>
+  <div class="header-center">
+    <div class="net-worth-value" id="netWorthDisplay">-</div>
+  </div>
+  <div class="header-right">
+    <div class="nw-unit-toggle" title="Denominate net worth and totals">
+      <button class="unit-btn active" id="display-unit-fiat" onclick="setDisplayUnit('fiat')">FIAT</button>
+      <button class="unit-btn" id="display-unit-sats" onclick="setDisplayUnit('sats')">SATS</button>
+    </div>
+    <div class="btc-pill" id="btcBar" title="Live BTC price">
+      <span class="btc-logo">₿</span>
+      <span class="btc-price-val loading" id="btcPriceDisplay">Fetching…</span>
     </div>
   </div>
 </header>
@@ -1122,18 +1146,20 @@
   </div>
 </div>
 
-<div class="summary-bar">
-  <div class="summary-item"><div class="s-label">Total Assets</div><div class="s-value assets" id="totalAssetsDisplay">—</div></div>
-  <div class="summary-item"><div class="s-label">Total Liabilities</div><div class="s-value liabilities" id="totalLiabDisplay">—</div></div>
-  <div class="summary-item"><div class="s-label">Asset / Debt Ratio</div><div class="s-value ratio" id="ratioDisplay">—</div></div>
-</div>
-
 <div class="tab-nav">
   <button class="tab-btn active" onclick="switchTab('ledger',this)">Ledger</button>
   <button class="tab-btn" onclick="switchTab('charts',this)">Charts</button>
   <button class="tab-btn" onclick="switchTab('cashflow',this)">Cash Flow</button>
   <button class="tab-btn" onclick="switchTab('forecast',this)"><span class="tab-long">Forecast </span>Models</button>
   <button class="tab-btn" onclick="switchTab('liquidity',this)">Liquidity</button>
+</div>
+
+<div class="summary-bar-wrap" id="summaryBarWrap">
+  <div class="summary-bar">
+    <div class="summary-item"><div class="s-label">Total Assets</div><div class="s-value assets" id="totalAssetsDisplay">-</div></div>
+    <div class="summary-item"><div class="s-label">Total Liabilities</div><div class="s-value liabilities" id="totalLiabDisplay">-</div></div>
+    <div class="summary-item"><div class="s-label">Asset / Debt Ratio</div><div class="s-value ratio" id="ratioDisplay">-</div></div>
+  </div>
 </div>
 
 <!-- ══ LEDGER VIEW ══ -->
@@ -1434,7 +1460,6 @@
   <div class="cf-card">
     <div class="cf-card-header">
       <div class="cf-card-title">Revolving Interest by Account</div>
-      <span class="cf-banner-text">Need full budgeting? Try <a class="cf-banner-link" href="https://peerloomllc.com/cacheflow/app" target="_blank" rel="noopener">Cache Flow</a></span>
       <div class="cf-card-total" id="cf-table-total"></div>
     </div>
     <div id="cf-table-wrap">
@@ -1444,7 +1469,6 @@
   <div class="cf-card">
     <div class="cf-card-header">
       <div class="cf-card-title">Revolving Interest by Category</div>
-      <span class="cf-banner-text">Need full budgeting? Try <a class="cf-banner-link" href="https://peerloomllc.com/cacheflow/app" target="_blank" rel="noopener">Cache Flow</a></span>
       <div class="cf-card-total" id="cf-cat-total"></div>
     </div>
     <div id="cf-cat-wrap">
@@ -1539,7 +1563,11 @@
   <!-- Market Stress Test & Need $X Drawdown Planner -->
   <div class="fc-card">
     <div class="fc-card-header"><div class="fc-card-title">Drawdown Planner &amp; Stress Test</div></div>
-    <div class="liq-stress-bar">
+    <button type="button" class="liq-stress-toggle" id="liq-stress-toggle" onclick="toggleLiquidityStress()">
+      <span><span id="liq-stress-arrow">▸</span> ⚡ Market Stress Test <span class="liq-stress-summary" id="liq-stress-summary">(BTC 0% · Stocks 0%)</span></span>
+      <span style="font-size:12px;color:var(--accent)" id="liq-stress-toggle-cta">Adjust</span>
+    </button>
+    <div class="liq-stress-bar" id="liq-stress-bar">
       <div class="liq-slider-group">
         <div class="liq-ctrl-label"><span>BTC Stress</span><strong id="liq-btc-stress-label">0%</strong></div>
         <input class="liq-slider" type="range" id="liq-btc-stress" min="-80" max="100" step="5" value="0" oninput="updateLiquidityPlanner('btcStressPct', this.value)">
@@ -1552,15 +1580,17 @@
     </div>
     <div id="liq-stress-alerts"></div>
     <div class="liq-controls">
-      <div class="liq-ctrl-group">
-        <div class="liq-ctrl-label"><span>Need Amount ($)</span></div>
-        <input class="fc-input liq-blur" type="number" step="500" min="0" id="liq-target-amount" value="25000" oninput="updateLiquidityPlanner('targetAmount', this.value)">
+      <div class="liq-controls-row">
+        <div class="liq-ctrl-group">
+          <div class="liq-ctrl-label"><span>Need Amount</span></div>
+          <div class="liq-unit-box"><span>$</span><input class="liq-u-md liq-blur" type="number" step="500" min="0" id="liq-target-amount" value="25000" oninput="updateLiquidityPlanner('targetAmount', this.value)"></div>
+        </div>
+        <div class="liq-ctrl-group">
+          <div class="liq-ctrl-label"><span>Need Type</span></div>
+          <div class="liq-seg" id="liq-need-type-pills"></div>
+        </div>
       </div>
       <div class="liq-ctrl-group">
-        <div class="liq-ctrl-label"><span>Need Type</span></div>
-        <div class="liq-pill-row" id="liq-need-type-pills"></div>
-      </div>
-      <div class="liq-ctrl-group" style="flex:1 1 auto">
         <div class="liq-ctrl-label"><span>Draw Strategy</span></div>
         <div class="liq-pill-row" id="liq-strategy-pills"></div>
       </div>
@@ -1617,7 +1647,7 @@
   </div>
 
   <!-- Liquidity Sources & Classification -->
-  <div class="fc-card">
+  <div class="fc-card" id="liq-sources-card">
     <div class="fc-card-header"><div class="fc-card-title">Sources &amp; Credit Lines</div></div>
     <div class="fc-table-wrap">
       <table class="fc-table">
@@ -1656,7 +1686,7 @@
 <input type="file" id="importFileInput" accept=".json" style="display:none" onchange="handleImportFile(event)">
 
 <div class="save-bar">
-  <div class="save-hint">All data saved locally - <span>never leaves this device</span></div>
+  <div class="save-hint">Saved locally · <span id="lastUpdated">Not saved yet</span></div>
   <div class="btn-group">
     <button class="btn btn-privacy" id="privacyBtn" onclick="togglePrivacy()" title="Toggle privacy mode" aria-label="Toggle privacy mode">👁 <span class="btn-label">Privacy</span></button>
     <button class="btn btn-about" onclick="openAbout()" title="About"><span class="about-icon">i</span> <span class="btn-label">About</span></button>
@@ -1933,6 +1963,7 @@ function normalizeLiquidityState(raw) {
 }
 let liquidityState      = defaultLiquidityState();
 let liqExcludedOpen     = false;
+let liqStressOpen       = false;
 let pendingBalanceUpdate = null; // { rowId, cat } - set when opening a bank tab
 let isChangingPw     = false;
 
@@ -2130,20 +2161,19 @@ function hideLockScreen() {
 }
 
 function setStickyOffsets() {
-  const btcBar  = document.querySelector('.btc-bar');
   const header  = document.querySelector('header');
-  const summary = document.querySelector('.summary-bar');
   const tabNav  = document.querySelector('.tab-nav');
-  const bH = btcBar.offsetHeight;
-  const hH = header.offsetHeight;
-  const sH = summary.offsetHeight;
-  const tH = tabNav.offsetHeight;
-  header.style.top  = bH + 'px';
-  summary.style.top = (bH + hH) + 'px';
-  tabNav.style.top  = (bH + hH + sH) + 'px';
-  document.querySelectorAll('.view').forEach(v =>
-    v.style.paddingTop = (bH + hH + sH + tH + 24) + 'px'
-  );
+  const sumWrap = document.getElementById('summaryBarWrap');
+  const hH = header ? header.offsetHeight : 0;
+  const tH = tabNav ? tabNav.offsetHeight : 0;
+  if (header) header.style.top = '0px';
+  if (tabNav) tabNav.style.top = hH + 'px';
+  const topOffset = hH + tH;
+  if (sumWrap) sumWrap.style.marginTop = topOffset + 'px';
+  document.querySelectorAll('.view').forEach(v => {
+    const hasSummary = v.id === 'view-ledger' || v.id === 'view-charts';
+    v.style.paddingTop = hasSummary ? '0px' : topOffset + 'px';
+  });
 }
 window.addEventListener('resize', () => {
   if (!isLocked) setStickyOffsets();
@@ -2380,7 +2410,8 @@ function applyLoadedPayload(p) {
   } else {
     currency = 'USD';
   }
-  document.getElementById('btcPairLabel').textContent = 'BTC / ' + currency;
+  const pairEl = document.getElementById('btcPairLabel');
+  if (pairEl) pairEl.textContent = 'BTC / ' + currency;
   if (p.theme === 'light' || p.theme === 'dark') theme = p.theme;
   applyTheme();
   fetchFxRate().then(() => { renderAll(); recalc(); });
@@ -2821,8 +2852,7 @@ async function fetchBtcPrice(manual) {
     btcPrice = price;
     btcFetchedAt = new Date();
     disp.className = 'btc-price-val';
-    disp.textContent = csym() + price.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
-    updateBtcAge();
+    disp.textContent = csym() + Math.round(price).toLocaleString();
     refreshDisplayUnitToggle();
     recalc();
     if (document.getElementById('view-cashflow')?.classList.contains('active')) buildCashFlowTab();
@@ -2833,7 +2863,6 @@ async function fetchBtcPrice(manual) {
     disp.className = 'btc-price-val';
     disp.style.color = 'var(--text-dim)';
     disp.textContent = 'Unavailable';
-    document.getElementById('btcPriceAge').textContent = 'API unreachable';
     if (displayUnit === 'sats') {
       displayUnit = 'fiat';
       refreshDisplayUnitToggle();
@@ -2842,13 +2871,6 @@ async function fetchBtcPrice(manual) {
     if (manual) showToast('Could not fetch BTC price','error');
   }
 }
-
-function updateBtcAge() {
-  if (!btcFetchedAt) return;
-  const mins = Math.floor((Date.now()-btcFetchedAt)/60000);
-  document.getElementById('btcPriceAge').textContent = mins < 1 ? 'Just updated' : `Updated ${mins}m ago`;
-}
-setInterval(updateBtcAge, 30000);
 
 function satsToFiat(sats) {
   if (!btcPrice || !sats) return 0;
@@ -3015,6 +3037,28 @@ function toggleEntry(id) {
   const open = detail.classList.contains('open');
   detail.classList.toggle('open', !open);
   if (icon) icon.classList.toggle('open', !open);
+}
+function toggleCcAdv(id) {
+  const drawer = document.getElementById(`cc-adv-${id}`);
+  const arrow = document.getElementById(`cc-adv-arrow-${id}`);
+  if (!drawer) return;
+  const isOpen = drawer.classList.toggle('open');
+  if (arrow) arrow.textContent = isOpen ? '▾' : '▸';
+}
+function buildCcAdvSummary(row) {
+  const parts = [];
+  if (row.promoEndDate) {
+    const end = new Date(row.promoEndDate + 'T00:00:00');
+    const lbl = !isNaN(end) ? end.toLocaleDateString('en-US', { year: 'numeric', month: 'short' }) : row.promoEndDate;
+    parts.push(`Promo until ${lbl}${row.postPromoApr ? ' -> ' + row.postPromoApr + '%' : ''}`);
+  } else if (row.postPromoApr) {
+    parts.push(`Post-promo ${row.postPromoApr}%`);
+  }
+  const caLim = parseFloat(row.cashAdvanceLimit) || 0;
+  if (caLim > 0) {
+    parts.push(`Cash Adv ${fmtS(fx(caLim))}${row.cashAdvanceApr ? ' @ ' + row.cashAdvanceApr + '%' : ''}`);
+  }
+  return parts.join(' · ') || 'Optional';
 }
 
 function openLink(url) {
@@ -3352,34 +3396,42 @@ function buildDetailFields(cat, row, isBtc, isBtcLoan, isSimple) {
         value="${row.interestRate||''}" placeholder="${cat==='credit'?'e.g. 22.99':'e.g. 6.75'}"
         oninput="updateField('${cat}','${id}','interestRate',this.value);updateCardDisplay('${id}','${cat}')">
     </div>`:''}
-    ${cat==='credit'?`<div class="field-group">
-      <div class="field-label">Promo Ends (optional)</div>
-      <input class="field-input" type="date" value="${row.promoEndDate||''}"
-        oninput="updateField('${cat}','${id}','promoEndDate',this.value)">
-    </div>
-    <div class="field-group">
-      <div class="field-label">Post-Promo % APR</div>
-      <input class="field-input mono" type="number" step="0.01" min="0" max="100"
-        value="${row.postPromoApr||''}" placeholder="e.g. 24.99"
-        oninput="updateField('${cat}','${id}','postPromoApr',this.value)">
-    </div>
-    <div class="field-group">
-      <div class="field-label">Cash Adv. Limit ($)</div>
-      <input class="field-input mono" type="number" step="100" min="0"
-        value="${row.cashAdvanceLimit!==undefined && row.cashAdvanceLimit!==''?row.cashAdvanceLimit:''}" placeholder="Optional"
-        oninput="updateField('${cat}','${id}','cashAdvanceLimit',this.value)">
-    </div>
-    <div class="field-group">
-      <div class="field-label">Cash Adv. % APR</div>
-      <input class="field-input mono" type="number" step="0.01" min="0" max="100"
-        value="${row.cashAdvanceApr||''}" placeholder="e.g. 29.99"
-        oninput="updateField('${cat}','${id}','cashAdvanceApr',this.value)">
-    </div>
-    <div class="field-group">
-      <div class="field-label">Cash Adv. Fee %</div>
-      <input class="field-input mono" type="number" step="0.1" min="0" max="25"
-        value="${row.cashAdvanceFeePct!==undefined && row.cashAdvanceFeePct!==''?row.cashAdvanceFeePct:''}" placeholder="e.g. 5"
-        oninput="updateField('${cat}','${id}','cashAdvanceFeePct',this.value)">
+    ${cat==='credit'?`<div class="cc-adv-wrap">
+      <button type="button" class="cc-adv-toggle" onclick="toggleCcAdv('${id}')">
+        <span><span id="cc-adv-arrow-${id}">▸</span> Promo &amp; Cash Advance Terms</span>
+        <span class="cc-adv-chip" id="cc-adv-chip-${id}">${escHtml(buildCcAdvSummary(row))}</span>
+      </button>
+      <div class="cc-adv-drawer" id="cc-adv-${id}">
+        <div class="field-group">
+          <div class="field-label">Promo Ends</div>
+          <input class="field-input" type="date" value="${row.promoEndDate||''}"
+            oninput="updateField('${cat}','${id}','promoEndDate',this.value);const c=document.getElementById('cc-adv-chip-${id}');if(c)c.textContent=buildCcAdvSummary(data['${cat}'].find(r=>r.id==='${id}')||{})">
+        </div>
+        <div class="field-group">
+          <div class="field-label">Post-Promo % APR</div>
+          <input class="field-input mono" type="number" step="0.01" min="0" max="100"
+            value="${row.postPromoApr||''}" placeholder="e.g. 24.99"
+            oninput="updateField('${cat}','${id}','postPromoApr',this.value);const c=document.getElementById('cc-adv-chip-${id}');if(c)c.textContent=buildCcAdvSummary(data['${cat}'].find(r=>r.id==='${id}')||{})">
+        </div>
+        <div class="field-group">
+          <div class="field-label">Cash Adv. Limit ($)</div>
+          <input class="field-input mono" type="number" step="100" min="0"
+            value="${row.cashAdvanceLimit!==undefined && row.cashAdvanceLimit!==''?row.cashAdvanceLimit:''}" placeholder="Optional"
+            oninput="updateField('${cat}','${id}','cashAdvanceLimit',this.value);const c=document.getElementById('cc-adv-chip-${id}');if(c)c.textContent=buildCcAdvSummary(data['${cat}'].find(r=>r.id==='${id}')||{})">
+        </div>
+        <div class="field-group">
+          <div class="field-label">Cash Adv. % APR</div>
+          <input class="field-input mono" type="number" step="0.01" min="0" max="100"
+            value="${row.cashAdvanceApr||''}" placeholder="e.g. 29.99"
+            oninput="updateField('${cat}','${id}','cashAdvanceApr',this.value);const c=document.getElementById('cc-adv-chip-${id}');if(c)c.textContent=buildCcAdvSummary(data['${cat}'].find(r=>r.id==='${id}')||{})">
+        </div>
+        <div class="field-group">
+          <div class="field-label">Cash Adv. Fee %</div>
+          <input class="field-input mono" type="number" step="0.1" min="0" max="25"
+            value="${row.cashAdvanceFeePct!==undefined && row.cashAdvanceFeePct!==''?row.cashAdvanceFeePct:''}" placeholder="e.g. 5"
+            oninput="updateField('${cat}','${id}','cashAdvanceFeePct',this.value)">
+        </div>
+      </div>
     </div>`:''}
     ${showOriginationDate?`<div class="field-group">
       <div class="field-label">Origination Date</div>
@@ -3583,7 +3635,8 @@ function saveSettings() {
   closeSettings();
   if (currencyChanged) {
     btcPrice = null;
-    document.getElementById('btcPairLabel').textContent = 'BTC / ' + currency;
+    const pairEl = document.getElementById('btcPairLabel');
+  if (pairEl) pairEl.textContent = 'BTC / ' + currency;
     fetchFxRate().then(() => {
       recalc();
       renderAll();
@@ -4680,17 +4733,17 @@ function buildRecRows(items) {
     const isInc = r.direction === 'income';
     const amtDisplay = amt > 0 ? fmtS(fx(amt)) : '<span style="color:var(--text-dim)">--</span>';
     return `<tr>
-      <td><input class="cf-inline-input cf-rec-name" id="cf-rec-name-${r.id}" value="${escHtml(r.name)}" placeholder="Name" onchange="updateRecurring('${r.id}','name',this.value)"></td>
-      <td><select class="cf-inline-select" onchange="updateRecurring('${r.id}','frequency',this.value)">
+      <td data-label="Name"><input class="cf-inline-input cf-rec-name" id="cf-rec-name-${r.id}" value="${escHtml(r.name)}" placeholder="Name" onchange="updateRecurring('${r.id}','name',this.value)"></td>
+      <td data-label="Frequency"><select class="cf-inline-select" onchange="updateRecurring('${r.id}','frequency',this.value)">
         <option value="weekly"${r.frequency==='weekly'?' selected':''}>Weekly</option>
         <option value="biweekly"${r.frequency==='biweekly'?' selected':''}>Biweekly</option>
         <option value="monthly"${r.frequency==='monthly'?' selected':''}>Monthly</option>
         <option value="quarterly"${r.frequency==='quarterly'?' selected':''}>Quarterly</option>
         <option value="annual"${r.frequency==='annual'?' selected':''}>Annual</option>
       </select></td>
-      <td class="r cf-amt-cell" onclick="startAmountEdit(this,'${r.id}')">${amtDisplay}</td>
-      <td class="r ${isInc?'accent':'red'}">${isInc?'+':'−'}${fmtS(fx(mo))}</td>
-      <td class="r"><button class="cf-delete-btn" onclick="deleteRecurring('${r.id}')" title="Remove">&#x2715;</button></td>
+      <td class="r cf-amt-cell" data-label="Amount" onclick="startAmountEdit(this,'${r.id}')">${amtDisplay}</td>
+      <td class="r ${isInc?'accent':'red'}" data-label="Monthly">${isInc?'+':'−'}${fmtS(fx(mo))}</td>
+      <td class="r cf-del-cell"><button class="cf-delete-btn" onclick="deleteRecurring('${r.id}')" title="Remove">&#x2715;</button></td>
     </tr>`;
   }).join('');
 }
@@ -5251,18 +5304,18 @@ function buildCashFlowTab() {
     tableWrap.innerHTML = `<table class="cf-table">
       <thead><tr>${cfSortTh('rev','label','Account','')}${cfSortTh('rev','inst','Institution','')}<th>Origination</th>${cfSortTh('rev','bal','Balance','r')}${cfSortTh('rev','rate','Rate','r')}${cfSortTh('rev','mi','Monthly Interest','r')}<th style="width:80px"></th></tr></thead>
       <tbody>${sorted.map(r => `<tr>
-        <td class="hi">${escHtml(r.label)}</td>
-        <td>${escHtml(r.inst)||'—'}</td>
-        <td>${r.orig ? new Date(r.orig+'T00:00:00').toLocaleDateString('en-US',{year:'numeric',month:'short'}) : '—'}</td>
-        <td class="r">${fmt(fx(r.bal))}</td>
-        <td class="r">${r.rateSet ? r.rate.toFixed(2)+'%' : '—'}</td>
-        <td class="r red">${fmtS(fx(r.mi))}</td>
-        <td><div class="cf-bar" style="width:${maxMi > 0 ? Math.round((r.mi/maxMi)*76) : 0}px"></div></td>
+        <td class="hi" data-label="Account">${escHtml(r.label)}</td>
+        <td data-label="Institution">${escHtml(r.inst)||'-'}</td>
+        <td data-label="Origination">${r.orig ? new Date(r.orig+'T00:00:00').toLocaleDateString('en-US',{year:'numeric',month:'short'}) : '-'}</td>
+        <td class="r" data-label="Balance">${fmt(fx(r.bal))}</td>
+        <td class="r" data-label="Rate">${r.rateSet ? r.rate.toFixed(2)+'%' : '-'}</td>
+        <td class="r red" data-label="Monthly Interest">${fmtS(fx(r.mi))}</td>
+        <td class="cf-bar-cell"><div class="cf-bar" style="width:${maxMi > 0 ? Math.round((r.mi/maxMi)*76) : 0}px"></div></td>
       </tr>`).join('')}
-      <tr style="border-top:1px solid var(--border-light)">
+      <tr class="cf-total-row" style="border-top:1px solid var(--border-light)">
         <td colspan="5" style="color:var(--text-dim);font-size:14px;letter-spacing:1px;text-transform:uppercase">Total</td>
-        <td class="r red" style="font-weight:500">${fmtS(fx(totalMonthly))}</td>
-        <td></td>
+        <td class="r red" data-label="Total Monthly Interest" style="font-weight:500">${fmtS(fx(totalMonthly))}</td>
+        <td class="cf-bar-cell"></td>
       </tr>
       </tbody>
     </table>`;
@@ -5289,12 +5342,12 @@ function buildCashFlowTab() {
         const pct = totalMonthly > 0 ? ((d.mi/totalMonthly)*100).toFixed(1) : '0';
         const color = CAT_META[cat]?.color || '#888';
         return `<tr>
-          <td class="hi"><span class="swatch" style="background:${color}"></span>${CAT_META[cat]?.label||cat}</td>
-          <td class="r">${d.count}</td>
-          <td class="r">${fmt(fx(d.bal))}</td>
-          <td class="r red">${fmtS(fx(d.mi))}</td>
-          <td class="r">${pct}%</td>
-          <td><div class="cf-bar" style="width:${maxCatMi > 0 ? Math.round((d.mi/maxCatMi)*76) : 0}px;background:${color}"></div></td>
+          <td class="hi" data-label="Category"><span class="swatch" style="background:${color}"></span>${CAT_META[cat]?.label||cat}</td>
+          <td class="r" data-label="Entries">${d.count}</td>
+          <td class="r" data-label="Total Balance">${fmt(fx(d.bal))}</td>
+          <td class="r red" data-label="Monthly Interest">${fmtS(fx(d.mi))}</td>
+          <td class="r" data-label="% of Total">${pct}%</td>
+          <td class="cf-bar-cell"><div class="cf-bar" style="width:${maxCatMi > 0 ? Math.round((d.mi/maxCatMi)*76) : 0}px;background:${color}"></div></td>
         </tr>`;
       }).join('')}
       </tbody>
@@ -5752,12 +5805,12 @@ const LIQ_TIER_META = {
 
 const LIQ_STRATEGIES = [
   { id: 'lowest-cost',  label: 'Lowest Cost' },
-  { id: 'borrow-first', label: 'Preserve Assets (Borrow First)' },
+  { id: 'borrow-first', label: 'Borrow First' },
   { id: 'no-sell',      label: 'Cash + Credit Only' },
 ];
 
 const LIQ_NEED_TYPES = [
-  { id: 'all',       label: 'Cash + Card Purchases' },
+  { id: 'all',       label: 'Card + Cash' },
   { id: 'cash-only', label: 'Cash Only' },
 ];
 
@@ -6316,6 +6369,21 @@ function resetLiquidityStress() {
   buildLiquidityTab();
 }
 
+function toggleLiquidityStress() {
+  liqStressOpen = !liqStressOpen;
+  const bar = document.getElementById('liq-stress-bar');
+  const arrow = document.getElementById('liq-stress-arrow');
+  const cta = document.getElementById('liq-stress-toggle-cta');
+  if (bar) bar.classList.toggle('open', liqStressOpen);
+  if (arrow) arrow.textContent = liqStressOpen ? '▾' : '▸';
+  if (cta) cta.textContent = liqStressOpen ? 'Hide' : 'Adjust';
+}
+
+function scrollToLiquiditySources() {
+  const card = document.getElementById('liq-sources-card');
+  if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
 function toggleLiquidityExcluded() {
   liqExcludedOpen = !liqExcludedOpen;
   const wrap = document.getElementById('liq-excl-wrap');
@@ -6348,7 +6416,16 @@ function refreshLiquidityComputed() {
     stkLbl.style.color = stkS < 0 ? 'var(--red)' : (stkS > 0 ? 'var(--accent)' : 'var(--text)');
   }
   const resetBtn = document.getElementById('liq-stress-reset');
-  if (resetBtn) resetBtn.style.display = (btcS !== 0 || stkS !== 0) ? '' : 'none';
+  const isStressed = btcS !== 0 || stkS !== 0;
+  if (resetBtn) resetBtn.style.display = isStressed ? '' : 'none';
+  const stressToggle = document.getElementById('liq-stress-toggle');
+  if (stressToggle) stressToggle.classList.toggle('stressed', isStressed);
+  const stressSum = document.getElementById('liq-stress-summary');
+  if (stressSum) {
+    const bSign = btcS > 0 ? '+' : '';
+    const sSign = stkS > 0 ? '+' : '';
+    stressSum.textContent = `(BTC ${bSign}${btcS}% · Stocks ${sSign}${stkS}%)`;
+  }
 
   // Stress LTV alerts
   const alertEl = document.getElementById('liq-stress-alerts');
@@ -6385,8 +6462,12 @@ function refreshLiquidityComputed() {
   if (elCred) elCred.textContent = fmt(fx(creditSum));
   const elCredSub = document.getElementById('liq-credit-apr-sub');
   if (elCredSub) {
-    const emptyHint = needType === 'cash-only' ? 'Add Cash Adv. or line limits below' : 'Add credit limits below';
-    elCredSub.textContent = creditSum > 0 ? `${weightedCreditApr.toFixed(2)}% weighted avg APR` : emptyHint;
+    if (creditSum > 0) {
+      elCredSub.textContent = `${weightedCreditApr.toFixed(2)}% weighted avg APR`;
+    } else {
+      const linkText = needType === 'cash-only' ? 'Set cash advance or line limits ↓' : 'Set credit limits below ↓';
+      elCredSub.innerHTML = `<a class="fc-link" onclick="scrollToLiquiditySources()">${linkText}</a>`;
+    }
   }
 
   // Update per-row accessible cells in place (preserves focus)
@@ -6481,11 +6562,19 @@ function buildLiquidityTab() {
   if (burnInput) burnInput.value = p.monthlyBurn !== undefined ? p.monthlyBurn : 5000;
   if (horizonSel) horizonSel.value = String(p.horizonMonths || 24);
 
-  // Need Type pills (Cash + Card Purchases vs Cash Only)
+  // Sync stress drawer visibility
+  const stressBar = document.getElementById('liq-stress-bar');
+  const stressArrow = document.getElementById('liq-stress-arrow');
+  const stressCta = document.getElementById('liq-stress-toggle-cta');
+  if (stressBar) stressBar.classList.toggle('open', liqStressOpen);
+  if (stressArrow) stressArrow.textContent = liqStressOpen ? '▾' : '▸';
+  if (stressCta) stressCta.textContent = liqStressOpen ? 'Hide' : 'Adjust';
+
+  // Need Type segmented toggle (Card + Cash vs Cash Only)
   const needEl = document.getElementById('liq-need-type-pills');
   if (needEl) {
     needEl.innerHTML = LIQ_NEED_TYPES.map(nt =>
-      `<button class="fc-pill ${needType === nt.id ? 'active' : ''}" onclick="updateLiquidityPlanner('needType','${nt.id}',true)">${nt.label}</button>`
+      `<button type="button" class="${needType === nt.id ? 'active' : ''}" onclick="updateLiquidityPlanner('needType','${nt.id}',true)">${nt.label}</button>`
     ).join('');
   }
 
@@ -6539,32 +6628,32 @@ function buildLiquidityTab() {
       }
       if (src.kind === 'asset' && (tierKey === 'cash' || tierKey === 'liquid')) {
         const pctVal = (ov.usablePct !== undefined && ov.usablePct !== '') ? ov.usablePct : '';
-        limitCell = `<input class="fc-input liq-input-xs" type="number" min="0" max="100" step="5" placeholder="100%" value="${escHtml(String(pctVal))}" title="% of value treated as usable" oninput="updateLiquidityOverride('${src.id}','usablePct',this.value)">`;
+        limitCell = `<span class="liq-unit-box"><input class="liq-u-xs" type="number" min="0" max="100" step="5" placeholder="100" value="${escHtml(String(pctVal))}" title="% of value treated as usable" oninput="updateLiquidityOverride('${src.id}','usablePct',this.value)"><span>%</span></span>`;
       } else if (src.kind === 'asset' && tierKey === 'credit') {
         const ltvVal = (ov.maxLtvPct !== undefined && ov.maxLtvPct !== '') ? ov.maxLtvPct : '';
         const aprVal = (ov.apr !== undefined && ov.apr !== '') ? ov.apr : '';
-        limitCell = `<input class="fc-input liq-input-xs" type="number" min="0" max="100" step="5" placeholder="${src.maxLtvPct}% LTV" value="${escHtml(String(ltvVal))}" title="Max loan-to-value %" oninput="updateLiquidityOverride('${src.id}','maxLtvPct',this.value)">`;
-        aprCell = `<input class="fc-input liq-input-xs" type="number" min="0" max="100" step="0.25" placeholder="${src.apr.toFixed(2)}%" value="${escHtml(String(aprVal))}" oninput="updateLiquidityOverride('${src.id}','apr',this.value)">`;
+        limitCell = `<span class="liq-unit-box"><input class="liq-u-xs" type="number" min="0" max="100" step="5" placeholder="${src.maxLtvPct}" value="${escHtml(String(ltvVal))}" title="Max loan-to-value %" oninput="updateLiquidityOverride('${src.id}','maxLtvPct',this.value)"><span>% LTV</span></span>`;
+        aprCell = `<span class="liq-unit-box"><input class="liq-u-xs" type="number" min="0" max="100" step="0.25" placeholder="${src.apr.toFixed(2)}" value="${escHtml(String(aprVal))}" oninput="updateLiquidityOverride('${src.id}','apr',this.value)"><span>%</span></span>`;
       } else if (src.kind === 'liability') {
         const limVal = src.row.creditLimit !== undefined && src.row.creditLimit !== '' ? src.row.creditLimit : '';
         if (src.cat === 'btc-loan') {
           const ltvVal = (ov.maxLtvPct !== undefined && ov.maxLtvPct !== '') ? ov.maxLtvPct : '';
-          limitCell = `<div style="display:flex;gap:4px;justify-content:flex-end;flex-wrap:wrap">
-            <input class="fc-input liq-input-sm liq-blur" type="number" min="0" step="500" placeholder="Limit ($)" value="${escHtml(String(limVal))}" oninput="updateLiquidityCreditLimit('${src.cat}','${src.id}',this.value)">
-            <input class="fc-input liq-input-xs" type="number" min="0" max="100" step="5" placeholder="Max LTV %" value="${escHtml(String(ltvVal))}" title="Optional max LTV % against collateral" oninput="updateLiquidityOverride('${src.id}','maxLtvPct',this.value)">
+          limitCell = `<div style="display:flex;gap:5px;justify-content:flex-end;flex-wrap:wrap">
+            <span class="liq-unit-box"><span>$</span><input class="liq-blur" type="number" min="0" step="500" placeholder="Limit" value="${escHtml(String(limVal))}" oninput="updateLiquidityCreditLimit('${src.cat}','${src.id}',this.value)"></span>
+            <span class="liq-unit-box"><input class="liq-u-xs" type="number" min="0" max="100" step="5" placeholder="LTV" value="${escHtml(String(ltvVal))}" title="Optional max LTV % against collateral" oninput="updateLiquidityOverride('${src.id}','maxLtvPct',this.value)"><span>% LTV</span></span>
           </div>`;
           aprCell = `<span class="fc-ro">${src.apr.toFixed(2)}%</span>`;
         } else if (src.cat === 'credit' && needType === 'cash-only') {
           const caLim = src.row.cashAdvanceLimit !== undefined && src.row.cashAdvanceLimit !== '' ? src.row.cashAdvanceLimit : '';
           const caFee = src.row.cashAdvanceFeePct !== undefined && src.row.cashAdvanceFeePct !== '' ? src.row.cashAdvanceFeePct : '';
           const caApr = src.row.cashAdvanceApr !== undefined && src.row.cashAdvanceApr !== '' ? src.row.cashAdvanceApr : '';
-          limitCell = `<div style="display:flex;gap:4px;justify-content:flex-end;flex-wrap:wrap">
-            <input class="fc-input liq-input-sm liq-blur" type="number" min="0" step="250" placeholder="Cash Adv ($)" value="${escHtml(String(caLim))}" title="Cash advance limit ($)" oninput="updateLiquidityRowField('${src.cat}','${src.id}','cashAdvanceLimit',this.value)">
-            <input class="fc-input liq-input-xs" type="number" min="0" max="25" step="0.5" placeholder="Fee %" value="${escHtml(String(caFee))}" title="Cash advance upfront fee %" oninput="updateLiquidityRowField('${src.cat}','${src.id}','cashAdvanceFeePct',this.value)">
+          limitCell = `<div style="display:flex;gap:5px;justify-content:flex-end;flex-wrap:wrap">
+            <span class="liq-unit-box"><span>$</span><input class="liq-blur" type="number" min="0" step="250" placeholder="Cash Adv" value="${escHtml(String(caLim))}" title="Cash advance limit ($)" oninput="updateLiquidityRowField('${src.cat}','${src.id}','cashAdvanceLimit',this.value)"></span>
+            <span class="liq-unit-box"><input class="liq-u-xs" type="number" min="0" max="25" step="0.5" placeholder="Fee" value="${escHtml(String(caFee))}" title="Cash advance upfront fee %" oninput="updateLiquidityRowField('${src.cat}','${src.id}','cashAdvanceFeePct',this.value)"><span>% fee</span></span>
           </div>`;
-          aprCell = `<input class="fc-input liq-input-xs" type="number" min="0" max="100" step="0.25" placeholder="${src.apr.toFixed(2)}%" value="${escHtml(String(caApr))}" title="Cash advance APR %" oninput="updateLiquidityRowField('${src.cat}','${src.id}','cashAdvanceApr',this.value)">`;
+          aprCell = `<span class="liq-unit-box"><input class="liq-u-xs" type="number" min="0" max="100" step="0.25" placeholder="${src.apr.toFixed(2)}" value="${escHtml(String(caApr))}" title="Cash advance APR %" oninput="updateLiquidityRowField('${src.cat}','${src.id}','cashAdvanceApr',this.value)"><span>%</span></span>`;
         } else {
-          limitCell = `<input class="fc-input liq-input-sm liq-blur" type="number" min="0" step="500" placeholder="Credit Limit ($)" value="${escHtml(String(limVal))}" oninput="updateLiquidityCreditLimit('${src.cat}','${src.id}',this.value)">`;
+          limitCell = `<span class="liq-unit-box"><span>$</span><input class="liq-u-md liq-blur" type="number" min="0" step="500" placeholder="Credit Limit" value="${escHtml(String(limVal))}" oninput="updateLiquidityCreditLimit('${src.cat}','${src.id}',this.value)"></span>`;
           const promoBadge = src.promoLabel
             ? `<span style="display:block;font-size:11px;color:var(--gold)">${escHtml(src.promoLabel)}${src.promoMonthsLeft > 0 && src.afterPromoApr ? ' -> ' + src.afterPromoApr.toFixed(1) + '%' : ''}</span>`
             : '';
@@ -6670,6 +6759,8 @@ function switchTab(tab,btn){
   document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
   document.getElementById(`view-${tab}`).classList.add('active');
   btn.classList.add('active');
+  const sumWrap = document.getElementById('summaryBarWrap');
+  if (sumWrap) sumWrap.style.display = (tab === 'ledger' || tab === 'charts') ? '' : 'none';
   if(tab==='charts') setTimeout(()=>recalc(),50);
   if(tab==='cashflow') setTimeout(()=>buildCashFlowTab(),50);
   if(tab==='forecast') setTimeout(()=>buildForecastTab(),50);
