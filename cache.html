@@ -452,11 +452,43 @@
   body[data-privacy="on"] .cf-rec-section-total,
   body[data-privacy="on"] .fc-table tbody td:not(:first-child),
   body[data-privacy="on"] .fc-tooltip,
+  body[data-privacy="on"] .liq-blur,
+  body[data-privacy="on"] .liq-chart-wrap,
   body[data-privacy="on"] .chart-card .chart-body{
     filter:blur(8px);
     transition:filter .25s ease;
     user-select:none;
   }
+
+  /* ── LIQUIDITY TAB ── */
+  .liq-controls{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--border);background:var(--surface2)}
+  .liq-ctrl-group{display:flex;flex-direction:column;gap:6px;min-width:160px}
+  .liq-ctrl-label{font-family:var(--mono);font-size:12px;letter-spacing:1.2px;text-transform:uppercase;color:var(--text-dim);display:flex;justify-content:space-between;gap:10px}
+  .liq-ctrl-label strong{color:var(--text);font-weight:500}
+  .liq-stress-bar{display:flex;flex-wrap:wrap;gap:20px;align-items:center;padding:14px 20px;border-bottom:1px solid var(--border);background:rgba(255,255,255,.015)}
+  .liq-slider-group{flex:1 1 220px;display:flex;flex-direction:column;gap:5px}
+  .liq-slider{width:100%;accent-color:var(--accent);cursor:pointer}
+  .liq-alert{margin:12px 20px 0;padding:10px 14px;border-radius:4px;border:1px solid var(--red-dim);background:rgba(224,112,112,.08);color:var(--red);font-family:var(--mono);font-size:14px}
+  .liq-pill-row{display:flex;flex-wrap:wrap;gap:6px}
+  .liq-summary-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:14px 20px;border-bottom:1px solid var(--border);background:rgba(255,255,255,.01)}
+  .liq-mini-stat{display:flex;flex-direction:column;gap:3px;text-align:center}
+  .liq-mini-label{font-family:var(--mono);font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--text-dim)}
+  .liq-mini-val{font-family:var(--mono);font-size:18px;font-weight:500;color:var(--text)}
+  .liq-mini-val.accent{color:var(--accent)}
+  .liq-mini-val.red{color:var(--red)}
+  .liq-mini-val.gold{color:var(--gold)}
+  .liq-chart-wrap{position:relative;width:100%;height:300px;padding:16px 20px 12px}
+  .liq-tier-select{font-family:var(--mono);font-size:13px;background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:3px;padding:4px 8px;cursor:pointer;outline:none}
+  .liq-tier-select:focus{border-color:var(--accent-dim)}
+  .liq-input-sm{width:108px !important}
+  .liq-input-xs{width:78px !important}
+  .liq-badge{display:inline-block;font-family:var(--mono);font-size:11px;padding:1px 6px;border-radius:3px;letter-spacing:.6px;text-transform:uppercase;margin-left:6px;vertical-align:middle}
+  .liq-badge-cash{color:#60b89a;background:rgba(96,184,154,.12);border:1px solid rgba(96,184,154,.3)}
+  .liq-badge-liquid{color:#6aafcd;background:rgba(106,175,205,.12);border:1px solid rgba(106,175,205,.3)}
+  .liq-badge-credit{color:#d4a843;background:rgba(212,168,67,.12);border:1px solid rgba(212,168,67,.3)}
+  .liq-badge-excluded{color:var(--text-dim);background:rgba(255,255,255,.04);border:1px solid var(--border)}
+  .liq-excl-toggle{width:100%;text-align:left;background:rgba(255,255,255,.015);border:none;border-top:1px solid var(--border);padding:12px 16px;color:var(--text-dim);font-family:var(--mono);font-size:13px;letter-spacing:1.2px;text-transform:uppercase;cursor:pointer;display:flex;align-items:center;gap:8px}
+  .liq-excl-toggle:hover{color:var(--text);background:rgba(255,255,255,.03)}
 
   /* ── TOAST ── */
   .toast{position:fixed;top:24px;right:32px;z-index:200;background:var(--surface2);border:1px solid var(--border-light);color:var(--text);font-family:var(--mono);font-size:16px;padding:10px 18px;border-radius:5px;opacity:0;transform:translateY(-8px);transition:all .2s;pointer-events:none}
@@ -679,9 +711,9 @@
     .btn-label{display:none}
     .btn-group .btn:not(.btn-primary){width:40px;height:40px;min-width:0;padding:0;display:inline-flex;align-items:center;justify-content:center;font-size:16px;line-height:1}
     .btn-group .btn-about .about-icon{margin-right:0}
-    /* Tab nav: fit all tabs in portrait without scrolling */
+    /* Tab nav: fit all 5 tabs in portrait without scrolling */
     .tab-nav{padding:0 4px;overflow-x:auto;-webkit-overflow-scrolling:touch;flex-wrap:nowrap;justify-content:space-around}
-    .tab-btn{padding:9px 6px;flex-shrink:1;white-space:nowrap;font-size:12px;letter-spacing:0.5px}
+    .tab-btn{padding:9px 4px;flex-shrink:1;white-space:nowrap;font-size:11px;letter-spacing:0.3px}
     .tab-btn .tab-long{display:none}
     .btc-bar{padding:4px 12px 3px;gap:2px}
     .btc-price-label{display:none}
@@ -754,6 +786,13 @@
     /* Empty state: show as a single centered message */
     .fc-table tr td.fc-empty{display:block;padding:24px 12px}
     .fc-table tr td.fc-empty:before{display:none}
+    /* Liquidity tab mobile adjustments */
+    .liq-controls{padding:12px 14px;gap:12px}
+    .liq-ctrl-group{flex:1 1 100%;min-width:0}
+    .liq-stress-bar{padding:12px 14px;gap:12px}
+    .liq-summary-strip{grid-template-columns:1fr 1fr;padding:12px 14px;gap:10px}
+    .liq-chart-wrap{height:260px;padding:12px 12px 10px}
+    .liq-input-sm,.liq-input-xs{width:auto !important;max-width:60%;min-width:90px}
     /* Holdings: compact on mobile */
     .holdings-section{padding:0 10px 10px 20px}
     .holdings-table input{font-size:14px;padding:2px 4px}
@@ -1092,6 +1131,7 @@
   <button class="tab-btn" onclick="switchTab('charts',this)">Charts</button>
   <button class="tab-btn" onclick="switchTab('cashflow',this)">Cash Flow</button>
   <button class="tab-btn" onclick="switchTab('forecast',this)"><span class="tab-long">Forecast </span>Models</button>
+  <button class="tab-btn" onclick="switchTab('liquidity',this)">Liquidity</button>
 </div>
 
 <!-- ══ LEDGER VIEW ══ -->
@@ -1469,6 +1509,144 @@
 </div>
 </div>
 
+<!-- ══ LIQUIDITY VIEW ══ -->
+<div class="view" id="view-liquidity">
+<div class="fc-grid">
+  <div class="fc-intro">
+    See how much cash and borrowing capacity you can access, plan a drawdown by lowest cost or asset preservation and stress-test market drops. Smart defaults classify your Ledger accounts automatically and you can override any entry below.
+  </div>
+
+  <div class="cf-summary-row">
+    <div class="cf-stat">
+      <div class="cf-stat-label">Total Accessible</div>
+      <div class="cf-stat-value accent" id="liq-total-accessible">-</div>
+      <div class="cf-stat-sub" id="liq-total-breakdown">-</div>
+    </div>
+    <div class="cf-stat">
+      <div class="cf-stat-label">Cash &amp; Liquid Assets</div>
+      <div class="cf-stat-value accent" id="liq-cash-liquid">-</div>
+      <div class="cf-stat-sub" id="liq-cash-liquid-sub">0% interest</div>
+    </div>
+    <div class="cf-stat">
+      <div class="cf-stat-label">Borrowing Capacity</div>
+      <div class="cf-stat-value" id="liq-credit-avail" style="color:var(--gold)">-</div>
+      <div class="cf-stat-sub" id="liq-credit-apr-sub">-</div>
+    </div>
+  </div>
+
+  <!-- Market Stress Test & Need $X Drawdown Planner -->
+  <div class="fc-card">
+    <div class="fc-card-header"><div class="fc-card-title">Drawdown Planner &amp; Stress Test</div></div>
+    <div class="liq-stress-bar">
+      <div class="liq-slider-group">
+        <div class="liq-ctrl-label"><span>BTC Stress</span><strong id="liq-btc-stress-label">0%</strong></div>
+        <input class="liq-slider" type="range" id="liq-btc-stress" min="-80" max="100" step="5" value="0" oninput="updateLiquidityPlanner('btcStressPct', this.value)">
+      </div>
+      <div class="liq-slider-group">
+        <div class="liq-ctrl-label"><span>Stocks / Equities Stress</span><strong id="liq-stock-stress-label">0%</strong></div>
+        <input class="liq-slider" type="range" id="liq-stock-stress" min="-60" max="50" step="5" value="0" oninput="updateLiquidityPlanner('stockStressPct', this.value)">
+      </div>
+      <button class="fc-edit-link" id="liq-stress-reset" onclick="resetLiquidityStress()" style="display:none">Reset Stress</button>
+    </div>
+    <div id="liq-stress-alerts"></div>
+    <div class="liq-controls">
+      <div class="liq-ctrl-group">
+        <div class="liq-ctrl-label"><span>Need Amount ($)</span></div>
+        <input class="fc-input" type="number" step="500" min="0" id="liq-target-amount" value="25000" oninput="updateLiquidityPlanner('targetAmount', this.value)">
+      </div>
+      <div class="liq-ctrl-group" style="flex:1 1 auto">
+        <div class="liq-ctrl-label"><span>Draw Strategy</span></div>
+        <div class="liq-pill-row" id="liq-strategy-pills"></div>
+      </div>
+    </div>
+    <div class="liq-summary-strip" id="liq-plan-summary"></div>
+    <div class="fc-table-wrap">
+      <table class="fc-table">
+        <thead><tr>
+          <th>Source</th>
+          <th>Tier</th>
+          <th class="r">Available</th>
+          <th class="r">Draw</th>
+          <th class="r">Remaining</th>
+          <th class="r">Rate</th>
+          <th class="r">Est. Interest / Mo</th>
+        </tr></thead>
+        <tbody id="liq-plan-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- 12-36 Month Drawdown Forecast -->
+  <div class="fc-card">
+    <div class="fc-card-header"><div class="fc-card-title">Drawdown Forecast</div></div>
+    <div class="liq-controls">
+      <div class="liq-ctrl-group">
+        <div class="liq-ctrl-label"><span>Forecast Mode</span></div>
+        <div class="liq-pill-row" id="liq-fc-mode-pills"></div>
+      </div>
+      <div class="liq-ctrl-group" id="liq-fc-repay-wrap">
+        <div class="liq-ctrl-label"><span>Monthly Repayment ($)</span></div>
+        <input class="fc-input" type="number" step="100" min="0" id="liq-monthly-repay" value="1000" oninput="updateLiquidityPlanner('monthlyRepayment', this.value)">
+      </div>
+      <div class="liq-ctrl-group" id="liq-fc-burn-wrap" style="display:none">
+        <div class="liq-ctrl-label"><span>Monthly Burn ($)</span></div>
+        <input class="fc-input" type="number" step="100" min="0" id="liq-monthly-burn" value="5000" oninput="updateLiquidityPlanner('monthlyBurn', this.value)">
+      </div>
+      <div class="liq-ctrl-group">
+        <div class="liq-ctrl-label"><span>Horizon</span></div>
+        <select class="fc-select" id="liq-fc-horizon" onchange="updateLiquidityPlanner('horizonMonths', this.value)">
+          <option value="12">12 months</option>
+          <option value="24" selected>24 months</option>
+          <option value="36">36 months</option>
+        </select>
+      </div>
+    </div>
+    <div class="liq-summary-strip" id="liq-fc-summary"></div>
+    <div class="liq-chart-wrap"><canvas id="liq-chart"></canvas></div>
+    <div class="fc-chart-legend" id="liq-chart-legend">
+      <span class="legend-item"><span class="legend-dot" style="background:#a8d08d"></span>Remaining Liquidity</span>
+      <span class="legend-item"><span class="legend-dot" style="background:#e07070"></span>Drawn Debt</span>
+      <span class="legend-item"><span class="legend-dot" style="background:#d4a843"></span>Cumulative Interest</span>
+    </div>
+  </div>
+
+  <!-- Liquidity Sources & Classification -->
+  <div class="fc-card">
+    <div class="fc-card-header"><div class="fc-card-title">Sources &amp; Credit Lines</div></div>
+    <div class="fc-table-wrap">
+      <table class="fc-table">
+        <thead><tr>
+          <th>Account / Facility</th>
+          <th>Tier</th>
+          <th class="r">Value / Balance</th>
+          <th class="r">Limit / Max %</th>
+          <th class="r">% APR</th>
+          <th class="r">Accessible</th>
+          <th></th>
+        </tr></thead>
+        <tbody id="liq-sources-body"></tbody>
+      </table>
+    </div>
+    <div class="fc-add-btn-row"><button class="fc-add-btn" onclick="addLiquidityExtra()">+ Add credit / loan facility</button></div>
+    <button class="liq-excl-toggle" id="liq-excl-toggle" onclick="toggleLiquidityExcluded()">
+      <span id="liq-excl-arrow">▸</span>
+      <span id="liq-excl-label">Excluded Accounts (0)</span>
+    </button>
+    <div class="fc-table-wrap" id="liq-excl-wrap" style="display:none">
+      <table class="fc-table">
+        <thead><tr>
+          <th>Account</th>
+          <th>Tier</th>
+          <th class="r">Value / Balance</th>
+          <th></th>
+        </tr></thead>
+        <tbody id="liq-excl-body"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+</div>
+
 <input type="file" id="importFileInput" accept=".json" style="display:none" onchange="handleImportFile(event)">
 
 <div class="save-bar">
@@ -1721,6 +1899,33 @@ let recurring           = [];   // [{ id, name, amount, frequency, direction }]
 let scenarios           = [];   // [{ id, name, overrides: { [rowId]: { field: value } } }]
 let activeScenarioId    = null; // null = baseline; otherwise scenarios[i].id
 let forecastExtras      = [];   // [{ id, cat, name, value, interestRate, monthlyContribution, expectedReturn, monthlyPayment, extraPrincipal }] - theoretical entries shared across baseline + all scenarios
+function defaultLiquidityState() {
+  return {
+    overrides: {},
+    extras: [],
+    planner: {
+      targetAmount: 25000,
+      strategy: 'lowest-cost',
+      forecastMode: 'lump',
+      monthlyRepayment: 1000,
+      monthlyBurn: 5000,
+      horizonMonths: 24,
+      btcStressPct: 0,
+      stockStressPct: 0,
+    },
+  };
+}
+function normalizeLiquidityState(raw) {
+  const def = defaultLiquidityState();
+  if (!raw || typeof raw !== 'object') return def;
+  return {
+    overrides: (raw.overrides && typeof raw.overrides === 'object' && !Array.isArray(raw.overrides)) ? raw.overrides : {},
+    extras: Array.isArray(raw.extras) ? raw.extras : [],
+    planner: Object.assign(def.planner, (raw.planner && typeof raw.planner === 'object') ? raw.planner : {}),
+  };
+}
+let liquidityState      = defaultLiquidityState();
+let liqExcludedOpen     = false;
 let pendingBalanceUpdate = null; // { rowId, cat } - set when opening a bank tab
 let isChangingPw     = false;
 
@@ -2085,6 +2290,7 @@ function forgotPassword() {
   scenarios = [];
   activeScenarioId = null;
   forecastExtras = [];
+  liquidityState = defaultLiquidityState();
   hasUnsavedChanges = false;
   document.querySelectorAll('.changed-indicator').forEach(el => el.classList.remove('visible'));
   // Treat as a fresh install: set-password screen + first-run tour after setup
@@ -2105,6 +2311,7 @@ function lockApp() {
   // Clear in-memory data so it can't be extracted from JS console
   ALL_CATS.forEach(c=>{ data[c]=[]; });
   recurring = [];
+  liquidityState = defaultLiquidityState();
   // Wipe sync identity from memory
   if (currentNsec) { try { currentNsec.fill(0); } catch(_){} }
   currentNsec = null;
@@ -2146,7 +2353,7 @@ function clearIdleTimer() { if (idleTimer) { clearTimeout(idleTimer); idleTimer=
 
 // ── ENCRYPTED SAVE / LOAD ───────────────────────────────────────────────────
 async function encryptAndSave() {
-  const payload = JSON.stringify({ data, btcUnit, btcLoanUnit, displayUnit, privacyMode, groupByState, rentcastApiKey, stockApiKey, currency, theme, snapshots, recurring, scenarios, forecastExtras, sync: syncState, catOrder:{assets:[...ASSET_CATS],liabs:[...LIAB_CATS]}, savedAt:new Date().toISOString() });
+  const payload = JSON.stringify({ data, btcUnit, btcLoanUnit, displayUnit, privacyMode, groupByState, rentcastApiKey, stockApiKey, currency, theme, snapshots, recurring, scenarios, forecastExtras, liquidityState, sync: syncState, catOrder:{assets:[...ASSET_CATS],liabs:[...LIAB_CATS]}, savedAt:new Date().toISOString() });
   if (sessionKey) {
     const { iv, ct } = await encryptPayload(payload, sessionKey);
     localStorage.setItem(STORAGE_ENC, JSON.stringify({ iv, ct }));
@@ -2197,6 +2404,7 @@ function applyLoadedPayload(p) {
   if (p.recurring)     recurring = p.recurring;
   if (Array.isArray(p.scenarios)) scenarios = p.scenarios;
   if (Array.isArray(p.forecastExtras)) forecastExtras = p.forecastExtras;
+  liquidityState = normalizeLiquidityState(p.liquidityState);
   if (p.sync && typeof p.sync === 'object') {
     syncState = Object.assign(defaultSyncState(), p.sync);
     if (!Array.isArray(syncState.relays) || syncState.relays.length === 0) {
@@ -2527,14 +2735,14 @@ const ACCT_TYPES = {
   'stocks':      ['Brokerage','IRA','Roth IRA','Trust','Joint','Other'],
   'business':    ['LLC','S-Corp','C-Corp','Partnership','Sole Prop','Other'],
   'retirement':  ['401(k)','403(b)','IRA','Roth IRA','SEP IRA','Pension','Other'],
-  'cash':        ['Checking','Savings','HYSA','Money Market','CD','Other'],
-  'other-asset': ['Vehicle','Collectibles','Jewelry','Equipment','Other'],
+  'cash':        ['Checking','Savings','HYSA','Money Market','CD','Life Insurance','Other'],
+  'other-asset': ['Vehicle','Collectibles','Jewelry','Equipment','Life Insurance','Other'],
   'mortgage':    ['Primary','Second Home','Investment','HELOC','Other'],
   'auto-loan':   ['Auto','Motorcycle','RV','Boat','Other'],
   'credit':      ['Visa','Mastercard','Amex','Discover','Store Card','Other'],
   'student':     ['Federal','Private','Refinanced','Other'],
   'btc-loan':    ['Unchained','Ledn','Coinbase Borrow','Nexo','Other'],
-  'other-liab':  ['Personal Loan','Medical','Tax','Other'],
+  'other-liab':  ['Personal Loan','Line of Credit','Policy Loan','Medical','Tax','Other'],
 };
 
 // ── CURRENCY CONFIG ───────────────────────────────────────────────────────
@@ -2610,6 +2818,7 @@ async function fetchBtcPrice(manual) {
     refreshDisplayUnitToggle();
     recalc();
     if (document.getElementById('view-cashflow')?.classList.contains('active')) buildCashFlowTab();
+    if (document.getElementById('view-liquidity')?.classList.contains('active')) buildLiquidityTab();
     checkLtvAlerts();
     if (manual) showToast('BTC price updated','success');
   } else {
@@ -2676,6 +2885,7 @@ function setDisplayUnit(unit) {
   recalc();
   if (document.getElementById('view-cashflow')?.classList.contains('active')) buildCashFlowTab();
   if (document.getElementById('view-forecast')?.classList.contains('active')) buildForecastTab();
+  if (document.getElementById('view-liquidity')?.classList.contains('active')) buildLiquidityTab();
   markChanged();
 }
 
@@ -2757,6 +2967,7 @@ function deleteRow(cat, id) {
     data['mortgage'].forEach(m => { if (m.linkedPropertyId === deletedId) m.linkedPropertyId = ''; });
   }
   scenarios.forEach(s => { if (s.overrides) delete s.overrides[deletedId]; });
+  if (liquidityState && liquidityState.overrides) delete liquidityState.overrides[deletedId];
   markChanged();
 }
 
@@ -3027,6 +3238,12 @@ function buildDetailFields(cat, row, isBtc, isBtcLoan, isSimple) {
           oninput="updateField('${cat}','${id}','value',this.value);updateCardDisplay('${id}','${cat}')">
       </div>
       <div class="field-group">
+        <div class="field-label">Credit Limit ($)</div>
+        <input class="field-input mono" type="number" step="100" min="0"
+          value="${row.creditLimit!==undefined && row.creditLimit!==''?row.creditLimit:''}" placeholder="Optional"
+          oninput="updateField('${cat}','${id}','creditLimit',this.value)">
+      </div>
+      <div class="field-group">
         <div class="field-label">BTC Collateral (${btcLoanUnit==='btc'?'BTC':'Sats'})</div>
         <input class="field-input mono" type="number" step="${btcLoanUnit==='btc'?'0.00000001':'1'}"
           value="${colDisplay}" placeholder="0"
@@ -3058,6 +3275,7 @@ function buildDetailFields(cat, row, isBtc, isBtcLoan, isSimple) {
   const typeOptions = types.map(t=>`<option${t===row.accountType?' selected':''}>${escHtml(t)}</option>`).join('');
   const showInterestRate   = ['mortgage','auto-loan','credit','student','other-liab'].includes(cat);
   const showOriginationDate = ['mortgage','auto-loan','student','other-liab'].includes(cat);
+  const showCreditLimit     = cat === 'credit' || cat === 'other-liab' || (cat === 'mortgage' && row.accountType === 'HELOC');
   const isHoldingsCat = HOLDINGS_CATS.has(cat);
   const hMode = row.holdingsMode || 'manual';
   const isComputed = hMode === 'computed';
@@ -3099,11 +3317,17 @@ function buildDetailFields(cat, row, isBtc, isBtcLoan, isSimple) {
     </div>
     <div class="field-group">
       <div class="field-label">Account Type</div>
-      <select class="field-input" onchange="updateField('${cat}','${id}','accountType',this.value)">
+      <select class="field-input" onchange="updateField('${cat}','${id}','accountType',this.value);${cat==='mortgage'?`renderRows('${cat}');setTimeout(()=>{const d=document.getElementById('detail-${id}'),ic=document.getElementById('icon-${id}');if(d)d.classList.add('open');if(ic)ic.classList.add('open');},20)`:''}">
         <option value="">— Select —</option>${typeOptions}
       </select>
     </div>
     ${valueField}
+    ${showCreditLimit?`<div class="field-group">
+      <div class="field-label">Credit Limit ($)</div>
+      <input class="field-input mono" type="number" step="100" min="0"
+        value="${row.creditLimit!==undefined && row.creditLimit!==''?row.creditLimit:''}" placeholder="Optional"
+        oninput="updateField('${cat}','${id}','creditLimit',this.value)">
+    </div>`:''}
     ${showInterestRate?`<div class="field-group">
       <div class="field-label">% APR</div>
       <input class="field-input mono" type="number" step="0.01" min="0" max="100"
@@ -3312,6 +3536,7 @@ function saveSettings() {
       renderAll();
       if (document.getElementById('view-cashflow')?.classList.contains('active')) buildCashFlowTab();
       if (document.getElementById('view-forecast')?.classList.contains('active')) buildForecastTab();
+      if (document.getElementById('view-liquidity')?.classList.contains('active')) buildLiquidityTab();
     });
     fetchBtcPrice(false);
   }
@@ -3396,6 +3621,7 @@ function dataIsEmpty() {
   if ((recurring || []).length > 0) return false;
   if ((scenarios || []).length > 0) return false;
   if ((forecastExtras || []).length > 0) return false;
+  if ((liquidityState.extras || []).length > 0) return false;
   return true;
 }
 
@@ -3417,7 +3643,7 @@ async function pushSyncSnapshot() {
   const payload = JSON.stringify({
     data, btcUnit, btcLoanUnit, displayUnit, privacyMode, groupByState,
     rentcastApiKey, stockApiKey, currency, theme, snapshots, recurring,
-    scenarios, forecastExtras,
+    scenarios, forecastExtras, liquidityState,
     catOrder: { assets: [...ASSET_CATS], liabs: [...LIAB_CATS] },
     savedAt: new Date().toISOString()
   });
@@ -5463,6 +5689,733 @@ function editInLedger(rowId) {
   }, 150);
 }
 
+// ── LIQUIDITY CALCULATOR TAB ──────────────────────────────────────────────
+const LIQ_TIER_META = {
+  cash:     { label: 'Immediate Cash',      short: 'Cash',     badge: 'liq-badge-cash',     color: '#60b89a' },
+  liquid:   { label: 'Liquid Investments',  short: 'Liquid',   badge: 'liq-badge-liquid',   color: '#6aafcd' },
+  credit:   { label: 'Credit & Loan Lines', short: 'Credit',   badge: 'liq-badge-credit',   color: '#d4a843' },
+  excluded: { label: 'Excluded',            short: 'Excluded', badge: 'liq-badge-excluded', color: '#7a8a7a' },
+};
+
+const LIQ_STRATEGIES = [
+  { id: 'lowest-cost',  label: 'Lowest Cost' },
+  { id: 'borrow-first', label: 'Preserve Assets (Borrow First)' },
+  { id: 'no-sell',      label: 'Cash + Credit Only' },
+];
+
+function defaultLiquidityTier(cat, row) {
+  if (cat === 'cash') {
+    if (row.accountType === 'CD') return 'liquid';
+    if (row.accountType === 'Life Insurance') return 'credit';
+    return 'cash';
+  }
+  if (cat === 'stocks') {
+    if (row.accountType === 'IRA' || row.accountType === 'Roth IRA') return 'excluded';
+    return 'liquid';
+  }
+  if (cat === 'bitcoin') {
+    return row._autoCollateral ? 'excluded' : 'liquid';
+  }
+  if (cat === 'credit' || cat === 'btc-loan') return 'credit';
+  if (cat === 'mortgage') return row.accountType === 'HELOC' ? 'credit' : 'excluded';
+  if (cat === 'other-liab') {
+    return (row.accountType === 'Line of Credit' || row.accountType === 'Policy Loan') ? 'credit' : 'excluded';
+  }
+  return 'excluded';
+}
+
+function getStressedAssetUsd(cat, row, btcStressPct, stockStressPct) {
+  const btcMult = Math.max(0, 1 + (parseFloat(btcStressPct) || 0) / 100);
+  const stockMult = Math.max(0, 1 + (parseFloat(stockStressPct) || 0) / 100);
+  const btcUsdPrice = ((btcPrice || 0) / (fxRate || 1)) * btcMult;
+  if (cat === 'bitcoin') return ((parseFloat(row.value) || 0) / 1e8) * btcUsdPrice;
+  if (cat === 'stocks' || cat === 'retirement') return (parseFloat(row.value) || 0) * stockMult;
+  return parseFloat(row.value) || 0;
+}
+
+function resolveLinkedAssetUsd(linkedId, btcStressPct, stockStressPct) {
+  if (linkedId === 'all-free-btc') {
+    return (data['bitcoin'] || []).filter(r => !r._autoCollateral)
+      .reduce((s, r) => s + getStressedAssetUsd('bitcoin', r, btcStressPct, stockStressPct), 0);
+  }
+  if (linkedId === 'all-stocks') {
+    return (data['stocks'] || []).filter(r => r.accountType !== 'IRA' && r.accountType !== 'Roth IRA')
+      .reduce((s, r) => s + getStressedAssetUsd('stocks', r, btcStressPct, stockStressPct), 0);
+  }
+  for (const cat of ASSET_CATS) {
+    const found = (data[cat] || []).find(r => r.id === linkedId);
+    if (found) return getStressedAssetUsd(cat, found, btcStressPct, stockStressPct);
+  }
+  return 0;
+}
+
+// Compute every liquidity source (Ledger rows + custom facilities) in USD under current stress settings.
+function getLiquiditySources(btcStressPct, stockStressPct) {
+  const btcS = btcStressPct !== undefined ? btcStressPct : (parseFloat(liquidityState.planner.btcStressPct) || 0);
+  const stkS = stockStressPct !== undefined ? stockStressPct : (parseFloat(liquidityState.planner.stockStressPct) || 0);
+  const btcMult = Math.max(0, 1 + btcS / 100);
+  const btcUsdPrice = ((btcPrice || 0) / (fxRate || 1)) * btcMult;
+  const overrides = liquidityState.overrides || {};
+  const sources = [];
+  const ltvAlerts = [];
+
+  ASSET_CATS.forEach(cat => {
+    (data[cat] || []).forEach(row => {
+      const defTier = defaultLiquidityTier(cat, row);
+      const ov = overrides[row.id] || {};
+      const tier = ov.tier || defTier;
+      const valUsd = getStressedAssetUsd(cat, row, btcS, stkS);
+      let accessible = 0;
+      let apr = 0;
+      let usablePct = 100;
+      let maxLtvPct = row.accountType === 'Life Insurance' ? 90 : (cat === 'bitcoin' ? 40 : 50);
+
+      if (tier === 'cash' || tier === 'liquid') {
+        usablePct = (ov.usablePct !== undefined && ov.usablePct !== '') ? Math.max(0, Math.min(100, parseFloat(ov.usablePct) || 0)) : 100;
+        accessible = Math.max(0, valUsd * (usablePct / 100));
+      } else if (tier === 'credit') {
+        maxLtvPct = (ov.maxLtvPct !== undefined && ov.maxLtvPct !== '') ? Math.max(0, Math.min(100, parseFloat(ov.maxLtvPct) || 0)) : maxLtvPct;
+        apr = (ov.apr !== undefined && ov.apr !== '') ? Math.max(0, parseFloat(ov.apr) || 0) : (row.accountType === 'Life Insurance' ? 6 : 8);
+        accessible = Math.max(0, valUsd * (maxLtvPct / 100));
+      }
+
+      sources.push({
+        id: row.id, kind: 'asset', cat, row,
+        name: row.name || '(unnamed)',
+        institution: row.institution || '',
+        color: CAT_META[cat]?.color || '#888',
+        defTier, tier,
+        baseValue: valUsd,
+        usablePct, maxLtvPct, apr,
+        accessible,
+      });
+    });
+  });
+
+  LIAB_CATS.forEach(cat => {
+    (data[cat] || []).forEach(row => {
+      const defTier = defaultLiquidityTier(cat, row);
+      const ov = overrides[row.id] || {};
+      const tier = ov.tier || defTier;
+      const balance = parseFloat(row.value) || 0;
+      const limit = parseFloat(row.creditLimit) || 0;
+      const apr = (ov.apr !== undefined && ov.apr !== '') ? Math.max(0, parseFloat(ov.apr) || 0) : (parseFloat(row.interestRate) || 0);
+      let maxLtvPct = (ov.maxLtvPct !== undefined && ov.maxLtvPct !== '') ? Math.max(0, Math.min(100, parseFloat(ov.maxLtvPct) || 0)) : 0;
+      let accessible = 0;
+
+      if (cat === 'btc-loan') {
+        const colSats = parseFloat(row.collateralSats) || 0;
+        const baseBtcUsd = (btcPrice || 0) / (fxRate || 1);
+        const baseColUsd = (colSats / 1e8) * baseBtcUsd;
+        const stressedColUsd = (colSats / 1e8) * btcUsdPrice;
+        if (balance > 0 && stressedColUsd > 0) {
+          const baseLtv = baseColUsd > 0 ? balance / baseColUsd : 0;
+          const stressedLtv = balance / stressedColUsd;
+          if (stressedLtv >= 0.7) {
+            ltvAlerts.push({ name: row.name || 'BTC Loan', baseLtv, stressedLtv });
+          }
+        }
+        if (tier === 'credit') {
+          let cap = 0;
+          if (limit > 0 && maxLtvPct > 0 && stressedColUsd > 0) cap = Math.min(limit, stressedColUsd * (maxLtvPct / 100));
+          else if (limit > 0) cap = limit;
+          else if (maxLtvPct > 0 && stressedColUsd > 0) cap = stressedColUsd * (maxLtvPct / 100);
+          accessible = Math.max(0, cap - balance);
+        }
+      } else if (tier === 'credit') {
+        accessible = Math.max(0, limit - balance);
+      }
+
+      sources.push({
+        id: row.id, kind: 'liability', cat, row,
+        name: row.name || '(unnamed)',
+        institution: row.institution || '',
+        color: CAT_META[cat]?.color || '#888',
+        defTier, tier,
+        baseValue: balance,
+        creditLimit: limit,
+        maxLtvPct, apr,
+        accessible,
+      });
+    });
+  });
+
+  (liquidityState.extras || []).forEach(ex => {
+    const mode = ex.mode === 'asset' ? 'asset' : 'limit';
+    const drawn = parseFloat(ex.drawn) || 0;
+    const apr = Math.max(0, parseFloat(ex.apr) || 0);
+    let cap = 0;
+    let baseValue = drawn;
+    if (mode === 'asset') {
+      const linkedVal = resolveLinkedAssetUsd(ex.linkedId, btcS, stkS);
+      const ltv = Math.max(0, Math.min(100, parseFloat(ex.maxLtvPct) || 0));
+      cap = linkedVal * (ltv / 100);
+      baseValue = linkedVal;
+    } else {
+      cap = parseFloat(ex.limit) || 0;
+    }
+    const accessible = Math.max(0, cap - drawn);
+    sources.push({
+      id: ex.id, kind: 'extra', cat: 'extra', extra: ex,
+      name: ex.name || '(unnamed facility)',
+      institution: mode === 'asset' ? 'Asset-backed' : 'Credit line',
+      color: '#d4a843',
+      defTier: 'credit', tier: 'credit',
+      baseValue, drawn, limit: cap, apr, accessible,
+    });
+  });
+
+  return { sources, ltvAlerts };
+}
+
+function orderLiquiditySources(sources, strategy) {
+  const cash = sources.filter(s => s.tier === 'cash' && s.accessible > 0).sort((a, b) => b.accessible - a.accessible);
+  const liquid = sources.filter(s => s.tier === 'liquid' && s.accessible > 0).sort((a, b) => b.accessible - a.accessible);
+  const credit = sources.filter(s => s.tier === 'credit' && s.accessible > 0).sort((a, b) => (a.apr - b.apr) || (b.accessible - a.accessible));
+  if (strategy === 'borrow-first') return [...credit, ...cash, ...liquid];
+  if (strategy === 'no-sell') return [...cash, ...credit];
+  return [...cash, ...liquid, ...credit];
+}
+
+function planLiquidityDraw(sources, targetUsd, strategy) {
+  const target = Math.max(0, parseFloat(targetUsd) || 0);
+  const ordered = orderLiquiditySources(sources, strategy);
+  let remaining = target;
+  const steps = [];
+  let borrowed = 0;
+  let monthlyInterest = 0;
+
+  ordered.forEach(src => {
+    if (remaining <= 0) return;
+    const draw = Math.min(src.accessible, remaining);
+    if (draw <= 0) return;
+    const mi = src.tier === 'credit' ? (draw * (src.apr / 100)) / 12 : 0;
+    if (src.tier === 'credit') borrowed += draw;
+    monthlyInterest += mi;
+    remaining -= draw;
+    steps.push({
+      id: src.id, name: src.name, institution: src.institution, tier: src.tier,
+      available: src.accessible, draw, left: src.accessible - draw,
+      apr: src.tier === 'credit' ? src.apr : 0, monthlyInterest: mi,
+    });
+  });
+
+  const funded = target - remaining;
+  const blendedApr = borrowed > 0 ? ((monthlyInterest * 12) / borrowed) * 100 : 0;
+  return { target, funded, shortfall: Math.max(0, remaining), borrowed, monthlyInterest, blendedApr, steps };
+}
+
+function projectLiquidityForecast(sources, opts) {
+  const horizon = Math.max(1, parseInt(opts.horizonMonths, 10) || 24);
+  const strategy = opts.strategy || 'lowest-cost';
+  const mode = opts.forecastMode === 'burn' ? 'burn' : 'lump';
+  const series = [];
+
+  if (mode === 'lump') {
+    const target = Math.max(0, parseFloat(opts.targetAmount) || 0);
+    const repayment = Math.max(0, parseFloat(opts.monthlyRepayment) || 0);
+    const plan = planLiquidityDraw(sources, target, strategy);
+    const totalAll = sources.filter(s => s.tier !== 'excluded').reduce((s, x) => s + x.accessible, 0);
+    let nonCreditRemaining = Math.max(0, totalAll - plan.funded);
+    // Track each drawn credit tranche so repayment restores revolving headroom as principal drops
+    const tranches = plan.steps.filter(st => st.tier === 'credit').map(st => ({
+      balance: st.draw,
+      origDraw: st.draw,
+      apr: st.apr,
+      restored: 0,
+    }));
+    let cumInterest = 0;
+    let payoffMonth = tranches.length === 0 ? 0 : null;
+
+    const pushLump = (m) => {
+      const debt = tranches.reduce((s, t) => s + t.balance, 0);
+      const restored = tranches.reduce((s, t) => s + t.restored, 0);
+      series.push({ month: m, remainingLiquidity: Math.max(0, nonCreditRemaining + restored), debtBalance: debt, cumInterest });
+    };
+    pushLump(0);
+
+    for (let m = 1; m <= horizon; m++) {
+      // Accrue interest on active tranches
+      tranches.forEach(t => {
+        if (t.balance <= 0) return;
+        const intr = t.balance * (t.apr / 100) / 12;
+        t.balance += intr;
+        cumInterest += intr;
+      });
+      // Apply monthly repayment avalanche-style (highest APR first)
+      let payLeft = repayment;
+      const byRate = [...tranches].filter(t => t.balance > 0).sort((a, b) => b.apr - a.apr);
+      for (const t of byRate) {
+        if (payLeft <= 0) break;
+        const paid = Math.min(t.balance, payLeft);
+        t.balance -= paid;
+        payLeft -= paid;
+        // Restored credit room cannot exceed original drawn principal
+        t.restored = Math.max(0, t.origDraw - Math.min(t.origDraw, t.balance));
+      }
+      const debt = tranches.reduce((s, t) => s + t.balance, 0);
+      if (debt <= 0.01 && payoffMonth === null) payoffMonth = m;
+      pushLump(m);
+    }
+    const end = series[series.length - 1];
+    return { mode, horizon, series, payoffMonth, exhaustMonth: null, totalInterest: cumInterest, endDebt: end.debtBalance, endLiquidity: end.remainingLiquidity, peakDebt: Math.max(...series.map(p => p.debtBalance)), funded: plan.funded, shortfall: plan.shortfall };
+  }
+
+  // Monthly Burn mode
+  const burn = Math.max(0, parseFloat(opts.monthlyBurn) || 0);
+  const pool = orderLiquiditySources(sources, strategy).map(src => ({
+    tier: src.tier, apr: src.tier === 'credit' ? src.apr : 0,
+    remaining: src.accessible, drawnDebt: 0,
+  }));
+  let cumInterest = 0;
+  let exhaustMonth = null;
+
+  const pushBurn = (m) => {
+    const rem = pool.reduce((s, p) => s + p.remaining, 0);
+    const debt = pool.reduce((s, p) => s + p.drawnDebt, 0);
+    series.push({ month: m, remainingLiquidity: rem, debtBalance: debt, cumInterest });
+  };
+  pushBurn(0);
+
+  for (let m = 1; m <= horizon; m++) {
+    // Accrue interest on drawn credit lines; capitalized interest also consumes available room on that line
+    pool.forEach(p => {
+      if (p.tier !== 'credit' || p.drawnDebt <= 0) return;
+      const intr = p.drawnDebt * (p.apr / 100) / 12;
+      p.drawnDebt += intr;
+      p.remaining = Math.max(0, p.remaining - intr);
+      cumInterest += intr;
+    });
+    // Draw monthly burn in strategy order
+    let need = burn;
+    for (const p of pool) {
+      if (need <= 0) break;
+      if (p.remaining <= 0) continue;
+      const take = Math.min(p.remaining, need);
+      p.remaining -= take;
+      if (p.tier === 'credit') p.drawnDebt += take;
+      need -= take;
+    }
+    if (need > 0.01 && exhaustMonth === null) exhaustMonth = m;
+    pushBurn(m);
+  }
+  const end = series[series.length - 1];
+  return { mode, horizon, series, payoffMonth: null, exhaustMonth, totalInterest: cumInterest, endDebt: end.debtBalance, endLiquidity: end.remainingLiquidity, peakDebt: Math.max(...series.map(p => p.debtBalance)), funded: 0, shortfall: 0 };
+}
+
+function mkLiquidityChart(fc) {
+  if (chartInst['liquidity']) chartInst['liquidity'].destroy();
+  const ctx = document.getElementById('liq-chart');
+  if (!ctx) return;
+  const labels = fc.series.map(p => p.month === 0 ? 'Now' : 'M' + p.month);
+  chartInst['liquidity'] = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [
+        { label: 'Remaining Liquidity', data: fc.series.map(p => fx(p.remainingLiquidity)), borderColor: '#a8d08d', backgroundColor: 'rgba(168,208,141,0.08)', pointRadius: 0, pointHoverRadius: 5, borderWidth: 2, fill: true, tension: 0.25 },
+        { label: 'Drawn Debt',          data: fc.series.map(p => fx(p.debtBalance)),        borderColor: '#e07070', backgroundColor: 'transparent', pointRadius: 0, pointHoverRadius: 5, borderWidth: 2, fill: false, tension: 0.25 },
+        { label: 'Cumulative Interest', data: fc.series.map(p => fx(p.cumInterest)),        borderColor: '#d4a843', backgroundColor: 'transparent', pointRadius: 0, pointHoverRadius: 4, borderWidth: 1.5, borderDash: [4, 3], fill: false, tension: 0.25 },
+      ],
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: { display: false },
+        tooltip: { ...TTIP(), callbacks: { label: c => ` ${c.dataset.label}: ${fmtS(c.raw)}` } },
+      },
+      scales: {
+        x: { ticks: { color: cTick(), font: { size: 13 }, autoSkip: true, maxTicksLimit: 12 }, grid: { color: cGridSub() } },
+        y: { ticks: { color: cTick(), font: { size: 14 }, callback: v => fmtS(v) }, grid: { color: cGrid() } },
+      },
+    },
+  });
+}
+
+function setLiquidityTier(rowId, cat, newTier) {
+  const row = (data[cat] || []).find(r => r.id === rowId);
+  if (!row) return;
+  if (!liquidityState.overrides[rowId]) liquidityState.overrides[rowId] = {};
+  const defTier = defaultLiquidityTier(cat, row);
+  if (newTier === defTier) {
+    delete liquidityState.overrides[rowId].tier;
+  } else {
+    liquidityState.overrides[rowId].tier = newTier;
+  }
+  if (Object.keys(liquidityState.overrides[rowId]).length === 0) delete liquidityState.overrides[rowId];
+  markChanged();
+  buildLiquidityTab();
+}
+
+function updateLiquidityOverride(rowId, field, val) {
+  if (!liquidityState.overrides[rowId]) liquidityState.overrides[rowId] = {};
+  if (val === '' || val === undefined || val === null) {
+    delete liquidityState.overrides[rowId][field];
+    if (Object.keys(liquidityState.overrides[rowId]).length === 0) delete liquidityState.overrides[rowId];
+  } else {
+    liquidityState.overrides[rowId][field] = val;
+  }
+  markChanged();
+  refreshLiquidityComputed();
+}
+
+function updateLiquidityCreditLimit(cat, rowId, val) {
+  const row = (data[cat] || []).find(r => r.id === rowId);
+  if (!row) return;
+  row.creditLimit = val;
+  markChanged();
+  refreshLiquidityComputed();
+}
+
+function addLiquidityExtra() {
+  const ex = { id: 'liq-' + uid(), name: '', mode: 'limit', linkedId: '', limit: '', drawn: '', maxLtvPct: '50', apr: '' };
+  liquidityState.extras.push(ex);
+  markChanged();
+  buildLiquidityTab();
+  setTimeout(() => {
+    const el = document.getElementById('liq-extra-name-' + ex.id);
+    if (el) el.focus();
+  }, 30);
+}
+
+function deleteLiquidityExtra(id) {
+  const ex = (liquidityState.extras || []).find(x => x.id === id);
+  if (!ex) return;
+  if (!confirm(`Delete facility "${ex.name || '(unnamed)'}"?`)) return;
+  liquidityState.extras = liquidityState.extras.filter(x => x.id !== id);
+  markChanged();
+  buildLiquidityTab();
+}
+
+function updateLiquidityExtra(id, field, val, rebuild) {
+  const ex = (liquidityState.extras || []).find(x => x.id === id);
+  if (!ex) return;
+  ex[field] = val;
+  markChanged();
+  if (rebuild) buildLiquidityTab();
+  else refreshLiquidityComputed();
+}
+
+function updateLiquidityPlanner(field, val, rebuild) {
+  liquidityState.planner[field] = val;
+  markChanged();
+  if (rebuild) buildLiquidityTab();
+  else refreshLiquidityComputed();
+}
+
+function resetLiquidityStress() {
+  liquidityState.planner.btcStressPct = 0;
+  liquidityState.planner.stockStressPct = 0;
+  markChanged();
+  buildLiquidityTab();
+}
+
+function toggleLiquidityExcluded() {
+  liqExcludedOpen = !liqExcludedOpen;
+  const wrap = document.getElementById('liq-excl-wrap');
+  const arrow = document.getElementById('liq-excl-arrow');
+  if (wrap) wrap.style.display = liqExcludedOpen ? '' : 'none';
+  if (arrow) arrow.textContent = liqExcludedOpen ? '▾' : '▸';
+}
+
+function refreshLiquidityComputed() {
+  const p = liquidityState.planner;
+  const btcS = parseFloat(p.btcStressPct) || 0;
+  const stkS = parseFloat(p.stockStressPct) || 0;
+  const { sources, ltvAlerts } = getLiquiditySources(btcS, stkS);
+
+  // Stress labels & reset button
+  const btcLbl = document.getElementById('liq-btc-stress-label');
+  if (btcLbl) {
+    const stressedBtcFiat = btcPrice ? btcPrice * Math.max(0, 1 + btcS / 100) : 0;
+    const sign = btcS > 0 ? '+' : '';
+    btcLbl.textContent = stressedBtcFiat > 0
+      ? `${sign}${btcS}% (${csym()}${Math.round(stressedBtcFiat).toLocaleString()})`
+      : `${sign}${btcS}%`;
+    btcLbl.style.color = btcS < 0 ? 'var(--red)' : (btcS > 0 ? 'var(--accent)' : 'var(--text)');
+  }
+  const stkLbl = document.getElementById('liq-stock-stress-label');
+  if (stkLbl) {
+    const sign = stkS > 0 ? '+' : '';
+    stkLbl.textContent = `${sign}${stkS}%`;
+    stkLbl.style.color = stkS < 0 ? 'var(--red)' : (stkS > 0 ? 'var(--accent)' : 'var(--text)');
+  }
+  const resetBtn = document.getElementById('liq-stress-reset');
+  if (resetBtn) resetBtn.style.display = (btcS !== 0 || stkS !== 0) ? '' : 'none';
+
+  // Stress LTV alerts
+  const alertEl = document.getElementById('liq-stress-alerts');
+  if (alertEl) {
+    alertEl.innerHTML = ltvAlerts.map(a => {
+      const basePct = (a.baseLtv * 100).toFixed(1) + '%';
+      const stressPct = (a.stressedLtv * 100).toFixed(1) + '%';
+      const note = a.stressedLtv >= 1 ? 'liquidation risk' : 'high LTV warning';
+      const change = btcS !== 0 ? `${basePct} -> ${stressPct}` : stressPct;
+      return `<div class="liq-alert">${escHtml(a.name)}: LTV ${change} (${note})</div>`;
+    }).join('');
+  }
+
+  // Top 3 summary cards
+  const cashSum = sources.filter(s => s.tier === 'cash').reduce((a, s) => a + s.accessible, 0);
+  const liqSum = sources.filter(s => s.tier === 'liquid').reduce((a, s) => a + s.accessible, 0);
+  const creditSrcs = sources.filter(s => s.tier === 'credit' && s.accessible > 0);
+  const creditSum = creditSrcs.reduce((a, s) => a + s.accessible, 0);
+  const totalAcc = cashSum + liqSum + creditSum;
+  const noDebtSum = cashSum + liqSum;
+  const weightedCreditApr = creditSum > 0
+    ? creditSrcs.reduce((a, s) => a + s.accessible * s.apr, 0) / creditSum
+    : 0;
+
+  const elTotal = document.getElementById('liq-total-accessible');
+  if (elTotal) elTotal.textContent = fmt(fx(totalAcc));
+  const elBreak = document.getElementById('liq-total-breakdown');
+  if (elBreak) elBreak.textContent = `Cash ${fmtS(fx(cashSum))} · Liquid ${fmtS(fx(liqSum))} · Credit ${fmtS(fx(creditSum))}`;
+  const elCL = document.getElementById('liq-cash-liquid');
+  if (elCL) elCL.textContent = fmt(fx(noDebtSum));
+  const elCLSub = document.getElementById('liq-cash-liquid-sub');
+  if (elCLSub) elCLSub.textContent = totalAcc > 0 ? `${((noDebtSum / totalAcc) * 100).toFixed(0)}% of total · 0% interest` : '0% interest';
+  const elCred = document.getElementById('liq-credit-avail');
+  if (elCred) elCred.textContent = fmt(fx(creditSum));
+  const elCredSub = document.getElementById('liq-credit-apr-sub');
+  if (elCredSub) elCredSub.textContent = creditSum > 0 ? `${weightedCreditApr.toFixed(2)}% weighted avg APR` : 'Add credit limits below';
+
+  // Update per-row accessible cells in place (preserves focus)
+  sources.forEach(src => {
+    const cell = document.getElementById('liq-avail-' + src.id);
+    if (cell) cell.textContent = fmt(fx(src.accessible));
+    const valCell = document.getElementById('liq-val-' + src.id);
+    if (valCell) valCell.textContent = fmt(fx(src.baseValue));
+  });
+
+  // Drawdown Planner results
+  const plan = planLiquidityDraw(sources, p.targetAmount, p.strategy);
+  const planSummaryEl = document.getElementById('liq-plan-summary');
+  if (planSummaryEl) {
+    const fundedCls = plan.shortfall > 0 ? 'red' : 'accent';
+    const fundedText = plan.shortfall > 0
+      ? `${fmtS(fx(plan.funded))} (${fmtS(fx(plan.shortfall))} short)`
+      : fmt(fx(plan.funded));
+    planSummaryEl.innerHTML = `
+      <div class="liq-mini-stat"><div class="liq-mini-label">Funded</div><div class="liq-mini-val ${fundedCls} liq-blur">${fundedText}</div></div>
+      <div class="liq-mini-stat"><div class="liq-mini-label">Amount Borrowed</div><div class="liq-mini-val ${plan.borrowed > 0 ? 'gold' : ''} liq-blur">${fmt(fx(plan.borrowed))}</div></div>
+      <div class="liq-mini-stat"><div class="liq-mini-label">Blended Borrow APR</div><div class="liq-mini-val">${plan.borrowed > 0 ? plan.blendedApr.toFixed(2) + '%' : '0.00%'}</div></div>
+      <div class="liq-mini-stat"><div class="liq-mini-label">Est. Interest / Mo</div><div class="liq-mini-val ${plan.monthlyInterest > 0 ? 'red' : ''} liq-blur">${fmtS(fx(plan.monthlyInterest))}</div></div>
+    `;
+  }
+  const planBody = document.getElementById('liq-plan-body');
+  if (planBody) {
+    if (!plan.steps.length) {
+      planBody.innerHTML = `<tr><td colspan="7" class="fc-empty">${plan.target > 0 ? 'No accessible liquidity available for this strategy.' : 'Enter a target amount above to plan a drawdown.'}</td></tr>`;
+    } else {
+      planBody.innerHTML = plan.steps.map(st => {
+        const meta = LIQ_TIER_META[st.tier];
+        return `<tr>
+          <td class="fc-entry-name" data-label="Source">${escHtml(st.name)}${st.institution ? `<span style="color:var(--text-dim);font-size:13px;margin-left:6px">${escHtml(st.institution)}</span>` : ''}</td>
+          <td data-label="Tier"><span class="liq-badge ${meta.badge}">${meta.short}</span></td>
+          <td class="r fc-ro liq-blur" data-label="Available">${fmt(fx(st.available))}</td>
+          <td class="r liq-blur" style="color:var(--accent);font-weight:500" data-label="Draw">${fmt(fx(st.draw))}</td>
+          <td class="r fc-ro liq-blur" data-label="Remaining">${fmt(fx(st.left))}</td>
+          <td class="r" data-label="Rate">${st.tier === 'credit' ? st.apr.toFixed(2) + '%' : '0%'}</td>
+          <td class="r ${st.monthlyInterest > 0 ? 'red' : 'fc-ro'} liq-blur" data-label="Est. Interest / Mo">${fmtS(fx(st.monthlyInterest))}</td>
+        </tr>`;
+      }).join('');
+    }
+  }
+
+  // Drawdown Forecast
+  const fc = projectLiquidityForecast(sources, p);
+  const fcSummaryEl = document.getElementById('liq-fc-summary');
+  if (fcSummaryEl) {
+    if (fc.mode === 'lump') {
+      const payoffText = fc.payoffMonth === 0 ? 'No debt drawn' : (fc.payoffMonth ? `Month ${fc.payoffMonth}` : `Not paid in ${fc.horizon}m`);
+      fcSummaryEl.innerHTML = `
+        <div class="liq-mini-stat"><div class="liq-mini-label">Payoff Timeline</div><div class="liq-mini-val ${fc.payoffMonth !== null ? 'accent' : 'red'}">${payoffText}</div></div>
+        <div class="liq-mini-stat"><div class="liq-mini-label">Total Interest Cost</div><div class="liq-mini-val ${fc.totalInterest > 0 ? 'gold' : ''} liq-blur">${fmt(fx(fc.totalInterest))}</div></div>
+        <div class="liq-mini-stat"><div class="liq-mini-label">Debt at Month ${fc.horizon}</div><div class="liq-mini-val ${fc.endDebt > 0 ? 'red' : 'accent'} liq-blur">${fmt(fx(fc.endDebt))}</div></div>
+        <div class="liq-mini-stat"><div class="liq-mini-label">Liquidity at Month ${fc.horizon}</div><div class="liq-mini-val accent liq-blur">${fmt(fx(fc.endLiquidity))}</div></div>
+      `;
+    } else {
+      const survText = fc.exhaustMonth ? `Exhausted in Month ${fc.exhaustMonth}` : `Survives full ${fc.horizon}m`;
+      fcSummaryEl.innerHTML = `
+        <div class="liq-mini-stat"><div class="liq-mini-label">Burn Survival</div><div class="liq-mini-val ${fc.exhaustMonth ? 'red' : 'accent'}">${survText}</div></div>
+        <div class="liq-mini-stat"><div class="liq-mini-label">Peak Drawn Debt</div><div class="liq-mini-val ${fc.peakDebt > 0 ? 'red' : ''} liq-blur">${fmt(fx(fc.peakDebt))}</div></div>
+        <div class="liq-mini-stat"><div class="liq-mini-label">Total Interest Accrued</div><div class="liq-mini-val ${fc.totalInterest > 0 ? 'gold' : ''} liq-blur">${fmt(fx(fc.totalInterest))}</div></div>
+        <div class="liq-mini-stat"><div class="liq-mini-label">Liquidity at Month ${fc.horizon}</div><div class="liq-mini-val ${fc.endLiquidity > 0 ? 'accent' : 'red'} liq-blur">${fmt(fx(fc.endLiquidity))}</div></div>
+      `;
+    }
+  }
+  mkLiquidityChart(fc);
+}
+
+function buildLiquidityTab() {
+  const p = liquidityState.planner;
+  const btcSlider = document.getElementById('liq-btc-stress');
+  const stkSlider = document.getElementById('liq-stock-stress');
+  const targetInput = document.getElementById('liq-target-amount');
+  const repayInput = document.getElementById('liq-monthly-repay');
+  const burnInput = document.getElementById('liq-monthly-burn');
+  const horizonSel = document.getElementById('liq-fc-horizon');
+  if (btcSlider) btcSlider.value = p.btcStressPct || 0;
+  if (stkSlider) stkSlider.value = p.stockStressPct || 0;
+  if (targetInput) targetInput.value = p.targetAmount !== undefined ? p.targetAmount : 25000;
+  if (repayInput) repayInput.value = p.monthlyRepayment !== undefined ? p.monthlyRepayment : 1000;
+  if (burnInput) burnInput.value = p.monthlyBurn !== undefined ? p.monthlyBurn : 5000;
+  if (horizonSel) horizonSel.value = String(p.horizonMonths || 24);
+
+  // Strategy pills
+  const stratEl = document.getElementById('liq-strategy-pills');
+  if (stratEl) {
+    stratEl.innerHTML = LIQ_STRATEGIES.map(st =>
+      `<button class="fc-pill ${p.strategy === st.id ? 'active' : ''}" onclick="updateLiquidityPlanner('strategy','${st.id}',true)">${st.label}</button>`
+    ).join('');
+  }
+
+  // Forecast mode pills + toggle inputs
+  const modeEl = document.getElementById('liq-fc-mode-pills');
+  if (modeEl) {
+    const isLump = p.forecastMode !== 'burn';
+    modeEl.innerHTML = `
+      <button class="fc-pill ${isLump ? 'active' : ''}" onclick="updateLiquidityPlanner('forecastMode','lump',true)">Lump-Sum Draw</button>
+      <button class="fc-pill ${!isLump ? 'active' : ''}" onclick="updateLiquidityPlanner('forecastMode','burn',true)">Monthly Burn</button>
+    `;
+    const repayWrap = document.getElementById('liq-fc-repay-wrap');
+    const burnWrap = document.getElementById('liq-fc-burn-wrap');
+    if (repayWrap) repayWrap.style.display = isLump ? '' : 'none';
+    if (burnWrap) burnWrap.style.display = isLump ? 'none' : '';
+  }
+
+  // Build sources & excluded tables
+  const { sources } = getLiquiditySources();
+  const activeTiers = ['cash', 'liquid', 'credit'];
+  const srcHtml = [];
+
+  const tierSelect = (src) => `
+    <select class="liq-tier-select" onchange="setLiquidityTier('${src.id}','${src.cat}',this.value)">
+      <option value="cash"${src.tier === 'cash' ? ' selected' : ''}>Cash</option>
+      <option value="liquid"${src.tier === 'liquid' ? ' selected' : ''}>Liquid</option>
+      <option value="credit"${src.tier === 'credit' ? ' selected' : ''}>Credit</option>
+      <option value="excluded"${src.tier === 'excluded' ? ' selected' : ''}>Excluded</option>
+    </select>`;
+
+  activeTiers.forEach(tierKey => {
+    const items = sources.filter(s => s.tier === tierKey && s.kind !== 'extra');
+    if (!items.length) return;
+    const meta = LIQ_TIER_META[tierKey];
+    srcHtml.push(`<tr class="fc-cat-row"><td colspan="7"><span class="fc-cat-dot" style="background:${meta.color}"></span>${meta.label}</td></tr>`);
+    items.forEach(src => {
+      const ov = (liquidityState.overrides && liquidityState.overrides[src.id]) || {};
+      let limitCell = '-';
+      let aprCell = '<span style="color:var(--text-dim)">0%</span>';
+      if (src.kind === 'asset' && (tierKey === 'cash' || tierKey === 'liquid')) {
+        const pctVal = (ov.usablePct !== undefined && ov.usablePct !== '') ? ov.usablePct : '';
+        limitCell = `<input class="fc-input liq-input-xs" type="number" min="0" max="100" step="5" placeholder="100%" value="${escHtml(String(pctVal))}" title="% of value treated as usable" oninput="updateLiquidityOverride('${src.id}','usablePct',this.value)">`;
+      } else if (src.kind === 'asset' && tierKey === 'credit') {
+        const ltvVal = (ov.maxLtvPct !== undefined && ov.maxLtvPct !== '') ? ov.maxLtvPct : '';
+        const aprVal = (ov.apr !== undefined && ov.apr !== '') ? ov.apr : '';
+        limitCell = `<input class="fc-input liq-input-xs" type="number" min="0" max="100" step="5" placeholder="${src.maxLtvPct}% LTV" value="${escHtml(String(ltvVal))}" title="Max loan-to-value %" oninput="updateLiquidityOverride('${src.id}','maxLtvPct',this.value)">`;
+        aprCell = `<input class="fc-input liq-input-xs" type="number" min="0" max="100" step="0.25" placeholder="${src.apr}%" value="${escHtml(String(aprVal))}" oninput="updateLiquidityOverride('${src.id}','apr',this.value)">`;
+      } else if (src.kind === 'liability') {
+        const limVal = src.row.creditLimit !== undefined && src.row.creditLimit !== '' ? src.row.creditLimit : '';
+        if (src.cat === 'btc-loan') {
+          const ltvVal = (ov.maxLtvPct !== undefined && ov.maxLtvPct !== '') ? ov.maxLtvPct : '';
+          limitCell = `<div style="display:flex;gap:4px;justify-content:flex-end;flex-wrap:wrap">
+            <input class="fc-input liq-input-sm" type="number" min="0" step="500" placeholder="Limit ($)" value="${escHtml(String(limVal))}" oninput="updateLiquidityCreditLimit('${src.cat}','${src.id}',this.value)">
+            <input class="fc-input liq-input-xs" type="number" min="0" max="100" step="5" placeholder="Max LTV %" value="${escHtml(String(ltvVal))}" title="Optional max LTV % against collateral" oninput="updateLiquidityOverride('${src.id}','maxLtvPct',this.value)">
+          </div>`;
+        } else {
+          limitCell = `<input class="fc-input liq-input-sm" type="number" min="0" step="500" placeholder="Credit Limit ($)" value="${escHtml(String(limVal))}" oninput="updateLiquidityCreditLimit('${src.cat}','${src.id}',this.value)">`;
+        }
+        aprCell = `<span class="fc-ro">${src.apr.toFixed(2)}%</span>`;
+      }
+      srcHtml.push(`<tr>
+        <td class="fc-entry-name" data-label="Account"><span class="fc-cat-dot" style="background:${src.color}"></span>${escHtml(src.name)}${src.institution ? `<span style="color:var(--text-dim);font-size:13px;margin-left:6px">${escHtml(src.institution)}</span>` : ''}</td>
+        <td data-label="Tier">${tierSelect(src)}</td>
+        <td class="r fc-ro liq-blur" id="liq-val-${src.id}" data-label="Value / Balance">${fmt(fx(src.baseValue))}</td>
+        <td class="r" data-label="Limit / Max %">${limitCell}</td>
+        <td class="r" data-label="% APR">${aprCell}</td>
+        <td class="r liq-blur" id="liq-avail-${src.id}" style="color:var(--accent);font-weight:500" data-label="Accessible">${fmt(fx(src.accessible))}</td>
+        <td><button class="fc-edit-link" onclick="editInLedger('${src.id}')">Edit →</button></td>
+      </tr>`);
+    });
+  });
+
+  // Standalone / Asset-backed custom facilities
+  const extraSrcs = sources.filter(s => s.kind === 'extra');
+  if (extraSrcs.length) {
+    srcHtml.push(`<tr class="fc-cat-row"><td colspan="7"><span class="fc-cat-dot" style="background:var(--gold)"></span>Additional Credit &amp; Policy Loan Facilities</td></tr>`);
+    const assetOptions = [
+      { id: 'all-free-btc', label: 'All Unencumbered Bitcoin' },
+      { id: 'all-stocks', label: 'All Taxable Stocks' },
+    ];
+    ASSET_CATS.forEach(cat => {
+      (data[cat] || []).forEach(r => {
+        if (r._autoCollateral) return;
+        assetOptions.push({ id: r.id, label: `${CAT_META[cat].label}: ${r.name || '(unnamed)'}` });
+      });
+    });
+
+    extraSrcs.forEach(src => {
+      const ex = src.extra;
+      const isAssetMode = ex.mode === 'asset';
+      const linkSelect = isAssetMode
+        ? `<select class="liq-tier-select" style="max-width:165px" onchange="updateLiquidityExtra('${ex.id}','linkedId',this.value,true)">
+             <option value="">- Select Asset -</option>
+             ${assetOptions.map(o => `<option value="${o.id}"${o.id === ex.linkedId ? ' selected' : ''}>${escHtml(o.label)}</option>`).join('')}
+           </select>`
+        : `<input class="fc-input liq-input-sm" type="number" min="0" step="500" placeholder="Drawn ($)" value="${escHtml(String(ex.drawn || ''))}" title="Current balance already drawn" oninput="updateLiquidityExtra('${ex.id}','drawn',this.value)">`;
+      const capInput = isAssetMode
+        ? `<div style="display:flex;gap:4px;justify-content:flex-end;flex-wrap:wrap">
+             <input class="fc-input liq-input-xs" type="number" min="0" max="100" step="5" placeholder="Max LTV %" value="${escHtml(String(ex.maxLtvPct || ''))}" oninput="updateLiquidityExtra('${ex.id}','maxLtvPct',this.value)">
+             <input class="fc-input liq-input-xs" type="number" min="0" step="500" placeholder="Drawn ($)" value="${escHtml(String(ex.drawn || ''))}" title="Existing loan against this asset" oninput="updateLiquidityExtra('${ex.id}','drawn',this.value)">
+           </div>`
+        : `<input class="fc-input liq-input-sm" type="number" min="0" step="500" placeholder="Limit ($)" value="${escHtml(String(ex.limit || ''))}" oninput="updateLiquidityExtra('${ex.id}','limit',this.value)">`;
+
+      srcHtml.push(`<tr class="fc-extra-row">
+        <td data-label="Facility"><input type="text" class="fc-extra-name" id="liq-extra-name-${ex.id}" placeholder="e.g. Policy Loan, Margin" value="${escHtml(ex.name || '')}" oninput="updateLiquidityExtra('${ex.id}','name',this.value)"></td>
+        <td data-label="Type">
+          <select class="liq-tier-select" onchange="updateLiquidityExtra('${ex.id}','mode',this.value,true)">
+            <option value="limit"${!isAssetMode ? ' selected' : ''}>Fixed Limit</option>
+            <option value="asset"${isAssetMode ? ' selected' : ''}>Asset-Backed</option>
+          </select>
+        </td>
+        <td class="r" data-label="${isAssetMode ? 'Linked Asset' : 'Drawn ($)'}">${linkSelect}</td>
+        <td class="r" data-label="${isAssetMode ? 'LTV % / Drawn' : 'Limit ($)'}">${capInput}</td>
+        <td class="r" data-label="% APR"><input class="fc-input liq-input-xs" type="number" min="0" max="100" step="0.25" placeholder="% APR" value="${escHtml(String(ex.apr || ''))}" oninput="updateLiquidityExtra('${ex.id}','apr',this.value)"></td>
+        <td class="r liq-blur" id="liq-avail-${ex.id}" style="color:var(--accent);font-weight:500" data-label="Accessible">${fmt(fx(src.accessible))}</td>
+        <td><button class="fc-extra-delete" onclick="deleteLiquidityExtra('${ex.id}')" title="Delete facility">×</button></td>
+      </tr>`);
+    });
+  }
+
+  const sourcesBody = document.getElementById('liq-sources-body');
+  if (sourcesBody) {
+    sourcesBody.innerHTML = srcHtml.join('') || `<tr><td colspan="7" class="fc-empty">No liquid accounts yet. Add entries on the Ledger or add a credit facility below.</td></tr>`;
+  }
+
+  // Excluded accounts collapsible section
+  const excluded = sources.filter(s => s.tier === 'excluded');
+  const exclLabel = document.getElementById('liq-excl-label');
+  if (exclLabel) exclLabel.textContent = `Excluded Accounts (${excluded.length})`;
+  const exclBody = document.getElementById('liq-excl-body');
+  if (exclBody) {
+    exclBody.innerHTML = excluded.length
+      ? excluded.map(src => `<tr>
+          <td class="fc-entry-name" data-label="Account"><span class="fc-cat-dot" style="background:${src.color}"></span>${escHtml(src.name)}${src.institution ? `<span style="color:var(--text-dim);font-size:13px;margin-left:6px">${escHtml(src.institution)}</span>` : ''}</td>
+          <td data-label="Tier">${tierSelect(src)}</td>
+          <td class="r fc-ro liq-blur" id="liq-val-${src.id}" data-label="Value / Balance">${fmt(fx(src.baseValue))}</td>
+          <td><button class="fc-edit-link" onclick="editInLedger('${src.id}')">Edit →</button></td>
+        </tr>`).join('')
+      : `<tr><td colspan="4" class="fc-empty">No excluded accounts.</td></tr>`;
+  }
+  const exclWrap = document.getElementById('liq-excl-wrap');
+  const exclArrow = document.getElementById('liq-excl-arrow');
+  if (exclWrap) exclWrap.style.display = liqExcludedOpen ? '' : 'none';
+  if (exclArrow) exclArrow.textContent = liqExcludedOpen ? '▾' : '▸';
+
+  refreshLiquidityComputed();
+}
+
 // ── TAB ───────────────────────────────────────────────────────────────────
 function switchTab(tab,btn){
   document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
@@ -5472,6 +6425,7 @@ function switchTab(tab,btn){
   if(tab==='charts') setTimeout(()=>recalc(),50);
   if(tab==='cashflow') setTimeout(()=>buildCashFlowTab(),50);
   if(tab==='forecast') setTimeout(()=>buildForecastTab(),50);
+  if(tab==='liquidity') setTimeout(()=>buildLiquidityTab(),50);
 }
 
 // ── PERSIST ───────────────────────────────────────────────────────────────
@@ -5501,6 +6455,7 @@ function clearAll(){
   scenarios = [];
   activeScenarioId = null;
   forecastExtras = [];
+  liquidityState = defaultLiquidityState();
   renderAll(); recalc(); buildCashFlowTab(); markChanged();
   showToast('All entries cleared');
 }
@@ -5517,8 +6472,9 @@ const MASK_TOKEN = '***';
 // is the public market price, and with value and collateralSats masked it
 // reveals nothing about the holding. Rates and terms are not amounts.
 const MASKED_FIELDS = [
-  'value', 'collateralSats', 'amount', 'loanAmount', '_lastComputed',
+  'value', 'collateralSats', 'amount', 'loanAmount', '_lastComputed', 'creditLimit',
   'shares', 'price', 'priceRangeLow', 'priceRangeHigh',
+  'limit', 'drawn', 'targetAmount', 'monthlyRepayment', 'monthlyBurn',
   'totalAssets', 'totalLiabilities', 'netWorth', 'totalBtcSats', 'nw',
   'monthlyContribution', 'monthlyPayment', 'extraPrincipal'
 ];
@@ -5555,7 +6511,7 @@ function exportOptions(){
 function buildExportPayload(mask){
   const tA=ASSET_CATS.reduce((s,c)=>s+catSumDisplay(c),0),tL=LIAB_CATS.reduce((s,c)=>s+catSumDisplay(c),0);
   const totalBtcSats = data['bitcoin'].reduce((s,r)=>s+(parseFloat(r.value)||0),0);
-  const payload = {exportedAt:new Date().toISOString(),currency,btcPriceAtExport:btcPrice,summary:{totalAssets:tA,totalLiabilities:tL,netWorth:tA-tL,totalBtcSats},data,recurring,snapshots,scenarios,forecastExtras};
+  const payload = {exportedAt:new Date().toISOString(),currency,btcPriceAtExport:btcPrice,summary:{totalAssets:tA,totalLiabilities:tL,netWorth:tA-tL,totalBtcSats},data,recurring,snapshots,scenarios,forecastExtras,liquidityState};
   if(!mask) return payload;
   const masked = maskAmounts(payload);
   masked._masked = true;
@@ -5688,6 +6644,7 @@ function applyImportedPayload(p){
     if(Array.isArray(p.snapshots)) snapshots=p.snapshots;
     if(Array.isArray(p.scenarios)) { scenarios=p.scenarios; activeScenarioId=null; }
     if(Array.isArray(p.forecastExtras)) forecastExtras=p.forecastExtras;
+    liquidityState = normalizeLiquidityState(p.liquidityState);
     cancelBackupImport();
     closeSettings();
     renderAll(); recalc(); buildCashFlowTab(); markChanged();
