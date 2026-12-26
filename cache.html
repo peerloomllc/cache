@@ -3302,7 +3302,7 @@ function buildDetailFields(cat, row, isBtc, isBtcLoan, isSimple) {
       <div class="field-group">
         <div class="field-label">Credit Limit ($)</div>
         <input class="field-input mono" type="number" step="100" min="0"
-          value="${row.creditLimit!==undefined && row.creditLimit!==''?row.creditLimit:''}" placeholder="Optional"
+          value="${row.creditLimit!==undefined && row.creditLimit!==''?row.creditLimit:''}" placeholder="Auto (50% LTV)"
           oninput="updateField('${cat}','${id}','creditLimit',this.value)">
       </div>
       <div class="field-group">
@@ -5986,15 +5986,23 @@ function getLiquiditySources(btcStressPct, stockStressPct, needTypeArg) {
       let afterPromoApr = baseApr;
       let promoLabel = '';
       let upfrontFeePct = 0;
-      let maxLtvPct = (ov.maxLtvPct !== undefined && ov.maxLtvPct !== '') ? Math.max(0, Math.min(100, parseFloat(ov.maxLtvPct) || 0)) : 0;
+      const hasMaxLtvOv = ov.maxLtvPct !== undefined && ov.maxLtvPct !== '';
+      let maxLtvPct = hasMaxLtvOv ? Math.max(0, Math.min(100, parseFloat(ov.maxLtvPct) || 0)) : 0;
       let accessible = 0;
+      let colSats = 0;
+      let colUsd = 0;
+      let effectiveLimit = limit;
+      let currentLtv = 0;
       const linkedPolicy = (cat === 'other-liab' && row.linkedAssetId) ? findAssetById(row.linkedAssetId) : null;
 
       if (cat === 'btc-loan') {
-        const colSats = parseFloat(row.collateralSats) || 0;
+        colSats = parseFloat(row.collateralSats) || 0;
+        if (!hasMaxLtvOv && colSats > 0) maxLtvPct = 50;
         const baseBtcUsd = (btcPrice || 0) / (fxRate || 1);
         const baseColUsd = (colSats / 1e8) * baseBtcUsd;
         const stressedColUsd = (colSats / 1e8) * btcUsdPrice;
+        colUsd = stressedColUsd;
+        currentLtv = stressedColUsd > 0 ? balance / stressedColUsd : 0;
         if (balance > 0 && stressedColUsd > 0) {
           const baseLtv = baseColUsd > 0 ? balance / baseColUsd : 0;
           const stressedLtv = balance / stressedColUsd;
@@ -6007,7 +6015,10 @@ function getLiquiditySources(btcStressPct, stockStressPct, needTypeArg) {
           if (limit > 0 && maxLtvPct > 0 && stressedColUsd > 0) cap = Math.min(limit, stressedColUsd * (maxLtvPct / 100));
           else if (limit > 0) cap = limit;
           else if (maxLtvPct > 0 && stressedColUsd > 0) cap = stressedColUsd * (maxLtvPct / 100);
+          effectiveLimit = cap;
           accessible = Math.max(0, cap - balance);
+        } else {
+          effectiveLimit = 0;
         }
       } else if (cat === 'credit' && tier === 'credit') {
         const promo = getPromoStatus(row);
@@ -6049,6 +6060,7 @@ function getLiquiditySources(btcStressPct, stockStressPct, needTypeArg) {
         defTier, tier,
         baseValue: balance,
         creditLimit: limit,
+        colSats, colUsd, effectiveLimit, currentLtv,
         linkedPolicyName: linkedPolicy ? (linkedPolicy.name || '(unnamed)') : '',
         maxLtvPct, apr,
         promoMonthsLeft, afterPromoApr, promoLabel,
@@ -6392,6 +6404,15 @@ function toggleLiquidityExcluded() {
   if (arrow) arrow.textContent = liqExcludedOpen ? '▾' : '▸';
 }
 
+function formatBtcLoanSubNote(src) {
+  if (!src || src.cat !== 'btc-loan' || !(src.colSats > 0)) return '';
+  const btcAmt = (src.colSats / 1e8).toFixed(8).replace(/\.?0+$/, '');
+  if (!(src.colUsd > 0)) return `${btcAmt} BTC collateral`;
+  const parts = [`${btcAmt} BTC (${fmtS(fx(src.colUsd))})`, `Limit ${fmtS(fx(src.effectiveLimit))}`];
+  if (src.baseValue > 0) parts.push(`${(src.currentLtv * 100).toFixed(1)}% LTV`);
+  return parts.join(' · ');
+}
+
 function refreshLiquidityComputed() {
   const p = liquidityState.planner;
   const btcS = parseFloat(p.btcStressPct) || 0;
@@ -6476,6 +6497,10 @@ function refreshLiquidityComputed() {
     if (cell) cell.textContent = fmt(fx(src.accessible));
     const valCell = document.getElementById('liq-val-' + src.id);
     if (valCell) valCell.textContent = fmt(fx(src.baseValue));
+    if (src.cat === 'btc-loan') {
+      const btcSub = document.getElementById('liq-btc-sub-' + src.id);
+      if (btcSub) btcSub.textContent = formatBtcLoanSubNote(src);
+    }
   });
 
   // Drawdown Planner results
@@ -6625,6 +6650,8 @@ function buildLiquidityTab() {
       let subNote = '';
       if (src.kind === 'asset' && src.linkedLoanCount > 0) {
         subNote = `<span style="display:block;font-size:11px;color:var(--gold)">-${fmtS(fx(src.linkedDebt))} in ${src.linkedLoanCount} linked policy loan${src.linkedLoanCount > 1 ? 's' : ''}</span>`;
+      } else if (src.cat === 'btc-loan' && src.colSats > 0) {
+        subNote = `<span id="liq-btc-sub-${src.id}" class="liq-blur" style="display:block;font-size:11px;color:var(--btc)">${escHtml(formatBtcLoanSubNote(src))}</span>`;
       }
       if (src.kind === 'asset' && (tierKey === 'cash' || tierKey === 'liquid')) {
         const pctVal = (ov.usablePct !== undefined && ov.usablePct !== '') ? ov.usablePct : '';
@@ -6639,8 +6666,8 @@ function buildLiquidityTab() {
         if (src.cat === 'btc-loan') {
           const ltvVal = (ov.maxLtvPct !== undefined && ov.maxLtvPct !== '') ? ov.maxLtvPct : '';
           limitCell = `<div style="display:flex;gap:5px;justify-content:flex-end;flex-wrap:wrap">
-            <span class="liq-unit-box"><span>$</span><input class="liq-blur" type="number" min="0" step="500" placeholder="Limit" value="${escHtml(String(limVal))}" oninput="updateLiquidityCreditLimit('${src.cat}','${src.id}',this.value)"></span>
-            <span class="liq-unit-box"><input class="liq-u-xs" type="number" min="0" max="100" step="5" placeholder="LTV" value="${escHtml(String(ltvVal))}" title="Optional max LTV % against collateral" oninput="updateLiquidityOverride('${src.id}','maxLtvPct',this.value)"><span>% LTV</span></span>
+            <span class="liq-unit-box"><input class="liq-u-xs" type="number" min="0" max="100" step="5" placeholder="${src.colSats > 0 ? '50' : 'LTV'}" value="${escHtml(String(ltvVal))}" title="Max LTV % against BTC collateral (defaults to 50%)" oninput="updateLiquidityOverride('${src.id}','maxLtvPct',this.value)"><span>% LTV</span></span>
+            <span class="liq-unit-box"><span>$</span><input class="liq-blur" type="number" min="0" step="500" placeholder="Max Cap" value="${escHtml(String(limVal))}" title="Optional hard dollar cap" oninput="updateLiquidityCreditLimit('${src.cat}','${src.id}',this.value)"></span>
           </div>`;
           aprCell = `<span class="fc-ro">${src.apr.toFixed(2)}%</span>`;
         } else if (src.cat === 'credit' && needType === 'cash-only') {
