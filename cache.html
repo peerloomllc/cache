@@ -1416,7 +1416,7 @@
 <div class="view" id="view-forecast">
 <div class="fc-grid">
   <div class="fc-intro">
-    Set per-entry growth and contribution assumptions for projections. Current balances stay read-only here: <a class="fc-link" onclick="switchTab('ledger',document.querySelector('.tab-btn'))">edit them on the Ledger tab</a>. Create named scenarios to compare alternative plans side by side. Liability payments are debited from your cash, retirement, and stock assets each month so projections reflect the opportunity cost of servicing debt.
+    Set per-entry growth and contribution assumptions for projections. Current balances stay read-only here: <a class="fc-link" onclick="switchTab('ledger',document.querySelector('.tab-btn'))">edit them on the Ledger tab</a>. Create named scenarios to compare alternative plans side by side. Liability payments are debited from your cash, stock and retirement assets each month so projections reflect the opportunity cost of servicing debt.
   </div>
   <div class="fc-scenarios" id="fc-scenarios-bar"></div>
   <div class="fc-card">
@@ -2169,7 +2169,7 @@ function applyLoadedPayload(p) {
   document.getElementById('btcPairLabel').textContent = 'BTC / ' + currency;
   if (p.theme === 'light' || p.theme === 'dark') theme = p.theme;
   applyTheme();
-  fetchFxRate().then(() => recalc());
+  fetchFxRate().then(() => { renderAll(); recalc(); });
   if (p.data) {
     if (p.data.crypto && !p.data.bitcoin) p.data.bitcoin = p.data.crypto;
     ALL_CATS.forEach(c=>{
@@ -2209,10 +2209,10 @@ function applyLoadedPayload(p) {
   if (p.savedAt) document.getElementById('lastUpdated').textContent='Last saved '+new Date(p.savedAt).toLocaleString();
   // Seed LTV bands so first price fetch doesn't false-trigger alerts
   (data['btc-loan']||[]).forEach(row => {
-    const loanUsd = parseFloat(row.value)||0;
+    const loanFiat = fx(parseFloat(row.value)||0);
     const colSats = parseFloat(row.collateralSats)||0;
-    const colUsd = satsToFiat(colSats);
-    if (loanUsd > 0 && colUsd > 0) prevLtvBands[row.id] = ltvBand(loanUsd / colUsd);
+    const colFiat = satsToFiat(colSats);
+    if (loanFiat > 0 && colFiat > 0) prevLtvBands[row.id] = ltvBand(loanFiat / colFiat);
   });
 }
 
@@ -2473,11 +2473,11 @@ const prevLtvBands = {};
 function checkLtvAlerts() {
   const alerts = [];
   (data['btc-loan']||[]).forEach(row => {
-    const loanUsd = parseFloat(row.value)||0;
+    const loanFiat = fx(parseFloat(row.value)||0);
     const colSats = parseFloat(row.collateralSats)||0;
-    const colUsd = satsToFiat(colSats);
-    if (loanUsd <= 0 || colUsd <= 0) return;
-    const ratio = loanUsd / colUsd;
+    const colFiat = satsToFiat(colSats);
+    if (loanFiat <= 0 || colFiat <= 0) return;
+    const ratio = loanFiat / colFiat;
     const band = ltvBand(ratio);
     const prev = prevLtvBands[row.id];
     prevLtvBands[row.id] = band;
@@ -2609,6 +2609,7 @@ async function fetchBtcPrice(manual) {
     updateBtcAge();
     refreshDisplayUnitToggle();
     recalc();
+    if (document.getElementById('view-cashflow')?.classList.contains('active')) buildCashFlowTab();
     checkLtvAlerts();
     if (manual) showToast('BTC price updated','success');
   } else {
@@ -2673,6 +2674,8 @@ function setDisplayUnit(unit) {
   refreshDisplayUnitToggle();
   ALL_CATS.forEach(c => renderRows(c));
   recalc();
+  if (document.getElementById('view-cashflow')?.classList.contains('active')) buildCashFlowTab();
+  if (document.getElementById('view-forecast')?.classList.contains('active')) buildForecastTab();
   markChanged();
 }
 
@@ -2737,9 +2740,10 @@ function applyPayment(cat, id, val) {
   if (!row) return;
   const oldVal = parseFloat(row.value) || 0;
   row.value = Math.max(0, oldVal - amount);
+  if (BTC_LIAB_CATS.has(cat)) delete row._lastComputed;
   renderRows(cat); recalc(); markChanged();
   if (cat === 'mortgage') renderRows('real-estate');
-  showToast(`Payment of ${fmt(amount)} applied - balance now ${fmt(row.value)}`, 'success');
+  showToast(`Payment of ${fmt(fx(amount))} applied - balance now ${fmt(fx(row.value))}`, 'success');
 }
 
 function deleteRow(cat, id) {
@@ -2759,11 +2763,14 @@ function deleteRow(cat, id) {
 function updateField(cat, id, field, val) {
   const row = data[cat].find(r=>r.id===id);
   if (!row) return;
-  if (row._autoCollateral) return;
+  if (row._autoCollateral && field !== 'usdCAGR' && field !== 'monthlyContribution') return;
   if (field==='value' && HOLDINGS_CATS.has(cat) && row.holdingsMode==='computed') return;
   if (field==='value' && cat==='bitcoin') {
     const n = parseFloat(val)||0;
     row.value = btcUnit==='btc' ? Math.round(n*1e8) : Math.round(n);
+  } else if (field==='value' && BTC_LIAB_CATS.has(cat)) {
+    row.value = val;
+    delete row._lastComputed;
   } else if (field==='loanAmount' && BTC_LIAB_CATS.has(cat)) {
     row.loanAmount = val;
     syncBtcLoanBalance(row, id);
@@ -2815,10 +2822,11 @@ function buildEntryCard(cat, row, isBtc, isBtcLoan, isSimple) {
     valueSub = usd>0 ? `<span class="entry-usd-sub">≈ ${fmtS(usd)}</span>` : '';
   } else if (isBtcLoan) {
     const loanUsd = parseFloat(row.value)||0;
+    const loanFiat = fx(loanUsd);
     const colSats = parseFloat(row.collateralSats)||0;
-    const colUsd  = satsToFiat(colSats);
-    valueDisplay = fmt(fx(loanUsd));
-    const mi = calcMonthlyInterest(row);
+    const colFiat = satsToFiat(colSats);
+    valueDisplay = fmt(loanFiat);
+    const mi = calcMonthlyInterestBtcLoan(row);
     const miStr = mi>0 ? `<span class="interest-sub">≈ ${fmtS(fx(mi))}/mo interest</span>` : '';
     // Bug 1 fix: show collateral using btcLoanUnit
     let colStr = '';
@@ -2826,9 +2834,9 @@ function buildEntryCard(cat, row, isBtc, isBtcLoan, isSimple) {
       const colDisplay = btcLoanUnit==='btc'
         ? `₿ ${(colSats/1e8).toFixed(8).replace(/\.?0+$/,'')} BTC`
         : `₿ ${colSats.toLocaleString()} sats`;
-      colStr = `<span class="entry-collateral">${colDisplay}${colUsd>0?' ≈ '+fmtS(colUsd):''} collateral</span>`;
+      colStr = `<span class="entry-collateral">${colDisplay}${colFiat>0?' ≈ '+fmtS(colFiat):''} collateral</span>`;
     }
-    const ltvStr = (loanUsd>0 && colUsd>0) ? `<span class="entry-ltv" style="color:${ltvColor(loanUsd/colUsd)}">LTV ${((loanUsd/colUsd)*100).toFixed(1)}%</span>` : '';
+    const ltvStr = (loanFiat>0 && colFiat>0) ? `<span class="entry-ltv" style="color:${ltvColor(loanFiat/colFiat)}">LTV ${((loanFiat/colFiat)*100).toFixed(1)}%</span>` : '';
     valueSub = colStr + ltvStr + miStr;
   } else {
     const isLiab = LIAB_CATS.includes(cat);
@@ -3058,7 +3066,7 @@ function buildDetailFields(cat, row, isBtc, isBtcLoan, isSimple) {
   const valueField = isComputed
     ? `<div class="field-group">
         <div class="field-label">Balance ($)</div>
-        <div class="field-input mono" style="background:transparent;border-color:var(--border);color:var(--accent);cursor:default">${row.value!==''?fmt(parseFloat(row.value)||0):'—'}</div>
+        <div class="field-input mono" id="computed-val-${id}" style="background:transparent;border-color:var(--border);color:var(--accent);cursor:default">${row.value!==''?fmt(fx(parseFloat(row.value)||0)):'—'}</div>
         <span class="holdings-mode">
           <button onclick="setHoldingsMode('${cat}','${id}','manual')">Manual</button>
           <button class="active" onclick="setHoldingsMode('${cat}','${id}','computed')">Holdings</button>
@@ -3110,7 +3118,7 @@ function buildDetailFields(cat, row, isBtc, isBtcLoan, isSimple) {
     ${cat==='mortgage'?`<div class="field-group">
       <div class="field-label">Linked Property</div>
       <select class="field-input" onchange="updateField('${cat}','${id}','linkedPropertyId',this.value);renderRows('real-estate')">
-        <option value="">— None —</option>${data['real-estate'].map(p=>`<option value="${p.id}"${p.id===row.linkedPropertyId?' selected':''}>${escHtml(p.name||'Untitled')}${p.value?' - '+fmt(parseFloat(p.value)||0):''}</option>`).join('')}
+        <option value="">— None —</option>${data['real-estate'].map(p=>`<option value="${p.id}"${p.id===row.linkedPropertyId?' selected':''}>${escHtml(p.name||'Untitled')}${p.value?' - '+fmt(fx(parseFloat(p.value)||0)):''}</option>`).join('')}
       </select>
     </div>`:''}
     <div class="field-group" style="grid-column:span 2">
@@ -3142,7 +3150,7 @@ function buildHoldingsSection(cat, id, row) {
         oninput="updateHolding('${cat}','${id}','${h.id}','shares',this.value)"></td>
       <td class="r"><input id="holding-price-${h.id}" type="number" step="0.01" value="${h.price!==''?h.price:''}" placeholder="0.00" style="width:75px;text-align:right"
         oninput="updateHolding('${cat}','${id}','${h.id}','price',this.value)"></td>
-      <td class="r" id="holding-val-${h.id}" style="color:var(--text-muted)">${fmt(val)}</td>
+      <td class="r" id="holding-val-${h.id}" style="color:var(--text-muted)">${fmt(fx(val))}</td>
       <td><button class="holdings-fetch-one" id="holding-refresh-${h.id}" onclick="refreshHoldingPrice('${cat}','${id}','${h.id}')" title="Fetch price">\u21bb</button></td>
       <td><button class="holdings-delete" onclick="removeHolding('${cat}','${id}','${h.id}')" title="Remove">\u2715</button></td>
     </tr>`;
@@ -3181,29 +3189,30 @@ function updateCardDisplay(rowId, cat) {
     valueSub = usd>0 ? `<span class="entry-usd-sub">≈ ${fmtS(usd)}</span>` : '';
   } else if (isBtcLoan) {
     const loanUsd=parseFloat(row.value)||0;
+    const loanFiat=fx(loanUsd);
     const colSats=parseFloat(row.collateralSats)||0;
-    const colUsd=satsToFiat(colSats);
-    valueDisplay=fmt(loanUsd);
-    const mi = calcMonthlyInterest(row);
-    const miStr = mi>0 ? `<span class="interest-sub">≈ ${fmtS(mi)}/mo interest</span>` : '';
+    const colFiat=satsToFiat(colSats);
+    valueDisplay=fmt(loanFiat);
+    const mi = calcMonthlyInterestBtcLoan(row);
+    const miStr = mi>0 ? `<span class="interest-sub">≈ ${fmtS(fx(mi))}/mo interest</span>` : '';
     let colStr = '';
     if (colSats > 0) {
       const colDisplay = btcLoanUnit==='btc'
         ? `₿ ${(colSats/1e8).toFixed(8).replace(/\.?0+$/,'')} BTC`
         : `₿ ${colSats.toLocaleString()} sats`;
-      colStr = `<span class="entry-collateral">${colDisplay}${colUsd>0?' ≈ '+fmtS(colUsd):''} collateral</span>`;
+      colStr = `<span class="entry-collateral">${colDisplay}${colFiat>0?' ≈ '+fmtS(colFiat):''} collateral</span>`;
     }
-    const ltvStr = (loanUsd>0 && colUsd>0) ? `<span class="entry-ltv" style="color:${ltvColor(loanUsd/colUsd)}">LTV ${((loanUsd/colUsd)*100).toFixed(1)}%</span>` : '';
+    const ltvStr = (loanFiat>0 && colFiat>0) ? `<span class="entry-ltv" style="color:${ltvColor(loanFiat/colFiat)}">LTV ${((loanFiat/colFiat)*100).toFixed(1)}%</span>` : '';
     valueSub = colStr + ltvStr + miStr;
   } else if (isLiab) {
-    valueDisplay = fmt(parseFloat(row.value)||0);
+    valueDisplay = fmt(fx(parseFloat(row.value)||0));
     const mi = calcMonthlyInterest(row);
-    valueSub = mi>0 ? `<span class="interest-sub">≈ ${fmtS(mi)}/mo interest</span>` : '';
+    valueSub = mi>0 ? `<span class="interest-sub">≈ ${fmtS(fx(mi))}/mo interest</span>` : '';
   } else {
-    valueDisplay = fmt(parseFloat(row.value)||0);
+    valueDisplay = fmt(fx(parseFloat(row.value)||0));
     if (cat === 'real-estate') {
       const ltv = getPropertyLtv(row.id);
-      if (ltv) valueSub += `<span class="entry-re-ltv">LTV ${(ltv.ratio*100).toFixed(1)}% - ${fmtS(ltv.totalDebt)} owed</span>`;
+      if (ltv) valueSub += `<span class="entry-re-ltv">LTV ${(ltv.ratio*100).toFixed(1)}% - ${fmtS(fx(ltv.totalDebt))} owed</span>`;
     }
     if (HOLDINGS_CATS.has(cat) && row.holdings && row.holdings.length) {
       valueSub += `<span style="font-size:14px;color:var(--text-dim);display:block;text-align:right">${row.holdings.length} holding${row.holdings.length>1?'s':''}</span>`;
@@ -3298,7 +3307,12 @@ function saveSettings() {
   if (currencyChanged) {
     btcPrice = null;
     document.getElementById('btcPairLabel').textContent = 'BTC / ' + currency;
-    fetchFxRate().then(() => { recalc(); renderAll(); });
+    fetchFxRate().then(() => {
+      recalc();
+      renderAll();
+      if (document.getElementById('view-cashflow')?.classList.contains('active')) buildCashFlowTab();
+      if (document.getElementById('view-forecast')?.classList.contains('active')) buildForecastTab();
+    });
     fetchBtcPrice(false);
   }
   encryptAndSave().then(() => showToast('Settings saved'));
@@ -4042,7 +4056,7 @@ window.addEventListener('message', function(e) {
   // Update the value input in case the detail panel is open
   const input = document.getElementById(`detail-${rowId}`)?.querySelector('input[type="number"]');
   if (input) input.value = value;
-  showToast('Balance updated to ' + fmt(value), 'success');
+  showToast('Balance updated to ' + fmt(fx(value)), 'success');
 });
 
 function renderAll() {
@@ -4224,8 +4238,8 @@ function sortCat(event, cat) {
   const next = sortState[cat]==='desc'?'asc':'desc';
   sortState[cat] = next;
   data[cat].sort((a,b)=>{
-    const va = cat==='bitcoin' ? satsToFiat(parseFloat(a.value)||0) : (parseFloat(a.value)||0);
-    const vb = cat==='bitcoin' ? satsToFiat(parseFloat(b.value)||0) : (parseFloat(b.value)||0);
+    const va = parseFloat(a.value)||0;
+    const vb = parseFloat(b.value)||0;
     return next==='desc' ? vb-va : va-vb;
   });
   const btn=document.getElementById(`sort-${cat}`);
@@ -4245,10 +4259,13 @@ function calcMonthlyInterest(row) {
 }
 
 function calcMonthlyInterestBtcLoan(row) {
-  const balance = parseFloat(row.value) || 0; // USD balance
-  const rate    = parseFloat(row.interestRate) || 0;
+  const balance   = parseFloat(row.value) || 0; // USD balance
+  const principal = parseFloat(row.loanAmount) || 0;
+  const rate      = parseFloat(row.interestRate) || 0;
   if (!balance || !rate) return 0;
-  return (balance * rate / 100) / 12;
+  // Simple interest accrues on original principal rather than compounding on accrued interest
+  const base = (principal > 0 && balance > principal) ? principal : balance;
+  return (base * rate / 100) / 12;
 }
 
 // ── RECURRING CASH FLOW ──────────────────────────────────────────────────
@@ -4307,7 +4324,7 @@ function getImportableLiabilities() {
       if (linked.has(row.id)) return;
       const bal = parseFloat(row.value) || 0;
       if (!bal) return;
-      const mi = REVOLVING_CATS.includes(cat) ? calcMonthlyInterest(row) : 0;
+      const mi = BTC_LIAB_CATS.has(cat) ? calcMonthlyInterestBtcLoan(row) : (REVOLVING_CATS.includes(cat) ? calcMonthlyInterest(row) : 0);
       items.push({ cat, row, label: buildLiabLabel(cat, row), mi, bal });
     });
   });
@@ -4485,7 +4502,7 @@ function calcBtcLoanBalance(row) {
   const principal = parseFloat(row.loanAmount) || 0;
   if (!principal) return 0;
   const rate = parseFloat(row.interestRate) || 0;
-  const orig = row.originationDate ? new Date(row.originationDate) : null;
+  const orig = row.originationDate ? new Date(row.originationDate + 'T00:00:00') : null;
   if (!rate || !orig || isNaN(orig)) return principal;
   const years = (Date.now() - orig.getTime()) / (365.25 * 24 * 3600 * 1000);
   return Math.round(principal + principal * (rate / 100) * Math.max(years, 0));
@@ -4497,8 +4514,8 @@ function syncBtcLoanBalance(row, id) {
   if (!principal) return;
   const computed = calcBtcLoanBalance(row);
   const cur = parseFloat(row.value) || 0;
-  // Auto-fill if empty, matches principal exactly, or matches a previously computed value
-  if (!cur || cur === principal || row._lastComputed === cur) {
+  // Auto-fill only when empty or still matching the last auto-computed value
+  if (!cur || row._lastComputed === cur) {
     row.value = computed;
     row._lastComputed = computed;
     const valInput = id && document.querySelector(`#detail-${id} .btc-loan-balance`);
@@ -4519,7 +4536,7 @@ function holdingsSum(row) {
 }
 
 function syncHoldingsValue(row) {
-  if (row.holdingsMode === 'computed' && row.holdings && row.holdings.length) {
+  if (row.holdingsMode === 'computed') {
     row.value = Math.round(holdingsSum(row) * 100) / 100;
   }
 }
@@ -4570,9 +4587,11 @@ function updateHolding(cat, rowId, holdingId, field, val) {
   syncHoldingsValue(row);
   // Update holding value display inline
   const valCell = document.getElementById(`holding-val-${holdingId}`);
-  if (valCell) valCell.textContent = fmt((parseFloat(h.shares)||0) * (parseFloat(h.price)||0));
+  if (valCell) valCell.textContent = fmt(fx((parseFloat(h.shares)||0) * (parseFloat(h.price)||0)));
   // Update account value display if computed
   if (row.holdingsMode === 'computed') {
+    const compEl = document.getElementById(`computed-val-${rowId}`);
+    if (compEl) compEl.textContent = fmt(fx(parseFloat(row.value)||0));
     updateCardDisplay(rowId, cat);
   }
   recalc(); markChanged();
@@ -4619,8 +4638,12 @@ async function refreshHoldingPrice(cat, rowId, holdingId) {
     const priceInput = document.getElementById(`holding-price-${holdingId}`);
     if (priceInput) priceInput.value = price;
     const valCell = document.getElementById(`holding-val-${holdingId}`);
-    if (valCell) valCell.textContent = fmt((parseFloat(h.shares)||0) * price);
+    if (valCell) valCell.textContent = fmt(fx((parseFloat(h.shares)||0) * price));
     syncHoldingsValue(row);
+    if (row.holdingsMode === 'computed') {
+      const compEl = document.getElementById(`computed-val-${rowId}`);
+      if (compEl) compEl.textContent = fmt(fx(parseFloat(row.value)||0));
+    }
     updateCardDisplay(rowId, cat);
     recalc(); markChanged();
   }
@@ -4678,7 +4701,10 @@ async function refreshAllStockPrices() {
 // ── CALCULATE ─────────────────────────────────────────────────────────────
 function parseVal(v) { return parseFloat(v)||0; }
 function catSum(cat) {
-  if (cat==='bitcoin') return data[cat].reduce((s,r)=>s+satsToFiat(parseVal(r.value)),0);
+  if (cat==='bitcoin') {
+    const fiat = data[cat].reduce((s,r)=>s+satsToFiat(parseVal(r.value)),0);
+    return fxRate ? fiat / fxRate : fiat;
+  }
   if (BTC_LIAB_CATS.has(cat)) return data[cat].reduce((s,r)=>s+parseVal(r.value),0);
   return data[cat].reduce((s,r)=>s+parseVal(r.value),0);
 }
@@ -4719,7 +4745,8 @@ function fmtS(n) {
 }
 
 function catSumDisplay(cat) {
-  return cat==='bitcoin' ? catSum(cat) : fx(catSum(cat));
+  if (cat==='bitcoin') return data[cat].reduce((s,r)=>s+satsToFiat(parseVal(r.value)),0);
+  return fx(catSum(cat));
 }
 function recalc() {
   syncCollateralEntry();
@@ -4748,6 +4775,9 @@ function recalc() {
   if(tot>0){
     document.getElementById('nwBarAsset').style.width=((tA/tot)*100)+'%';
     document.getElementById('nwBarLiab').style.width=((tL/tot)*100)+'%';
+  } else {
+    document.getElementById('nwBarAsset').style.width='0%';
+    document.getElementById('nwBarLiab').style.width='0%';
   }
   refreshCharts(tA,tL,nw);
   queueForecastChartRender();
@@ -4789,7 +4819,7 @@ function mkNWChart(tA,tL,nw){
   const ctx=document.getElementById('chartNW'); if(!ctx)return;
   const nc=nw>=0?'rgba(168,208,141,.8)':'rgba(224,112,112,.8)';
   const nb=nw>=0?'#a8d08d':'#e07070';
-  chartInst['nw']=new Chart(ctx,{type:'bar',data:{labels:['Total Assets','Total Liabilities','Net Worth'],datasets:[{data:[tA,tL,Math.abs(nw)],backgroundColor:['rgba(168,208,141,.75)','rgba(224,112,112,.65)',nc],borderColor:['#a8d08d','#e07070',nb],borderWidth:1,borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{...TTIP(),callbacks:{label:c=>` ${fmtS(c.raw)}`}}},scales:{x:{ticks:{color:cTickHi(),font:{size:15,weight:'500'}},grid:{display:false}},y:{ticks:{color:cTick(),font:{size:14},callback:v=>fmtS(v)},grid:{color:cGrid()}}}}});
+  chartInst['nw']=new Chart(ctx,{type:'bar',data:{labels:['Total Assets','Total Liabilities','Net Worth'],datasets:[{data:[tA,tL,nw],backgroundColor:['rgba(168,208,141,.75)','rgba(224,112,112,.65)',nc],borderColor:['#a8d08d','#e07070',nb],borderWidth:1,borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{...TTIP(),callbacks:{label:c=>` ${fmtS(c.raw)}`}}},scales:{x:{ticks:{color:cTickHi(),font:{size:15,weight:'500'}},grid:{display:false}},y:{ticks:{color:cTick(),font:{size:14},callback:v=>fmtS(v)},grid:{color:cGrid()}}}}});
 }
 function mkTable(tA,tL){
   const grand=tA+tL;
@@ -4810,9 +4840,9 @@ function mkHistoryChart(){
       ? d.toLocaleDateString()
       : d.toLocaleDateString()+' '+d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
   });
-  const nwVals=snapshots.map(s=>s.nw);
-  const aVals=snapshots.map(s=>ASSET_CATS.reduce((sum,c)=>sum+(s.cats[c]||0),0));
-  const lVals=snapshots.map(s=>LIAB_CATS.reduce((sum,c)=>sum+(s.cats[c]||0),0));
+  const nwVals=snapshots.map(s=>fx(s.nw));
+  const aVals=snapshots.map(s=>fx(ASSET_CATS.reduce((sum,c)=>sum+(s.cats[c]||0),0)));
+  const lVals=snapshots.map(s=>fx(LIAB_CATS.reduce((sum,c)=>sum+(s.cats[c]||0),0)));
   chartInst['hist']=new Chart(ctx,{type:'line',data:{labels,datasets:[
     {label:'Net Worth',data:nwVals,borderColor:'#a8d08d',backgroundColor:'rgba(168,208,141,0.08)',pointRadius:snapshots.length>60?0:3,pointHoverRadius:5,borderWidth:2,fill:true,tension:0.3},
     {label:'Assets',data:aVals,borderColor:'rgba(168,208,141,0.4)',pointRadius:0,borderWidth:1,fill:false,tension:0.3,borderDash:[4,3]},
@@ -4878,7 +4908,7 @@ function getRevolvingInterest() {
       const mi   = BTC_LIAB_CATS.has(cat) ? calcMonthlyInterestBtcLoan(row) : calcMonthlyInterest(row);
       const rateSet = row.interestRate !== undefined && row.interestRate !== null && String(row.interestRate).trim() !== '';
       // Include 0% (e.g. promotional) cards: any row with a balance or a rate shows up
-      rows.push({ cat, label: row.name || 'Untitled', inst: row.institution || '', bal, rate, rateSet, mi, orig: row.originationDate || '', show: bal > 0 || rate > 0 });
+      rows.push({ id: row.id, cat, label: row.name || 'Untitled', inst: row.institution || '', bal, rate, rateSet, mi, orig: row.originationDate || '', show: bal > 0 || rate > 0 });
     });
   });
   return rows;
@@ -4887,7 +4917,11 @@ function getRevolvingInterest() {
 function buildCashFlowSummary() {
   const revRows = getRevolvingInterest();
   const withRate = revRows.filter(r => r.show);
-  const revInterest = withRate.reduce((s,r) => s+r.mi, 0);
+  // Skip revolving accounts already tracked as positive recurring expenses so interest is not counted twice
+  const linkedLiabIds = new Set(
+    recurring.filter(r => r.direction === 'expense' && r._liabId && toMonthly(r) > 0).map(r => r._liabId)
+  );
+  const revInterest = withRate.filter(r => !linkedLiabIds.has(r.id)).reduce((s,r) => s+r.mi, 0);
 
   const monthlyIncome = recurring.filter(r => r.direction === 'income').reduce((s,r) => s + toMonthly(r), 0);
   const monthlyExpenses = recurring.filter(r => r.direction === 'expense').reduce((s,r) => s + toMonthly(r), 0);
@@ -4997,13 +5031,14 @@ function buildCashFlowTab() {
 // Bitcoin entries start at sats × btcPrice and grow their USD value via usdCAGR.
 // monthlyContribution is always USD; monthlyPayment + extraPrincipal amortize the liability balance.
 // Each month, the sum of all liability payments is debited from cash-like assets in priority order
-// (cash → retirement → stocks) so the projection reflects the opportunity cost of servicing debt.
-// If cash-like assets run out, the remainder is treated as deferred (no further debit, no default modeled).
-// Optional `overrides` maps rowId → { field: value } and takes precedence over the row's own fields
+// (cash -> stocks -> retirement) so the projection reflects the opportunity cost of servicing debt.
+// If cash-like assets run out, any uncovered shortfall accumulates in an unfunded deficit tracked under
+// liabilities so paying debt without cash does not create net worth out of thin air.
+// Optional `overrides` maps rowId -> { field: value } and takes precedence over the row's own fields
 // (used by the scenario view to project "what if X changed for this row").
-const CASH_LIKE_DEBIT_ORDER = ['cash', 'retirement', 'stocks'];
+const CASH_LIKE_DEBIT_ORDER = ['cash', 'stocks', 'retirement'];
 function projectForecast(dataSnapshot, horizonMonths, overrides) {
-  const price = btcPrice || 0;
+  const btcUsdPrice = (btcPrice || 0) / (fxRate || 1);
   const ov = overrides || {};
   const fieldOf = (row, field) => {
     const o = ov[row.id];
@@ -5015,15 +5050,15 @@ function projectForecast(dataSnapshot, horizonMonths, overrides) {
 
   ASSET_CATS.forEach(cat => {
     (dataSnapshot[cat] || []).forEach(row => {
-      if (row._autoCollateral) return;
       const value0 = cat === 'bitcoin'
-        ? (parseFloat(row.value)||0) / 1e8 * price
+        ? (parseFloat(row.value)||0) / 1e8 * btcUsdPrice
         : (parseFloat(row.value)||0);
-      const cagrPct = cat === 'bitcoin'
+      const rawCagr = cat === 'bitcoin'
         ? (parseFloat(fieldOf(row,'usdCAGR'))||0)
         : (parseFloat(fieldOf(row,'expectedReturn'))||0);
+      const cagrPct = Math.max(-100, rawCagr);
       const monthlyRate = Math.pow(1 + cagrPct/100, 1/12) - 1;
-      const contribution = parseFloat(fieldOf(row,'monthlyContribution')) || 0;
+      const contribution = row._autoCollateral ? 0 : (parseFloat(fieldOf(row,'monthlyContribution')) || 0);
       assetStates.push({value: value0, monthlyRate, contribution, cat});
     });
   });
@@ -5042,7 +5077,7 @@ function projectForecast(dataSnapshot, horizonMonths, overrides) {
   (forecastExtras||[]).forEach(row => {
     if (ASSET_CATS.includes(row.cat)) {
       const value0 = parseFloat(fieldOf(row,'value'))||0;
-      const cagrPct = parseFloat(fieldOf(row,'expectedReturn'))||0;
+      const cagrPct = Math.max(-100, parseFloat(fieldOf(row,'expectedReturn'))||0);
       const monthlyRate = Math.pow(1 + cagrPct/100, 1/12) - 1;
       const contribution = parseFloat(fieldOf(row,'monthlyContribution'))||0;
       assetStates.push({value: value0, monthlyRate, contribution, cat: row.cat});
@@ -5059,10 +5094,11 @@ function projectForecast(dataSnapshot, horizonMonths, overrides) {
     }
   });
 
+  let unfundedDeficit = 0;
   const series = [];
   const pushPoint = m => {
     const a = assetStates.reduce((s,e)=>s+e.value, 0);
-    const l = liabStates.reduce((s,e)=>s+e.balance, 0);
+    const l = liabStates.reduce((s,e)=>s+e.balance, 0) + unfundedDeficit;
     series.push({month: m, assets: a, liabilities: l, netWorth: a-l});
   };
   pushPoint(0);
@@ -5089,6 +5125,17 @@ function projectForecast(dataSnapshot, horizonMonths, overrides) {
         e.value -= debit;
         remaining -= debit;
         if (remaining <= 0) break;
+      }
+    }
+    if (remaining > 0) {
+      unfundedDeficit += remaining;
+    } else if (unfundedDeficit > 0) {
+      // Pay down any prior shortfall from surplus cash first
+      for (const e of assetStates) {
+        if (e.cat !== 'cash' || e.value <= 0 || unfundedDeficit <= 0) continue;
+        const pay = Math.min(e.value, unfundedDeficit);
+        e.value -= pay;
+        unfundedDeficit -= pay;
       }
     }
     pushPoint(m);
@@ -5127,15 +5174,15 @@ function mkForecastChart() {
   const activeSeries = active ? projectForecast(data, horizon, active.overrides) : baseline;
 
   const datasets = [
-    {label:'Baseline Net Worth', data:baseline.map(p=>p.netWorth), borderColor:'#a8d08d', backgroundColor:'rgba(168,208,141,0.08)', pointRadius:0, pointHoverRadius:5, borderWidth:2, fill:true, tension:0.25},
-    {label:'Assets',      data:activeSeries.map(p=>p.assets),   borderColor:'rgba(168,208,141,0.45)', pointRadius:0, pointHoverRadius:4, borderWidth:1, fill:false, tension:0.25, borderDash:[4,3]},
-    {label:'Liabilities', data:activeSeries.map(p=>p.liabilities), borderColor:'rgba(224,112,112,0.45)', pointRadius:0, pointHoverRadius:4, borderWidth:1, fill:false, tension:0.25, borderDash:[4,3]},
+    {label:'Baseline Net Worth', data:baseline.map(p=>fx(p.netWorth)), borderColor:'#a8d08d', backgroundColor:'rgba(168,208,141,0.08)', pointRadius:0, pointHoverRadius:5, borderWidth:2, fill:true, tension:0.25},
+    {label:'Assets',      data:activeSeries.map(p=>fx(p.assets)),   borderColor:'rgba(168,208,141,0.45)', pointRadius:0, pointHoverRadius:4, borderWidth:1, fill:false, tension:0.25, borderDash:[4,3]},
+    {label:'Liabilities', data:activeSeries.map(p=>fx(p.liabilities)), borderColor:'rgba(224,112,112,0.45)', pointRadius:0, pointHoverRadius:4, borderWidth:1, fill:false, tension:0.25, borderDash:[4,3]},
   ];
   scenarios.forEach((s, i) => {
     const series = s.id === activeScenarioId ? activeSeries : projectForecast(data, horizon, s.overrides);
     datasets.push({
       label: s.name + ' Net Worth',
-      data: series.map(p=>p.netWorth),
+      data: series.map(p=>fx(p.netWorth)),
       borderColor: scenarioColor(i),
       backgroundColor: 'transparent',
       pointRadius: 0, pointHoverRadius: 5, borderWidth: 2, fill: false, tension: 0.25,
@@ -5307,18 +5354,21 @@ function buildForecastTab() {
 
   const assetHtml = [];
   ASSET_CATS.forEach(cat => {
-    const entries = (data[cat]||[]).filter(r => !r._autoCollateral);
+    const entries = (data[cat]||[]);
     if (!entries.length) return;
     const meta = CAT_META[cat];
     assetHtml.push(`<tr class="fc-cat-row"><td colspan="5"><span class="fc-cat-dot" style="background:${meta.color}"></span>${escHtml(meta.label)}</td></tr>`);
     entries.forEach(row => {
       const rateField = cat==='bitcoin' ? 'usdCAGR' : 'expectedReturn';
       const ratePlaceholder = cat==='bitcoin' ? 'USD CAGR %' : '% / yr';
-      const valUsd = cat==='bitcoin' ? satsToFiat(parseFloat(row.value)||0) : (parseFloat(row.value)||0);
+      const valDisplay = cat==='bitcoin' ? satsToFiat(parseFloat(row.value)||0) : fx(parseFloat(row.value)||0);
+      const contribCell = row._autoCollateral
+        ? `<span style="color:var(--text-dim)">-</span>`
+        : mkInput(row, 'monthlyContribution', '0', `updateField('${cat}','${row.id}','monthlyContribution',this.value)`);
       assetHtml.push(`<tr>
         <td class="fc-entry-name" data-label="Name">${escHtml(row.name || '(unnamed)')}</td>
-        <td class="r fc-ro" data-label="Current Value">${fmt(valUsd)}</td>
-        <td class="r" data-label="Monthly Contribution">${mkInput(row, 'monthlyContribution', '0', `updateField('${cat}','${row.id}','monthlyContribution',this.value)`)}</td>
+        <td class="r fc-ro" data-label="Current Value">${fmt(valDisplay)}</td>
+        <td class="r" data-label="Monthly Contribution">${contribCell}</td>
         <td class="r" data-label="Annual Growth %">${mkInput(row, rateField, ratePlaceholder, `updateField('${cat}','${row.id}','${rateField}',this.value)`)}</td>
         <td><button class="fc-edit-link" onclick="editInLedger('${row.id}')">Edit →</button></td>
       </tr>`);
@@ -5351,7 +5401,7 @@ function buildForecastTab() {
       const rateDisplay = isNaN(rate) ? '—' : rate.toFixed(2)+'%';
       liabHtml.push(`<tr>
         <td class="fc-entry-name" data-label="Name">${escHtml(row.name || '(unnamed)')}</td>
-        <td class="r fc-ro" data-label="Balance">${fmt(val)}</td>
+        <td class="r fc-ro" data-label="Balance">${fmt(fx(val))}</td>
         <td class="r fc-ro" data-label="Interest %">${rateDisplay}</td>
         <td class="r fc-ro" data-label="Term (yrs)">—</td>
         <td class="r" data-label="Monthly Payment">${mkInput(row, 'monthlyPayment', '0', `updateField('${cat}','${row.id}','monthlyPayment',this.value)`)}</td>
@@ -5382,8 +5432,8 @@ function buildForecastTab() {
         : mkInput(extra, 'monthlyPayment', '0', `updateExtraField('${extra.id}','monthlyPayment',this.value)`);
       liabHtml.push(`<tr class="fc-extra-row">
         <td data-label="Name"><input type="text" class="fc-extra-name" id="fc-extra-name-${extra.id}" placeholder="Name" value="${escHtml(extra.name||'')}" oninput="updateExtraField('${extra.id}','name',this.value)"></td>
-        <td class="r" data-label="Balance">${mkInput(extra, 'value', '0', `updateExtraField('${extra.id}','value',this.value)`)}</td>
-        <td class="r" data-label="Interest %">${mkInput(extra, 'interestRate', '% APR', `updateExtraField('${extra.id}','interestRate',this.value)`)}</td>
+        <td class="r" data-label="Balance">${mkInput(extra, 'value', '0', `updateExtraField('${extra.id}','value',this.value)`).replace('<input ', '<input onchange="buildForecastTab()" ')}</td>
+        <td class="r" data-label="Interest %">${mkInput(extra, 'interestRate', '% APR', `updateExtraField('${extra.id}','interestRate',this.value)`).replace('<input ', '<input onchange="buildForecastTab()" ')}</td>
         <td class="r" data-label="Term (yrs)"><input class="fc-input${active?' fc-input-scenario':''}" type="number" step="any" placeholder="${active && extra.termYears?`baseline: ${extra.termYears}`:'yrs'}" value="${escHtml(String((active?(active.overrides[extra.id]?.termYears||''):extra.termYears)||''))}" oninput="${active?`updateScenarioField('${extra.id}','termYears',this.value)`:`updateExtraField('${extra.id}','termYears',this.value)`}" onchange="buildForecastTab()"></td>
         <td class="r" data-label="Monthly Payment">${paymentCell}</td>
         <td class="r" data-label="Extra Principal">${mkInput(extra, 'extraPrincipal', '0', `updateExtraField('${extra.id}','extraPrincipal',this.value)`)}</td>
@@ -5467,7 +5517,8 @@ const MASK_TOKEN = '***';
 // is the public market price, and with value and collateralSats masked it
 // reveals nothing about the holding. Rates and terms are not amounts.
 const MASKED_FIELDS = [
-  'value', 'collateralSats', 'amount',
+  'value', 'collateralSats', 'amount', 'loanAmount', '_lastComputed',
+  'shares', 'price', 'priceRangeLow', 'priceRangeHigh',
   'totalAssets', 'totalLiabilities', 'netWorth', 'totalBtcSats', 'nw',
   'monthlyContribution', 'monthlyPayment', 'extraPrincipal'
 ];
@@ -5502,7 +5553,7 @@ function exportOptions(){
 }
 
 function buildExportPayload(mask){
-  const tA=ASSET_CATS.reduce((s,c)=>s+catSum(c),0),tL=LIAB_CATS.reduce((s,c)=>s+catSum(c),0);
+  const tA=ASSET_CATS.reduce((s,c)=>s+catSumDisplay(c),0),tL=LIAB_CATS.reduce((s,c)=>s+catSumDisplay(c),0);
   const totalBtcSats = data['bitcoin'].reduce((s,r)=>s+(parseFloat(r.value)||0),0);
   const payload = {exportedAt:new Date().toISOString(),currency,btcPriceAtExport:btcPrice,summary:{totalAssets:tA,totalLiabilities:tL,netWorth:tA-tL,totalBtcSats},data,recurring,snapshots,scenarios,forecastExtras};
   if(!mask) return payload;
