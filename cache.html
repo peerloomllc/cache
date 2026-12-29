@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; manifest-src blob:; worker-src 'self'; connect-src https://api.coingecko.com https://api.coinbase.com https://api.frankfurter.dev https://api.rentcast.io https://finnhub.io wss: ws:; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Cache — Personal Wealth Ledger</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='16' fill='%230d0f0e'/><text x='16' y='22' text-anchor='middle' font-family='Georgia,serif' font-size='20' font-style='italic' fill='%23a8d08d'>C</text></svg>">
@@ -1843,7 +1844,7 @@
 
 const STORAGE_KEY    = 'cache-v1';
 const STORAGE_ENC    = 'cache-v1-enc';   // encrypted payload
-const STORAGE_META   = 'cache-v1-meta';  // salt (non-secret, public)
+const STORAGE_META   = 'cache-v1-meta';  // salt of ledgers last saved before 1.12, now part of STORAGE_ENC
 
 // ── MIGRATE legacy "life-sheet-v1" keys → "cache-v1" ─────────────────────
 (function migrateLegacyStorage() {
@@ -1859,8 +1860,15 @@ const STORAGE_META   = 'cache-v1-meta';  // salt (non-secret, public)
     }
   });
 })();
-const APP_VERSION = '1.11';
+const APP_VERSION = '1.12';
 const CHANGELOG = [
+  { version: '1.12', items: [
+    'Large ledgers save reliably again. If a save ever fails, the app now tells you and keeps the unsaved mark on',
+    'Amounts in other currencies are converted again. The exchange rate service had moved, so they were shown one to one with the dollar',
+    'Changing your password is safer: if the change cannot be completed, your old password keeps working',
+    'The net worth history keeps one point per day, the last save of that day, so your ledger stays small',
+    'Locking the app clears more from memory, and imported files are checked before they are used',
+  ]},
   { version: '1.11', items: [
     'New Liquidity tab: see how much cash, liquid investments and available credit you can tap right now, plan a lump-sum draw or monthly burn over 12 to 36 months and stress-test BTC or stock drops with LTV warnings. Supports Cash Only vs. Card + Cash mode, 0% promo APR end dates, cash advance limits and fees, linked Life Insurance policy loans and BTC IRA auto-exclusion',
     'Dynamic BLOC credit limits: BTC-backed loans with collateral now default to a 50% max LTV credit limit in the Liquidity tab, so available borrowing updates live with BTC/USD price, collateral and drawn balance (with per-loan LTV overrides and optional hard dollar caps)',
@@ -1931,6 +1939,7 @@ const PBKDF2_ITERS   = 310000;
 const IDLE_TIMEOUT   = 15 * 60 * 1000;        // 15 minutes
 
 let sessionKey       = null;   // CryptoKey in memory, cleared on lock
+let sessionSalt      = null;   // base64 salt that belongs to sessionKey
 let idleTimer        = null;
 let isLocked         = true;
 let isFirstRun       = false;
@@ -1999,7 +2008,10 @@ let _suppressAutoPush = false;     // re-entry guard for encryptAndSave during a
 
 // ── CRYPTO HELPERS ─────────────────────────────────────────────────────────
 function buf2b64(buf) {
-  return btoa(String.fromCharCode(...new Uint8Array(buf)));
+  const bytes = new Uint8Array(buf);
+  let str = '';
+  for (let i=0;i<bytes.length;i++) str += String.fromCharCode(bytes[i]);
+  return btoa(str);
 }
 function b642buf(b64) {
   const bin = atob(b64);
@@ -2199,6 +2211,11 @@ function setLockBtn(disabled, label='Unlock') {
   btn.textContent = label;
 }
 
+function storedSalt() {
+  const enc = JSON.parse(localStorage.getItem(STORAGE_ENC)||'{}');
+  return enc.salt || JSON.parse(localStorage.getItem(STORAGE_META)||'{}').salt;
+}
+
 // ── UNLOCK ─────────────────────────────────────────────────────────────────
 async function submitUnlock() {
   const pw = document.getElementById('lock-pw-input').value;
@@ -2209,14 +2226,15 @@ async function submitUnlock() {
   setLockProgress('lock-progress','lock-progress-bar', 60, true);
 
   try {
-    const meta = JSON.parse(localStorage.getItem(STORAGE_META)||'{}');
     const enc  = JSON.parse(localStorage.getItem(STORAGE_ENC)||'{}');
-    const salt = b642buf(meta.salt);
-    const key  = await deriveKey(pw, salt);
+    const salt = storedSalt();
+    const key  = await deriveKey(pw, b642buf(salt));
     setLockProgress('lock-progress','lock-progress-bar', 90, true);
     const plain = await decryptPayload(enc.iv, enc.ct, key);
     // Success
     sessionKey = key;
+    sessionSalt = salt;
+    localStorage.removeItem(STORAGE_KEY); // legacy unencrypted key
     const parsed = JSON.parse(plain);
     applyLoadedPayload(parsed);
     // Restore sync identity from encrypted-at-rest nsec, then auto-pull silently
@@ -2270,16 +2288,23 @@ async function submitSetPassword() {
   setLockProgress('lock-set-progress','lock-set-progress-bar', 50, true);
   const salt = crypto.getRandomValues(new Uint8Array(32));
   const key  = await deriveKey(pw, salt);
+  const prevKey = sessionKey, prevSalt = sessionSalt;
   sessionKey = key;
+  sessionSalt = buf2b64(salt);
   setLockProgress('lock-set-progress','lock-set-progress-bar', 80, true);
 
-  // Save salt
-  localStorage.setItem(STORAGE_META, JSON.stringify({ salt: buf2b64(salt) }));
-  // Remove legacy unencrypted key
-  localStorage.removeItem(STORAGE_KEY);
-
   // If we have in-memory data, encrypt and save it now
-  await encryptAndSave();
+  try {
+    await encryptAndSave();
+  } catch(e) {
+    sessionKey = prevKey;
+    sessionSalt = prevSalt;
+    setLockProgress('lock-set-progress','lock-set-progress-bar', 0, false);
+    errEl.textContent = prevKey
+      ? 'Could not save with the new password. Your old password still works.'
+      : 'Could not save. The password was not set.';
+    return;
+  }
 
   setLockProgress('lock-set-progress','lock-set-progress-bar', 100, true);
   setTimeout(()=>{
@@ -2322,6 +2347,9 @@ function forgotPassword() {
   localStorage.removeItem(STORAGE_META);
   localStorage.removeItem(STORAGE_KEY);
   sessionKey = null;
+  sessionSalt = null;
+  rentcastApiKey = '';
+  stockApiKey = '';
   // Wipe sync identity from memory + reset sync config
   if (currentNsec) { try { currentNsec.fill(0); } catch(_){} }
   currentNsec = null;
@@ -2349,18 +2377,27 @@ function lockApp() {
     if (!confirm('You have unsaved changes. Lock anyway? (unsaved changes will be lost)')) return;
   }
   sessionKey = null;
+  sessionSalt = null;
   isLocked   = true;
   clearIdleTimer();
   // Clear in-memory data so it can't be extracted from JS console
   ALL_CATS.forEach(c=>{ data[c]=[]; });
+  rentcastApiKey = '';
+  stockApiKey = '';
+  snapshots = [];
   recurring = [];
+  scenarios = [];
+  activeScenarioId = null;
+  forecastExtras = [];
   liquidityState = defaultLiquidityState();
   // Wipe sync identity from memory
   if (currentNsec) { try { currentNsec.fill(0); } catch(_){} }
   currentNsec = null;
   syncState = defaultSyncState();
+  isChangingPw = false;
   closeSettings();
   renderAll(); recalc();
+  buildCashFlowTab(); buildForecastTab(); buildLiquidityTab();
   showLockScreen('unlock');
 }
 
@@ -2397,20 +2434,45 @@ function clearIdleTimer() { if (idleTimer) { clearTimeout(idleTimer); idleTimer=
 // ── ENCRYPTED SAVE / LOAD ───────────────────────────────────────────────────
 async function encryptAndSave() {
   const payload = JSON.stringify({ data, btcUnit, btcLoanUnit, displayUnit, privacyMode, groupByState, rentcastApiKey, stockApiKey, currency, theme, snapshots, recurring, scenarios, forecastExtras, liquidityState, sync: syncState, catOrder:{assets:[...ASSET_CATS],liabs:[...LIAB_CATS]}, savedAt:new Date().toISOString() });
-  if (sessionKey) {
-    const { iv, ct } = await encryptPayload(payload, sessionKey);
-    localStorage.setItem(STORAGE_ENC, JSON.stringify({ iv, ct }));
-    localStorage.removeItem(STORAGE_KEY); // never keep plaintext if encrypted
-  } else {
-    // No password - store plaintext under legacy key
-    localStorage.setItem(STORAGE_KEY, payload);
+  if (isLocked && !sessionKey) return; // nothing in memory to save
+  try {
+    if (sessionKey) {
+      const salt = sessionSalt;
+      const { iv, ct } = await encryptPayload(payload, sessionKey);
+      // Salt and ciphertext share one key, so they always belong to the same password
+      localStorage.setItem(STORAGE_ENC, JSON.stringify({ iv, ct, salt }));
+      localStorage.removeItem(STORAGE_KEY); // never keep plaintext if encrypted
+    } else if (localStorage.getItem(STORAGE_ENC)) {
+      throw new Error('A password was set in another tab');
+    } else {
+      // No password - store plaintext under legacy key
+      localStorage.setItem(STORAGE_KEY, payload);
+    }
+  } catch(e) {
+    markChanged();
+    showToast('Could not save. Your changes are not stored yet', 'error');
+    throw e;
   }
   if (!_suppressAutoPush && syncState.enabled && currentNsec) {
     pushSyncSnapshot().catch(e => console.warn('Auto-push failed:', e));
   }
 }
 
+// Fields that hold text people type. The page escapes these when it shows them.
+// Everything else is an id, number, date or fixed choice and needs no markup characters.
+// Add new free text fields here, or quotes and & disappear from them on the next unlock.
+const TEXT_FIELDS = new Set(['name','institution','accountType','loginUrl','address','ticker','balanceSelector','rentcastApiKey','stockApiKey','sync']);
+function cleanPayload(v) {
+  if (typeof v === 'string') return v.replace(/[<>"'`&\\\r\n]/g, '');
+  if (Array.isArray(v)) return v.map(cleanPayload);
+  if (v && typeof v === 'object') {
+    return Object.fromEntries(Object.entries(v).map(([k, val]) => [cleanPayload(k), TEXT_FIELDS.has(k) ? val : cleanPayload(val)]));
+  }
+  return v;
+}
+
 function applyLoadedPayload(p) {
+  p = cleanPayload(p);
   if (p.currency && CURRENCIES[p.currency]) {
     currency = p.currency;
   } else {
@@ -2889,7 +2951,7 @@ function fx(n) { return n * fxRate; }
 async function fetchFxRate() {
   if (currency === 'USD') { fxRate = 1; return; }
   try {
-    const r = await fetch(`https://api.frankfurter.app/latest?from=USD&to=${currency}`,{cache:'no-store'});
+    const r = await fetch(`https://api.frankfurter.dev/v1/latest?from=USD&to=${currency}`,{cache:'no-store'});
     if (r.ok) { const j = await r.json(); fxRate = j.rates[currency] || 1; }
   } catch(_) { fxRate = 1; }
 }
@@ -3857,9 +3919,7 @@ async function showSyncKey() {
   const pw = prompt('Re-enter your app password to reveal the sync key:');
   if (!pw) return;
   try {
-    const meta = JSON.parse(localStorage.getItem(STORAGE_META) || '{}');
-    const salt = b642buf(meta.salt);
-    const testKey = await deriveKey(pw, salt);
+    const testKey = await deriveKey(pw, b642buf(storedSalt()));
     const nsecStr = await decryptPayload(syncState.encryptedNsec.iv, syncState.encryptedNsec.ct, testKey);
     if (!nsecStr || !nsecStr.startsWith('nsec1')) throw new Error('decryption produced unexpected output');
     prompt('Your sync key (copy and store somewhere safe):', nsecStr);
@@ -6807,6 +6867,9 @@ async function saveData(){
   const snap = { ts: new Date().toISOString(), nw: tA-tL, cats:{} };
   ALL_CATS.forEach(c => snap.cats[c] = catSum(c));
   snapshots.push(snap);
+  // One point per day: keep the last save of each day
+  const day = s => new Date(s.ts).toDateString();
+  snapshots = snapshots.filter((s,i) => i === snapshots.length-1 || day(s) !== day(snapshots[i+1]));
   await encryptAndSave();
   hasUnsavedChanges=false;
   document.querySelectorAll('.changed-indicator').forEach(el=>el.classList.remove('visible'));
@@ -7002,6 +7065,7 @@ function handleImportFile(event){
 function applyImportedPayload(p){
   try{
     if(p&&p._masked){showToast('That backup has masked amounts and cannot be restored','error');return;}
+    p=cleanPayload(p);
     const incoming=p.data||p;
     if(incoming.crypto&&!incoming.bitcoin)incoming.bitcoin=incoming.crypto;
     const finalKeys=ALL_CATS.filter(c=>Array.isArray(incoming[c]));

@@ -43,13 +43,13 @@ All data stays on your device. The only network requests are:
 | Request | Purpose |
 |---------|---------|
 | CoinGecko / Coinbase API | BTC/USD price |
-| frankfurter.app | Currency exchange rates |
+| frankfurter.dev | Currency exchange rates |
 | RentCast API | Property valuations (requires your own API key) |
 
 ### Data storage
 
-- `cache-v1-enc` in localStorage: AES-256-GCM ciphertext of your data
-- `cache-v1-meta` in localStorage: PBKDF2 salt (not secret)
+- `cache-v1-enc` in localStorage: AES-256-GCM ciphertext of your data and the PBKDF2 salt (not secret)
+- `cache-v1-meta` in localStorage: the salt of ledgers last saved before 1.12
 
 The password is never stored. The derived `CryptoKey` is held in memory only and cleared on lock or idle timeout.
 
