@@ -43,7 +43,7 @@ All data stays on your device. The only network requests are:
 | Request | Purpose |
 |---------|---------|
 | CoinGecko / Coinbase API | BTC/USD price |
-| frankfurter.app | Currency exchange rates |
+| frankfurter.dev | Currency exchange rates |
 | RentCast API | Property valuations (requires your own API key) |
 
 ### Data storage

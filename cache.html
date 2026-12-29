@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; manifest-src blob:; worker-src 'self'; connect-src https://api.coingecko.com https://api.coinbase.com https://api.frankfurter.app https://api.frankfurter.dev https://api.rentcast.io https://finnhub.io wss: ws:; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; manifest-src blob:; worker-src 'self'; connect-src https://api.coingecko.com https://api.coinbase.com https://api.frankfurter.dev https://api.rentcast.io https://finnhub.io wss: ws:; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Cache — Personal Wealth Ledger</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='16' fill='%230d0f0e'/><text x='16' y='22' text-anchor='middle' font-family='Georgia,serif' font-size='20' font-style='italic' fill='%23a8d08d'>C</text></svg>">
@@ -1864,6 +1864,7 @@ const APP_VERSION = '1.12';
 const CHANGELOG = [
   { version: '1.12', items: [
     'Large ledgers save reliably again. If a save ever fails, the app now tells you and keeps the unsaved mark on',
+    'Amounts in other currencies are converted again. The exchange rate service had moved, so they were shown one to one with the dollar',
     'Changing your password is safer: if the change cannot be completed, your old password keeps working',
     'The net worth history keeps one point per day, the last save of that day, so your ledger stays small',
     'Locking the app clears more from memory, and imported files are checked before they are used',
@@ -2393,8 +2394,10 @@ function lockApp() {
   if (currentNsec) { try { currentNsec.fill(0); } catch(_){} }
   currentNsec = null;
   syncState = defaultSyncState();
+  isChangingPw = false;
   closeSettings();
   renderAll(); recalc();
+  buildCashFlowTab(); buildForecastTab(); buildLiquidityTab();
   showLockScreen('unlock');
 }
 
@@ -2948,7 +2951,7 @@ function fx(n) { return n * fxRate; }
 async function fetchFxRate() {
   if (currency === 'USD') { fxRate = 1; return; }
   try {
-    const r = await fetch(`https://api.frankfurter.app/latest?from=USD&to=${currency}`,{cache:'no-store'});
+    const r = await fetch(`https://api.frankfurter.dev/v1/latest?from=USD&to=${currency}`,{cache:'no-store'});
     if (r.ok) { const j = await r.json(); fxRate = j.rates[currency] || 1; }
   } catch(_) { fxRate = 1; }
 }
