@@ -78,4 +78,4 @@ Everything lives in one file (`cache.html`, ~3000 lines):
 
 ## License
 
-Copyright PeerLoom LLC. All rights reserved.
+[MIT](LICENSE) - Copyright (c) 2026 PeerLoom LLC
