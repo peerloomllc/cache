@@ -50,6 +50,7 @@ All data stays on your device. The only network requests are:
 
 - `cache-v1-enc` in localStorage: AES-256-GCM ciphertext of your data and the PBKDF2 salt (not secret)
 - `cache-v1-meta` in localStorage: the salt of ledgers last saved before 1.12
+- `cache-v1-unsaved` in localStorage: AES-256-GCM ciphertext of changes from a tab that locked itself while another tab had a newer version. Removed once you choose which version to keep
 
 The password is never stored. The derived `CryptoKey` is held in memory only and cleared on lock or idle timeout.
 
