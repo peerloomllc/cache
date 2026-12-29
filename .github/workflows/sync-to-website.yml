@@ -46,14 +46,20 @@ jobs:
         run: |
           git diff --quiet cache/ && echo "changed=false" >> "$GITHUB_OUTPUT" || echo "changed=true" >> "$GITHUB_OUTPUT"
 
-      - name: Commit and push
+      - name: Open a pull request in the website repo
         if: steps.diff.outputs.changed == 'true'
         working-directory: website
+        env:
+          GH_TOKEN: ${{ secrets.WEBSITE_PAT }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
+          git checkout -b sync/cache
           git add cache/app.html cache/sw.js
           git commit -m "sync: update cache from cache repo
 
           Triggered by ${{ github.event.head_commit.url }}"
-          git push
+          git push --force origin sync/cache
+          if [ -z "$(gh pr list --head sync/cache --json number --jq '.[].number')" ]; then
+            gh pr create --head sync/cache --title "Update Cache" --body "Copied from the cache repo. Merging this puts it live."
+          fi
