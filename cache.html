@@ -2532,7 +2532,7 @@ async function forgotPassword() {
 // ── UNLOCK ─────────────────────────────────────────────────────────────────
 async function submitUnlock() {
   const pw = document.getElementById('lock-pw-input').value;
-  if (!pw) return;
+  if (!pw || document.getElementById('lock-submit-btn').disabled) return;
   showLockProblem(null);
   setLockBtn(true, 'Decrypting…');
   setLockProgress('lock-progress','lock-progress-bar', 60, true);
@@ -3468,14 +3468,14 @@ function freshAmounts() { amounts = { currency, rate: 1 }; applyNote(); }
 
 function takeNote(note, own) {
   amounts = noteFor(currency, note, own);
-  if (!amounts && (currency === 'USD' || (!exampleAmount() && !snapshots.length))) freshAmounts();
+  if (!amounts && !hasAmounts()) freshAmounts();
 }
 
 // What a field shows for a stored number, and what is stored for a typed one
 function shown(field, v) {
   const n = parseFloat(v);
   if (!amounts || amounts.rate === 1 || isNaN(n) || !AMOUNT_FIELDS.includes(field)) return v;
-  return field === 'price' ? Number((n * amounts.rate).toPrecision(8)) : Math.round(n * amounts.rate * 100) / 100;
+  return field === 'price' ? Number((n * amounts.rate).toPrecision(8)) : fieldAmount(n, amounts.rate);
 }
 function typed(field, v) {
   const n = parseFloat(v);
@@ -3483,28 +3483,45 @@ function typed(field, v) {
 }
 function fieldSign() { return amounts ? CURRENCIES[currency].symbol.trim() : '$'; }
 
-// One amount to show in a question, an account if there is one
+// A price from Finnhub is in dollars. Older versions store it as a number, and a typed one as text
+function fetched(h) { return !!h.lastPriceAt && typeof h.price === 'number'; }
+
+// One typed amount to show in a question, an account if there is one
 function exampleAmount() {
-  const rows = ['cash', ...ALL_CATS.filter(c => c !== 'bitcoin')].flatMap(c => data[c] || []);
-  const all = [...rows.filter(r => r.holdingsMode !== 'computed'), ...recurring, ...rows, ...forecastExtras, ...liquidityState.extras];
+  const rows = ['cash', ...ALL_CATS.filter(c => c !== 'bitcoin')].flatMap(c => data[c] || []).map(r => r.holdingsMode === 'computed' ? { ...r, value: '' } : r);
+  const prices = rows.flatMap(r => r.holdings || []).filter(h => !fetched(h)).map(h => ({ name: h.ticker, price: h.price }));
+  const all = [...rows, ...recurring, ...prices, ...forecastExtras, ...liquidityState.extras];
   for (const field of AMOUNT_FIELDS) {
     const r = all.find(x => parseFloat(x[field]) > 0) || (field !== 'value' && (data.bitcoin || []).find(x => parseFloat(x[field]) > 0));
     if (r) return { name: escHtml(r.name || 'Untitled'), value: parseFloat(r[field]) };
   }
   return null;
 }
+function hasAmounts() { return !!exampleAmount() || snapshots.length > 0 || [...HOLDINGS_CATS].some(c => data[c].some(r => holdingsSum(r) > 0)); }
+
+// Multiply every stored amount. Bitcoin and prices from RentCast are not stored in the chosen currency
+function scaleAmounts(k) {
+  const scale = (o, sats) => [...AMOUNT_FIELDS, '_lastComputed'].forEach(f => { const n = parseFloat(o[f]); if (!isNaN(n) && !(sats && f === 'value')) o[f] = n * k; });
+  ALL_CATS.forEach(c => data[c].forEach(row => { scale(row, c === 'bitcoin'); (row.holdings || []).forEach(h => scale(h)); }));
+  [...recurring, ...forecastExtras, ...liquidityState.extras, ...Object.values(liquidityState.overrides), liquidityState.planner].forEach(o => scale(o));
+  scenarios.forEach(s => Object.keys(s.overrides || {}).forEach(id => scale(s.overrides[id], data.bitcoin.some(r => r.id === id))));
+  snapshots.forEach(s => { s.nw *= k; for (const c in s.cats) s.cats[c] *= k; });
+}
 
 // how: convert or keep the numbers. k: what one unit of the old currency is worth in the new one today, 0 when it is not known
 function moveAmounts(cur, from, how, k) {
   if (how === 'keep' && k) { // what had a price in dollars keeps its value
-    HOLDINGS_CATS.forEach(c => data[c].forEach(row => (row.holdings || []).forEach(h => { if (h.lastPriceAt) h.price = Number((h.price * k).toPrecision(10)); })));
+    HOLDINGS_CATS.forEach(c => data[c].forEach(row => (row.holdings || []).forEach(h => { if (fetched(h)) h.price = Number((h.price * k).toPrecision(10)); })));
     snapshots.forEach(s => {
       const btc = s.cats && s.cats.bitcoin;
       if (btc) { s.cats.bitcoin = btc * k; s.nw += btc * k - btc; }
     });
   }
   currency = cur;
-  amounts = { currency: cur, rate: !exampleAmount() && !snapshots.length ? 1 : how === 'keep' ? from.rate : Number((from.rate * k).toPrecision(12)) };
+  let rate = !hasAmounts() ? 1 : how === 'keep' ? from.rate : Number((from.rate * k).toPrecision(12));
+  if (cur === 'USD' && rate !== 1) { scaleAmounts(rate); rate = 1; }
+  amounts = { currency: cur, rate };
+  HOLDINGS_CATS.forEach(c => data[c].forEach(row => syncHoldingsValue(row)));
 }
 
 // Before 1.15 Cache counted every typed number as dollars, whatever currency was chosen.
@@ -3652,7 +3669,7 @@ function deleteRow(cat, id) {
   const policies = cat === 'cash' || cat === 'other-asset' ? data['other-liab'].filter(l => l.linkedAssetId === id) : [];
   const forecasts = scenarios.filter(s => s.overrides && s.overrides[id]).map(s => [s, s.overrides[id]]);
   const liquidity = liquidityState.overrides[id];
-  const autoAt = data['bitcoin'].findIndex(r => r._autoCollateral), auto = data['bitcoin'][autoAt];
+  const autoAt = data['bitcoin'].findIndex(r => r._autoCollateral), auto = data['bitcoin'][autoAt], back = putBack(data[cat], at);
   const show = () => {
     renderRows(cat); recalc();
     if (BTC_LIAB_CATS.has(cat)) renderRows('bitcoin');
@@ -3668,7 +3685,7 @@ function deleteRow(cat, id) {
   show();
 
   offerUndo(row.name, () => {
-    data[cat].splice(at, 0, row);
+    back(row);
     homes.forEach(m => { if (!m.linkedPropertyId) m.linkedPropertyId = id; });
     policies.forEach(l => { if (!l.linkedAssetId) l.linkedAssetId = id; });
     forecasts.forEach(([s, o]) => { s.overrides[id] = o; });
@@ -3682,6 +3699,14 @@ function deleteRow(cat, id) {
 }
 
 // ── UNDO ──
+// Remembers the place of an entry before it is deleted. New ones may be added above it meanwhile
+function putBack(list, at) {
+  const next = list[at + 1];
+  return item => {
+    const i = next ? list.indexOf(next) : list.length;
+    list.splice(i < 0 ? at : i, 0, item);
+  };
+}
 const UNDO_MS = 8000;
 let _undo = [], _undoTimer = null;
 function offerUndo(name, restore) {
@@ -4327,7 +4352,9 @@ async function saveSettings() {
     askOld = true;
     await askOldAmounts(true);
     if (isLocked || (!amounts && dayRate) || !await changeCurrency(select.value)) { select.value = currency; return; }
-    refreshPrices().then(renderAll);
+    const fresh = refreshPrices();
+    showLedger(); // new labels at once, new prices when they are there
+    fresh.then(renderAll);
   }
   rentcastApiKey = document.getElementById('settings-rentcast-key').value.trim();
   stockApiKey = document.getElementById('settings-stock-key').value.trim();
@@ -4450,10 +4477,10 @@ function sameLedger(a, b) {
   return ['data', 'recurring', 'scenarios', 'forecastExtras', 'liquidityState'].every(k => JSON.stringify(a[k]) === JSON.stringify(b[k]));
 }
 
-function syncSummary(p) {
+function syncSummary(p, own = amounts) { // own: the note that counts when p has none
   const entries = Object.values(p.data || {}).flat().filter(r => r && !r._autoCollateral).length;
   const last = (p.snapshots || []).slice(-1)[0], cur = CURRENCIES[p.currency] ? p.currency : 'USD';
-  const { rate } = noteFor(cur, p.amounts, amounts) || { rate: (keptPrice(cur) || {}).v };
+  const { rate } = noteFor(cur, p.amounts, own) || { rate: (keptPrice(cur) || {}).v };
   const worth = last && rate ? (Number(last.nw) || 0) * rate : null;
   return { entries, netWorth: worth === null ? 'unknown' : cur === shownCurrency() ? fmt(worth) : CURRENCIES[cur].symbol + Math.round(worth).toLocaleString() };
 }
@@ -4467,12 +4494,12 @@ function mySummary() {
 
 // Show a decrypted remote copy. Keeps local syncState (each device
 // owns its own relay list and encryptedNsec). Does NOT save.
-function applyRemoteSnapshot(remotePayload) {
+function applyRemoteSnapshot(remotePayload, own = syncIsEmpty(ledgerPayload()) ? null : amounts) {
   if (!remotePayload || typeof remotePayload !== 'object') return;
   const preserved = syncState;
   // applyLoadedPayload re-runs schema migrations (e.g. crypto→bitcoin),
   // applies projection defaults, refreshes the BTC/FX displays, etc.
-  applyLoadedPayload(remotePayload, syncIsEmpty(ledgerPayload()) ? null : amounts);
+  applyLoadedPayload(remotePayload, own);
   syncState = preserved;
 }
 
@@ -4647,7 +4674,7 @@ function removeSyncedCopy() {
 // ── Which of two versions to keep ──
 // Resolves to 'other', 'mine' or null (decide later). Used for two devices and for two tabs.
 let _versionDone = null;
-function askVersion(title, text, otherName, other, mineName, mineSavedAt) {
+function askVersion(title, text, otherName, other, mineName, mineSavedAt, own = amounts) {
   pickVersion(null);
   const when = iso => isNaN(new Date(iso || NaN)) ? 'Unknown date' : 'Saved ' + new Date(iso).toLocaleString();
   const box = (name, saved, sum) =>
@@ -4657,7 +4684,7 @@ function askVersion(title, text, otherName, other, mineName, mineSavedAt) {
   document.getElementById('version-title').textContent = title;
   document.getElementById('version-text').textContent = text;
   document.getElementById('version-boxes').innerHTML =
-    box(otherName, when(other.savedAt), syncSummary(other)) +
+    box(otherName, when(other.savedAt), syncSummary(other, own)) +
     box(mineName, hasUnsavedChanges ? 'Now, with unsaved changes' : when(mineSavedAt), mySummary());
   document.getElementById('version-other').textContent = 'Use the other';
   document.getElementById('version-mine').textContent = 'Keep this one';
@@ -4956,7 +4983,7 @@ async function syncSetupFinish() {
       if (!remote) return stop('Try again', 'A synced ledger was found but could not be read. Reload this page to get the newest version of Cache.');
       if (!syncIsEmpty(remote)) {
         pick = syncIsEmpty(ledgerPayload()) ? 'other' : await askVersion('Two versions',
-          'A synced ledger was found, and this device has one too. Which do you want to keep? The other one is replaced on all devices.', 'Synced ledger', remote, 'This device');
+          'A synced ledger was found, and this device has one too. Which do you want to keep? The other one is replaced on all devices.', 'Synced ledger', remote, 'This device', undefined, null); // another ledger, so the note of this one does not fit
       }
       if (!open()) return;
       if (!pick) return stop('Enable sync', '');
@@ -4964,7 +4991,7 @@ async function syncSetupFinish() {
 
     const encryptedNsec = await encryptNsecForStorage(sk);
     if (!open()) return;
-    if (pick === 'other') { applyRemoteSnapshot(remote); replaced = true; }
+    if (pick === 'other') { applyRemoteSnapshot(remote, null); replaced = true; }
     syncState = {
       ...defaultSyncState(),
       enabled: true,
@@ -5498,7 +5525,7 @@ function updateRecurring(id, field, val) {
 }
 
 function deleteRecurring(id) {
-  const at = recurring.findIndex(r => r.id === id), item = recurring[at];
+  const at = recurring.findIndex(r => r.id === id), item = recurring[at], back = putBack(recurring, at);
   if (!item) return;
   const show = () => {
     renderRecurringTable();
@@ -5507,7 +5534,7 @@ function deleteRecurring(id) {
   };
   recurring.splice(at, 1);
   show();
-  offerUndo(item.name, () => { recurring.splice(at, 0, item); show(); });
+  offerUndo(item.name, () => { back(item); show(); });
 }
 
 function buildLiabLabel(cat, row) {
@@ -5738,7 +5765,8 @@ function holdingsSum(row) {
 
 function syncHoldingsValue(row) {
   if (row.holdingsMode === 'computed') {
-    row.value = Math.round(holdingsSum(row) * 100) / 100;
+    const rate = amounts ? amounts.rate : 1;
+    row.value = Math.round(holdingsSum(row) * rate * 100) / 100 / rate;
   }
 }
 
@@ -7714,6 +7742,7 @@ function markChanged(){hasUnsavedChanges=true;document.querySelectorAll('.change
 // Cache and Cache Flow share this block. Each ledger has a note { currency, rate }:
 // stored number x rate = amount in that currency. The rate is fixed, so an amount stays what it was
 // when it was typed. The rate of the day is only for what has a price in dollars, like bitcoin.
+// Dollars always have the rate 1.
 let dayRate = 1; // from dollars to the chosen currency today, 0 when it is not known
 
 function goodNote(n) { return !!n && !!CURRENCIES[n.currency] && n.rate > 0 && n.rate < Infinity; }
@@ -7721,9 +7750,14 @@ function goodNote(n) { return !!n && !!CURRENCIES[n.currency] && n.rate > 0 && n
 // The note for data from storage, a file or another device. Older versions do not write one. Then the
 // note this device has for the same currency (own) counts. null: not known
 function noteFor(cur, n, own) {
+  if (cur === 'USD') return { currency: 'USD', rate: 1 };
   const fits = [n, own].find(x => goodNote(x) && x.currency === cur);
-  if (fits) return { currency: cur, rate: Number(fits.rate) };
-  return cur === 'USD' && !goodNote(n) ? { currency: 'USD', rate: 1 } : null;
+  return fits ? { currency: cur, rate: Number(fits.rate) } : null;
+}
+
+// A stored number in a field: as it was typed, or in cents after a conversion
+function fieldAmount(n, rate) {
+  return rate === 1 && Number(Number(n).toFixed(6)) === Number(n) ? n : Math.round(n * rate * 100) / 100;
 }
 
 function applyNote() {
@@ -7774,6 +7808,8 @@ async function changeCurrency(cur) {
     });
     if (!how || isLocked) return false;
   }
+  const last = ledgerNote() || { currency: 'USD', rate: 1 };
+  if (last.currency !== from.currency || last.rate !== from.rate) return changeCurrency(cur); // changed meanwhile in another tab or on another device
   moveAmounts(cur, from, how, k, now);
   applyNote();
   return true;
