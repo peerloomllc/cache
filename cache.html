@@ -689,8 +689,26 @@
   #sync-settings-details > summary > span:first-child{display:inline-block;transition:transform .15s ease}
   .sync-problem{font-family:var(--mono);font-size:14px;color:var(--red);line-height:1.5;margin-bottom:10px}
   .sync-problem:empty{display:none}
-  .sync-note{position:absolute;left:0;right:0;bottom:100%;background:var(--surface2);border:none;border-top:1px solid var(--red-dim);color:var(--red);font-family:var(--mono);font-size:14px;padding:6px 12px;cursor:pointer}
-  .sync-note.hidden{display:none}
+  .bar-notes{position:absolute;left:0;right:0;bottom:100%}
+  .bar-notes > .hidden,.bar-notes > :not(.hidden) ~ .backup-note{display:none}
+  .sync-note{display:block;width:100%;background:var(--surface2);border:none;border-top:1px solid var(--red-dim);color:var(--red);font-family:var(--mono);font-size:14px;padding:6px 12px;cursor:pointer}
+  .price-note,.backup-note{background:var(--surface2);border-top:1px solid var(--border-light);color:var(--text);font-family:var(--mono);font-size:14px;line-height:1.4;padding:6px 12px;text-align:center}
+  .backup-note{display:flex;align-items:center;justify-content:center;gap:10px}
+  .backup-note button,.keep-buttons button{white-space:nowrap;min-height:44px;font-family:var(--mono);font-size:14px;border-radius:4px;cursor:pointer;padding:0 14px;border:1px solid var(--accent-dim);background:transparent;color:var(--text)}
+  .backup-note .go,.keep-buttons .go{background:var(--accent);border-color:var(--accent);color:var(--bg);font-weight:500}
+  .backup-note .close{min-width:44px;border-color:transparent;color:var(--text-muted);font-size:20px}
+  body:has(.bar-notes > :not(.hidden)){padding-bottom:64px}
+  .sent-note{color:var(--text-muted)}
+  .sent-list{margin:8px 0;padding-left:20px;text-align:left}
+  .sent-list li{margin-bottom:6px}
+  #keep-dialog{margin:auto;width:min(440px,calc(100vw - 32px));max-height:85vh;overflow-y:auto;background:var(--surface);color:var(--text-muted);border:1px solid var(--border);border-radius:10px;padding:24px 20px;font-family:var(--mono);font-size:15px;line-height:1.6}
+  #keep-dialog::backdrop{background:rgba(0,0,0,0.6)}
+  #keep-dialog h2{font-family:var(--serif);font-size:24px;font-weight:400;color:var(--text);text-align:center;margin:0 0 12px}
+  #keep-dialog p{text-align:center;margin:0 0 12px}
+  #keep-dialog ol{margin:0 0 16px;padding-left:24px}
+  #keep-dialog strong{color:var(--text);font-weight:500}
+  .keep-buttons{display:flex;gap:8px}
+  .keep-buttons button{flex:1}
   #version-modal{position:fixed;inset:0;z-index:999;background:rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;animation:fadeIn .15s ease}
   #version-modal.hidden{display:none}
   #version-modal .settings-card{max-width:min(460px,calc(100vw - 32px))}
@@ -940,19 +958,19 @@
     <div>
       <div class="settings-section-label" style="margin-bottom:8px">Display Currency</div>
       <select class="settings-input" id="settings-currency" style="cursor:pointer"></select>
-      <div class="settings-help" style="margin-top:6px">Converts all values using live exchange rates. BTC price is quoted in the selected currency.</div>
+      <div class="settings-help sent-note" style="margin-top:6px">Converts all values using live exchange rates from frankfurter.dev. The Bitcoin price comes from CoinGecko or Coinbase. They learn which currency you use, nothing from your ledger.</div>
     </div>
     <div>
       <div class="settings-section-label" style="margin-bottom:8px">RentCast API Key</div>
       <input class="settings-input" type="password" id="settings-rentcast-key" placeholder="Paste your API key…"
         onkeydown="if(event.key==='Enter')saveSettings()">
-      <div class="settings-help" style="margin-top:8px">Used to fetch automated property value estimates (AVM). Free tier: 50 calls/month. Sign up at <a href="https://rentcast.io" target="_blank" rel="noopener" style="color:var(--accent);font-weight:700">rentcast.io</a> &rarr; API Keys. Stored encrypted with your data.</div>
+      <div class="settings-help sent-note" style="margin-top:8px">Used to fetch automated property value estimates (AVM). RentCast gets the address of that home and your key when you tap Fetch Estimate. Free tier: 50 calls/month. Sign up at <a href="https://rentcast.io" target="_blank" rel="noopener" style="color:var(--accent);font-weight:700">rentcast.io</a> &rarr; API Keys. Stored encrypted with your data.</div>
     </div>
     <div>
       <div class="settings-section-label" style="margin-bottom:8px">Finnhub Stock API Key</div>
       <input class="settings-input" type="password" id="settings-stock-key" placeholder="Paste your API key…"
         onkeydown="if(event.key==='Enter')saveSettings()">
-      <div class="settings-help" style="margin-top:8px">Used to fetch live stock prices for holdings. Free tier: 60 calls/min. Sign up at <a href="https://finnhub.io" target="_blank" rel="noopener" style="color:var(--accent);font-weight:700">finnhub.io</a>. Stored encrypted with your data.</div>
+      <div class="settings-help sent-note" style="margin-top:8px">Used to fetch live stock prices for holdings. Finnhub gets the ticker symbols and your key when you update prices, not how many shares you own. Free tier: 60 calls/min. Sign up at <a href="https://finnhub.io" target="_blank" rel="noopener" style="color:var(--accent);font-weight:700">finnhub.io</a>. Stored encrypted with your data.</div>
     </div>
     <div class="form-actions">
       <button class="form-btn" onclick="saveSettings()">Save Settings</button>
@@ -975,19 +993,21 @@
       <div class="settings-section-label" style="margin-bottom:8px">Import / Export</div>
       <div class="form-actions">
         <button class="form-btn cancel" onclick="document.getElementById('importFileInput').click()">Import JSON</button>
-        <button class="form-btn cancel" onclick="exportJSON()">Export JSON</button>
+        <button class="form-btn" onclick="exportJSON()" style="min-height:44px">Export JSON</button>
       </div>
-      <label class="export-opt">
-        <input type="checkbox" id="export-mask-amounts">
-        <span class="settings-help">Mask amounts in export</span>
-      </label>
-      <label class="export-opt">
-        <input type="checkbox" id="export-encrypt" onchange="if(!this.checked)cancelEncryptedExport()">
-        <span class="settings-help">Encrypt export with a password</span>
+      <select class="settings-input" id="export-lock" aria-label="Who can open the exported file" onchange="exportLockChanged()" style="margin-top:8px;min-height:44px;cursor:pointer">
+        <option value="app">Locked, app password</option>
+        <option value="own">Locked, other password</option>
+        <option value="none">Not locked</option>
+      </select>
+      <div class="settings-help sent-note" id="export-lock-help" style="margin-top:8px"></div>
+      <label class="export-opt" style="min-height:44px">
+        <input type="checkbox" id="export-mask-amounts" onchange="exportMaskChanged()">
+        <span class="settings-help sent-note">Mask amounts, to share the file</span>
       </label>
       <div id="export-encrypt-panel"></div>
       <div id="import-backup-panel"></div>
-      <div class="settings-help" style="margin-top:6px">Export a backup or import a previously exported file. Mask amounts replaces every figure with *** so the file can be shared safely, but it can no longer be restored. Encrypt asks for a password and locks the file with it; Import prompts for that password when you restore it.</div>
+      <div class="settings-help sent-note" style="margin-top:6px">Last backup: <strong id="last-backup"></strong></div>
     </div>
     <hr class="about-divider">
     <div>
@@ -1004,7 +1024,7 @@
   <div class="onboarding-card">
     <div class="onboarding-title">Get Property <span>Estimates</span></div>
     <div class="onboarding-body">
-      RentCast provides automated valuation model (AVM) estimates for US properties.<br><br>
+      RentCast provides automated valuation model (AVM) estimates for US properties. It gets the address of the home you look up and your key.<br><br>
       <strong>To get started:</strong><br>
       1. Go to <strong>rentcast.io</strong> and create a free account<br>
       2. Navigate to <strong>API Keys</strong> in your dashboard<br>
@@ -1022,6 +1042,7 @@
 <div id="sync-setup-modal" class="hidden" onclick="if(event.target===this)closeSyncSetup()">
   <div class="settings-card" style="max-width:460px">
     <div class="settings-title">Set up cross-device sync</div>
+    <div class="settings-help sent-note">Sync sends an encrypted copy of your ledger to the relays below. They cannot read it. They can see that it comes from Cache, when you open or save it, how big it is and your internet address. A copy can stay there after you turn sync off.</div>
     <div>
       <div class="settings-section-label" style="margin-bottom:8px">Mode</div>
       <div style="display:flex;gap:8px">
@@ -1063,6 +1084,22 @@
   </div>
 </div>
 
+<!-- ══ KEEP YOUR DATA (Safari tab) ══ -->
+<dialog id="keep-dialog" aria-labelledby="keep-title">
+  <h2 id="keep-title">Keep your data safe</h2>
+  <p>Safari can delete the data of a website you have not opened during 7 days of using Safari.<span id="keep-home"> An app on your Home Screen is not affected.</span></p>
+  <ol id="keep-steps">
+    <li>Tap <strong>Back up now</strong> and save the file.</li>
+    <li>Tap <strong>Share</strong> in Safari, then <strong>Add to Home Screen</strong>.</li>
+    <li>Open Cache from your Home Screen. It starts empty, so set your password and use <strong>Import JSON</strong> in Settings with the file.</li>
+  </ol>
+  <p id="keep-mac">Make a backup now and then. If your data is ever gone, use <strong>Import JSON</strong> in Settings with the file.</p>
+  <div class="keep-buttons">
+    <button onclick="document.getElementById('keep-dialog').close()">Close</button>
+    <button class="go" id="keep-go" onclick="backupNow()">Back up now</button>
+  </div>
+</dialog>
+
 <!-- ══ ABOUT ══ -->
 <div id="about-modal" class="hidden" onclick="if(event.target===this)closeAbout()">
   <div class="about-card">
@@ -1073,9 +1110,24 @@
       <div class="about-body">
         Cache is a <strong>single HTML file</strong> with zero dependencies. No build system, no frameworks, no servers, no accounts, no tracking. Open it in any browser, on any OS.
         <br><br>
-        Your financial data is encrypted with <strong>AES-256-GCM</strong> and stored in your browser's local storage. It never leaves your device. Back up by exporting JSON; migrate by copying the HTML file and your export.
+        Your financial data is encrypted with <strong>AES-256-GCM</strong> and stored in your browser's local storage. It stays on this device unless you turn on sync or save an export. Back up by exporting JSON; migrate by copying the HTML file and your export.
         <br><br>
         Simple. Private. Durable.
+      </div>
+    </div>
+    <hr class="about-divider">
+    <div>
+      <div class="about-section-label">What leaves this device</div>
+      <div class="about-body">
+        Nothing goes to PeerLoom. Cache contacts these services, and each of them sees your internet address:
+        <ul class="sent-list">
+          <li><strong>CoinGecko or Coinbase and frankfurter.dev</strong>, for the Bitcoin price and exchange rates. They learn which currency you use.</li>
+          <li><strong>Finnhub</strong>, with your own key: the ticker symbols you look up.</li>
+          <li><strong>RentCast</strong>, with your own key: the address of the home you look up.</li>
+          <li><strong>Zillow and Google Maps</strong>: the address of the home, when you tap their link.</li>
+          <li><strong>Sync relays</strong>, if you turn on sync: an encrypted copy of your ledger. They cannot read it, but they can see that it comes from Cache, when you open or save it and how big it is. A copy can stay there after you turn sync off.</li>
+        </ul>
+        More in the <a href="https://peerloomllc.com/cache/privacy" target="_blank" rel="noopener" style="color:var(--accent)">privacy policy</a>.
       </div>
     </div>
     <hr class="about-divider">
@@ -1712,7 +1764,15 @@
 <input type="file" id="importFileInput" accept=".json" style="display:none" onchange="handleImportFile(event)">
 
 <div class="save-bar">
-  <button class="sync-note hidden" id="syncNote" onclick="openSyncSettings()"></button>
+  <div class="bar-notes">
+    <button class="sync-note hidden" id="syncNote" onclick="openSyncSettings()"></button>
+    <div class="price-note hidden" id="priceNote" role="status"></div>
+    <div class="backup-note hidden" id="backupNote" role="status">
+      <span id="backupNoteText"></span>
+      <button class="go" id="backupNoteGo" onclick="backupNoteGo()"></button>
+      <button class="close" onclick="closeBackupNote()" aria-label="Close" title="Close">&times;</button>
+    </div>
+  </div>
   <div class="save-hint">Saved locally · <span id="lastUpdated">Not saved yet</span></div>
   <div class="btn-group">
     <button class="btn btn-privacy" id="privacyBtn" onclick="togglePrivacy()" title="Toggle privacy mode" aria-label="Toggle privacy mode">👁 <span class="btn-label">Privacy</span></button>
@@ -1736,7 +1796,7 @@
       <div class="pwa-gate-body">
         For the best experience, install Cache as an app on your device.<br><br>
         <strong>Quick access</strong> from your home screen<br>
-        <strong>Offline support</strong> with no internet needed<br>
+        <strong>Works offline</strong>, only prices and sync need a connection<br>
         <strong>Full screen</strong> with no browser chrome
       </div>
       <button class="pwa-gate-btn" onclick="triggerPWAInstall()">Install App</button>
@@ -1744,7 +1804,7 @@
     <!-- Safari iOS -->
     <div id="pwa-gate-safari" style="display:none">
       <div class="pwa-gate-body">
-        Add Cache to your home screen for quick access and full-screen mode.<br><br>
+        Add Cache to your home screen. Safari can delete the data of websites you do not open for 7 days, the app on your home screen keeps it.<br><br>
         <strong>1.</strong> Tap the <strong>Share</strong> button <span style="font-size:20px">&#xFEFF;&#x2191;&#xFE0E;</span> at the bottom of Safari<br>
         <strong>2.</strong> Scroll down and tap <strong>Add to Home Screen</strong><br>
         <strong>3.</strong> Tap <strong>Add</strong> in the top right
@@ -1887,8 +1947,16 @@ const STORAGE_META   = 'cache-v1-meta';  // salt of ledgers last saved before 1.
     }
   });
 })();
-const APP_VERSION = '1.13';
+const APP_VERSION = '1.14';
 const CHANGELOG = [
+  { version: '1.14', items: [
+    'Exports open only with your app password, unless you choose otherwise. Your older backups still work',
+    'Settings shows when you made your last backup, and Cache reminds you once in a while',
+    'Safari can delete the data of websites you do not open for 7 days. Cache now tells you what to do about it',
+    'The installed app opens without a connection. It then uses the last known prices and shows their date',
+    'Restoring a backup brings back your currency. Bitcoin is shown in your own currency right after you unlock',
+    'About lists what leaves this device and who gets it',
+  ]},
   { version: '1.13', items: [
     'Sync keeps working after you change your password',
     'A new device joins sync only after it has found your ledger. An empty ledger never replaces a filled one',
@@ -2367,6 +2435,7 @@ async function submitUnlock() {
       resetIdleTimer();
       renderAll(); recalc();
       requestAnimationFrame(setStickyOffsets);
+      showBackupNote();
       offerUnsaved(parsed.savedAt).catch(err => console.warn('Unsaved changes could not be opened:', err))
         .then(() => { if (syncState.enabled && !isLocked) syncNow(); });
     }, 200);
@@ -2468,6 +2537,9 @@ function forgotPassword() {
   localStorage.removeItem(STORAGE_META);
   localStorage.removeItem(STORAGE_KEY);
   localStorage.removeItem(STORAGE_UNSAVED);
+  localStorage.removeItem(STORAGE_BACKUP);
+  _savedAt = '';
+  showBackupNote();
   sessionKey = null;
   sessionSalt = null;
   _storedRaw = null;
@@ -2524,6 +2596,7 @@ function lockApp() {
   isChangingPw = false;
   closeSettings();
   closeSyncSetup();
+  document.getElementById('keep-dialog').close();
   pickVersion(null);
   showSyncStatus();
   showLedger();
@@ -2573,6 +2646,9 @@ function ledgerPayload() {
 let _storedRaw = null;
 function storedRaw() { return localStorage.getItem(STORAGE_ENC) || localStorage.getItem(STORAGE_KEY); }
 
+let _savedAt = '';
+function lastSavedAt() { return _savedAt; }
+
 // send: false  do not sync afterwards       ask: false  never open a window, just fail
 // setup: true  sync was just set up in this tab
 // The other options go to syncNow.
@@ -2608,6 +2684,8 @@ async function encryptAndSave(opts = {}) {
     showToast(e.otherTab ? 'Not saved. Another tab has a newer version' : 'Could not save. Your changes are not stored yet', 'error');
     throw e;
   }
+  _savedAt = ledger.savedAt;
+  noteSaved(ledger);
   if (send) {
     syncNow({ ...opts, copy }).then(r => {
       if (r.text && !r.ok) showToast('Saved here, but not synced', 'error');
@@ -2752,7 +2830,7 @@ function applyLoadedPayload(p) {
   if (pairEl) pairEl.textContent = 'BTC / ' + currency;
   if (p.theme === 'light' || p.theme === 'dark') theme = p.theme;
   applyTheme();
-  fetchFxRate().then(() => { renderAll(); recalc(); });
+  refreshPrices().then(() => { renderAll(); recalc(); });
   if (p.data) {
     if (p.data.crypto && !p.data.bitcoin) p.data.bitcoin = p.data.crypto;
     ALL_CATS.forEach(c=>{
@@ -2791,6 +2869,7 @@ function applyLoadedPayload(p) {
     syncState = defaultSyncState();
   }
   if (p.catOrder)      applyCatOrder(p.catOrder.assets, p.catOrder.liabs);
+  _savedAt = p.savedAt || '';
   if (p.savedAt) document.getElementById('lastUpdated').textContent='Last saved '+new Date(p.savedAt).toLocaleString();
   // Seed LTV bands so first price fetch doesn't false-trigger alerts
   (data['btc-loan']||[]).forEach(row => {
@@ -2877,24 +2956,24 @@ function seedDemoData() {
 // Two-step mini-tour fired only for users upgrading past SYNC_TOUR_INTRODUCED_IN.
 // Framed as "what's new" since these users have already done the full tour.
 const SYNC_TOUR_STEPS = [
-  { target: null, label: 'New: cross-device sync', body: 'You can now keep <strong>Cache</strong> in sync across multiple devices over the <strong>NOSTR</strong> network.<br><br>Snapshots are encrypted under a <strong>sync key (nsec)</strong> only your devices know \u2014 relays only see ciphertext. Off by default; opt in from Settings.' },
+  { target: null, label: 'New: cross-device sync', body: 'You can now keep <strong>Cache</strong> in sync across multiple devices over the <strong>NOSTR</strong> network.<br><br>Snapshots are encrypted under a <strong>sync key (nsec)</strong> only your devices know. The relays cannot read them, but they can see when you use Cache and your internet address. Off by default; opt in from Settings.' },
   { target: '#settingsBtn', label: 'Set up sync', body: 'Open <strong>Settings \u2699</strong>, expand the <strong>Cross-device sync</strong> section, and tap <strong>Set up sync\u2026</strong>.<br><br>Pick <strong>Create New</strong> on your first device (you\u2019ll get an nsec \u2014 save it somewhere safe), then <strong>Use Existing</strong> on any other device to paste the same nsec.' }
 ];
 
 const TOUR_STEPS = [
-  { target: null, label: 'Welcome', body: 'Welcome to <strong>Cache</strong>, your encrypted personal wealth ledger.<br><br>Cache is a single-file, zero-dependency app. There are no servers, no accounts, no tracking. Your data is encrypted and stored in your browser\u2019s local storage and never leaves this device.' },
-  { target: null, label: 'Design philosophy', body: 'Cache is designed to be <strong>simple, private and durable</strong>.<br><br>One HTML file. No build system, no frameworks, no cloud sync. Open it in any browser on any OS. Back it up by copying the file. Your financial data belongs to you alone.' },
+  { target: null, label: 'Welcome', body: 'Welcome to <strong>Cache</strong>, your encrypted personal wealth ledger.<br><br>Cache is a single-file, zero-dependency app. There is no PeerLoom server, no account and no tracking. Your data is encrypted and stored in this browser. It stays on this device unless you turn on sync or save an export.' },
+  { target: null, label: 'Design philosophy', body: 'Cache is designed to be <strong>simple, private and durable</strong>.<br><br>One HTML file. No build system, no frameworks. Open it in any browser on any OS. Back up your data with <strong>Export JSON</strong> in Settings. Your financial data belongs to you alone.' },
   { target: '#cat-real-estate .add-row-btn', label: 'Add entries', body: 'Click <strong>+</strong> to add accounts, properties or holdings to any category. Each category has its own fields tailored to that asset or liability type.' },
   { target: '#cat-stocks', label: 'Stock holdings', body: 'Stocks and retirement accounts support <strong>individual holdings</strong>. Expand an account to add ticker symbols, share counts and prices. Toggle to <strong>Holdings</strong> mode to auto-compute the account value from your positions.<br><br>Use the <strong>\u21bb Prices</strong> button to fetch live quotes via Finnhub (free API key required, set in Settings).' },
   { target: 'button[onclick="openBookmarkletSetup()"]', label: 'Balance bookmarklet', body: 'Install the <strong>bookmarklet</strong> to auto-capture balances from your bank\u2019s website. Log in, click the bookmarklet and the balance syncs back here.' },
-  { target: '#cat-real-estate', label: 'Property lookups', body: 'Real estate entries include <strong>Zillow</strong> and <strong>RentCast</strong> lookup tools to estimate property values without leaving Cache.' },
-  { target: 'button[onclick="openSettings()"]', label: 'Settings & API keys', body: 'Your data lives in this browser\u2019s local storage and doesn\u2019t travel with the HTML file. Use <strong>Export JSON</strong> to back up your data and <strong>Import JSON</strong> to restore it on a new device or browser. An export can optionally mask every amount, or be locked with its own password.<br><br>Settings also stores your <strong>Finnhub</strong> and <strong>RentCast</strong> API keys for live stock prices and property estimates.' },
+  { target: '#cat-real-estate', label: 'Property lookups', body: 'Real estate entries include <strong>Zillow</strong> and <strong>RentCast</strong> lookup tools to estimate property values. The service you tap gets the address.' },
+  { target: 'button[onclick="openSettings()"]', label: 'Settings & API keys', body: 'Your data lives in this browser\u2019s local storage and doesn\u2019t travel with the HTML file. Use <strong>Export JSON</strong> to back up your data and <strong>Import JSON</strong> to restore it on a new device or browser. An export opens only with your app password, unless you choose otherwise.<br><br>Settings also stores your <strong>Finnhub</strong> and <strong>RentCast</strong> API keys for live stock prices and property estimates.' },
   { target: '.chart-card.wide', label: 'Charts', body: 'The <strong>Charts</strong> tab visualizes your wealth. Track <strong>net worth over time</strong>, see <strong>asset allocation</strong> and <strong>liability breakdown</strong> donuts and compare assets vs liabilities side by side.<br><br>The history chart records a snapshot each time you save.', onEnter: () => tourSwitchTab('charts') },
   { target: '.cf-summary-row', label: 'Cash flow summary', body: 'The <strong>Cash Flow</strong> tab shows your monthly picture at a glance: <strong>income</strong>, <strong>obligations</strong> (recurring expenses + revolving interest) and <strong>net cash flow</strong>.', onEnter: () => tourSwitchTab('cashflow') },
   { target: '#cf-rec-wrap', label: 'Recurring items', body: 'Add recurring <strong>income</strong> and <strong>expenses</strong> like salary, rent, subscriptions and loan payments. Supports weekly, biweekly, monthly, quarterly and annual frequencies.<br><br>Use <strong>Import from liabilities</strong> to auto-create expenses from your ledger.' },
   { target: '#cf-table-wrap', label: 'Revolving interest', body: 'Interest burden is scoped to <strong>revolving debt</strong> (credit cards and BTC-backed loans) where paying down the balance directly reduces your interest cost. Fixed-term loan payments belong in recurring expenses instead.' },
-  { target: 'button[onclick="saveData()"]', label: 'Save your data', body: 'Your data is encrypted with <strong>AES-256-GCM</strong> and stored locally. Save often and nothing ever leaves this device.', onEnter: () => tourSwitchTab('ledger') },
-  { target: null, label: 'Cross-device sync (optional)', body: 'If you use Cache on more than one device, you can keep them in sync over the <strong>NOSTR</strong> network - without giving up local-only data.<br><br>Snapshots are encrypted under a <strong>sync key (nsec)</strong> only your devices know. Relays only see ciphertext. Off by default.' },
+  { target: 'button[onclick="saveData()"]', label: 'Save your data', body: 'Your data is encrypted with <strong>AES-256-GCM</strong> and stored locally. Save often, and export a backup now and then.', onEnter: () => tourSwitchTab('ledger') },
+  { target: null, label: 'Cross-device sync (optional)', body: 'If you use Cache on more than one device, you can keep them in sync over the <strong>NOSTR</strong> network.<br><br>An encrypted copy then goes to public relays. Only devices with your <strong>sync key (nsec)</strong> can read it. The relays can see when you use Cache and your internet address. Off by default.' },
   { target: '#settingsBtn', label: 'Where to set it up', body: 'When you’re ready, open <strong>Settings ⚙</strong> → expand <strong>Cross-device sync</strong> → <strong>Set up sync…</strong>.<br><br>On your first device pick <strong>Create New</strong>, save the nsec it gives you somewhere safe (a password manager works), then on any other device pick <strong>Use Existing</strong> and paste the same nsec.' }
 ];
 let currentTourSteps = TOUR_STEPS;
@@ -3139,7 +3218,7 @@ let fxRate = 1;
 let theme = 'dark';
 let displayUnit = 'fiat'; // 'fiat' | 'sats'
 let privacyMode = false;
-function csym() { return CURRENCIES[currency].symbol; }
+function csym() { return CURRENCIES[shownCurrency()].symbol; }
 function applyTheme() {
   document.documentElement.setAttribute('data-theme', theme);
 }
@@ -3164,52 +3243,72 @@ function init() {
   // For legacy plaintext path, loadData() is called from initLockSystem
   applyPrivacyMode();
   recalc();
-  fetchFxRate().then(()=>recalc());
-  fetchBtcPrice(false);
-  setInterval(() => fetchBtcPrice(false), 5 * 60 * 1000);
+  refreshPrices();
+  setInterval(checkPrices, 5 * 60 * 1000);
   setTimeout(()=>initAllDragDrop(), 300);
   checkWhatsNew();
 }
 
 // ── BTC PRICE ─────────────────────────────────────────────────────────────
 async function fetchBtcPrice(manual) {
-  const disp = document.getElementById('btcPriceDisplay');
+  const disp = document.getElementById('btcPriceDisplay'), cur = shownCurrency(), cc = CURRENCIES[cur].code;
+  if (btcAsked === cur) return;
+  btcAsked = cur;
   disp.className = 'btc-price-val loading';
   disp.textContent = 'Fetching…';
-  let price = null;
-  try {
-    const cc = CURRENCIES[currency].code;
-    const r = await fetch(`https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=${cc}`,{cache:'no-store'});
-    if (r.ok) { const j=await r.json(); price=j?.bitcoin?.[cc]; }
-  } catch(_){}
+  let price = 0;
+  try { price = (await askPrice(`https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=${cc}`))?.bitcoin?.[cc]; } catch(_){}
   if (!price) {
-    try {
-      const r = await fetch(`https://api.coinbase.com/v2/prices/BTC-${currency}/spot`,{cache:'no-store'});
-      if (r.ok) { const j=await r.json(); price=parseFloat(j?.data?.amount); }
-    } catch(_){}
+    try { price = parseFloat((await askPrice(`https://api.coinbase.com/v2/prices/BTC-${cur}/spot`))?.data?.amount); } catch(_){}
   }
-  if (price && price > 0) {
-    btcPrice = price;
-    btcFetchedAt = new Date();
-    disp.className = 'btc-price-val';
-    disp.textContent = csym() + Math.round(price).toLocaleString();
-    refreshDisplayUnitToggle();
-    recalc();
-    if (document.getElementById('view-cashflow')?.classList.contains('active')) buildCashFlowTab();
-    if (document.getElementById('view-liquidity')?.classList.contains('active')) buildLiquidityTab();
-    checkLtvAlerts();
-    if (manual) showToast('BTC price updated','success');
-  } else {
-    disp.className = 'btc-price-val';
-    disp.style.color = 'var(--text-dim)';
-    disp.textContent = 'Unavailable';
-    if (displayUnit === 'sats') {
-      displayUnit = 'fiat';
-      refreshDisplayUnitToggle();
-      recalc();
-    }
-    if (manual) showToast('Could not fetch BTC price','error');
-  }
+  if (cur !== shownCurrency()) return; // asked again in the other currency
+  btcAsked = '';
+  const fresh = price > 0;
+  if (fresh) { keepPrice('BTC-' + cur, price); btcFetchedAt = new Date(); }
+  btcPrice = pickBtcPrice(price);
+  showBtcPrice();
+  if (!btcPrice && displayUnit === 'sats') displayUnit = 'fiat';
+  showPriceNote();
+  refreshDisplayUnitToggle();
+  recalc();
+  if (document.getElementById('view-cashflow')?.classList.contains('active')) buildCashFlowTab();
+  if (document.getElementById('view-liquidity')?.classList.contains('active')) buildLiquidityTab();
+  if (fresh) checkLtvAlerts();
+  if (manual) showToast(fresh ? 'BTC price updated' : 'Could not fetch BTC price', fresh ? 'success' : 'error');
+}
+
+function showBtcPrice() {
+  const disp = document.getElementById('btcPriceDisplay');
+  disp.className = 'btc-price-val';
+  disp.style.color = btcPrice ? '' : 'var(--text-dim)';
+  disp.textContent = btcPrice ? csym() + Math.round(btcPrice).toLocaleString() : 'Unavailable';
+}
+
+function chosenCurrency() { return currency; }
+function hasBitcoin() { return !!(data.bitcoin && data.bitcoin.length); }
+
+// btcPrice is always in the shown currency
+function keptBtcPrice() {
+  const own = keptPrice('BTC-' + shownCurrency()), usd = keptPrice('BTC-USD');
+  return usd && !(own && own.at >= usd.at) ? { v: usd.v * fxRate, at: usd.at } : own;
+}
+
+// Rate and Bitcoin price together: after unlock, for a restored backup and for another currency
+async function refreshPrices() {
+  const rate = fetchFxRate(), asked = shownCurrency();
+  const btc = () => {
+    btcPrice = pickBtcPrice(0);
+    showBtcPrice();
+    if (btcAt || btcMissing) fetchBtcPrice(false);
+  };
+  btc();
+  await rate;
+  if (shownCurrency() !== asked) btc();
+  recalc();
+  ALL_CATS.forEach(c => (data[c] || []).forEach(row => updateCardDisplay(row.id, c)));
+  if (document.getElementById('view-cashflow')?.classList.contains('active')) buildCashFlowTab();
+  if (document.getElementById('view-forecast')?.classList.contains('active')) buildForecastTab();
+  if (document.getElementById('view-liquidity')?.classList.contains('active')) buildLiquidityTab();
 }
 
 function satsToFiat(sats) {
@@ -3219,14 +3318,6 @@ function satsToFiat(sats) {
 
 // Apply exchange rate to a non-BTC value for display
 function fx(n) { return n * fxRate; }
-
-async function fetchFxRate() {
-  if (currency === 'USD') { fxRate = 1; return; }
-  try {
-    const r = await fetch(`https://api.frankfurter.dev/v1/latest?from=USD&to=${currency}`,{cache:'no-store'});
-    if (r.ok) { const j = await r.json(); fxRate = j.rates[currency] || 1; }
-  } catch(_) { fxRate = 1; }
-}
 
 function setBtcUnit(unit) {
   btcUnit = unit;
@@ -3950,6 +4041,7 @@ function openSettings() {
   renderSyncSettings();
   // Never reopen the modal holding a password someone typed last time.
   resetExportPanels();
+  showBackupNote();
   document.getElementById('settings-modal').classList.remove('hidden');
 }
 function closeSettings() {
@@ -3959,12 +4051,8 @@ function closeSettings() {
 // Clears both password panels and their checkboxes, so a typed password never
 // sits in the DOM between visits to Settings.
 function resetExportPanels() {
-  cancelEncryptedExport();
+  resetExportOptions();
   cancelBackupImport();
-  const maskEl = document.getElementById('export-mask-amounts');
-  const encEl  = document.getElementById('export-encrypt');
-  if (maskEl) maskEl.checked = false;
-  if (encEl)  encEl.checked = false;
 }
 function saveSettings() {
   const newCurrency = document.getElementById('settings-currency').value;
@@ -3974,17 +4062,7 @@ function saveSettings() {
   stockApiKey = document.getElementById('settings-stock-key').value.trim();
   closeSettings();
   if (currencyChanged) {
-    btcPrice = null;
-    const pairEl = document.getElementById('btcPairLabel');
-  if (pairEl) pairEl.textContent = 'BTC / ' + currency;
-    fetchFxRate().then(() => {
-      recalc();
-      renderAll();
-      if (document.getElementById('view-cashflow')?.classList.contains('active')) buildCashFlowTab();
-      if (document.getElementById('view-forecast')?.classList.contains('active')) buildForecastTab();
-      if (document.getElementById('view-liquidity')?.classList.contains('active')) buildLiquidityTab();
-    });
-    fetchBtcPrice(false);
+    refreshPrices().then(renderAll);
   }
   encryptAndSave().then(() => showToast('Settings saved'));
 }
@@ -7307,6 +7385,7 @@ function switchTab(tab,btn){
 
 // ── PERSIST ───────────────────────────────────────────────────────────────
 async function saveData(opts){
+  if (btcMissing && hasBitcoin()) return finishSave(opts); // no history point without the bitcoin in it
   const cents = n => Math.round(n*100)/100;
   const tA = ASSET_CATS.reduce((s,c)=>s+catSum(c),0);
   const tL = LIAB_CATS.reduce((s,c)=>s+catSum(c),0);
@@ -7316,6 +7395,9 @@ async function saveData(opts){
   // One point per day: keep the last save of each day
   const day = s => new Date(s.ts).toDateString();
   snapshots = snapshots.filter((s,i) => i === snapshots.length-1 || day(s) !== day(snapshots[i+1]));
+  return finishSave(opts);
+}
+async function finishSave(opts){
   try { await encryptAndSave(opts); } catch(e) { if (e.settled) return; throw e; }
   clearUnsaved();
   document.getElementById('lastUpdated').textContent='Saved '+new Date().toLocaleString();
@@ -7341,6 +7423,169 @@ function clearAll(){
 }
 function clearUnsaved(){hasUnsavedChanges=false;document.querySelectorAll('.changed-indicator').forEach(el=>el.classList.remove('visible'));}
 function markChanged(){hasUnsavedChanges=true;document.querySelectorAll('.changed-indicator').forEach(el=>el.classList.add('visible'));}
+
+// ── BACKUP REMINDER AND LAST KNOWN PRICES ───────────────────────────────────
+// Cache and Cache Flow share this block. What it stores stays on this device and is not
+// encrypted: dates and market prices only, nothing from the ledger.
+const STORAGE_BACKUP = 'cache-v1-backup'; // last: last backup, closed: reminder closed, start: when counting began, asked: asked the browser to keep the data
+const STORAGE_PRICES = 'cache-v1-prices'; // { EUR: { v, at }, 'BTC-USD': { v, at } }
+const REMIND_MS      = 30 * 24 * 60 * 60 * 1000;
+
+function readNotes(key) { try { return JSON.parse(localStorage.getItem(key)) || {}; } catch (_) { return {}; } }
+function writeNotes(key, change) { try { localStorage.setItem(key, JSON.stringify({ ...readNotes(key), ...change })); } catch (_) {} }
+function dayLabel(iso) { return new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }); }
+
+// ── Last known prices ──
+let rateAt      = null;  // date of the exchange rate in use, when it could not be refreshed
+let btcAt       = null;  // the same for the Bitcoin price
+let btcMissing  = false; // no Bitcoin price is known at all
+let dollarsOnly = false; // no exchange rate is known for the chosen currency, so amounts are shown in dollars
+let rateAsked   = false; // waiting for an answer
+let btcAsked    = '';    // the currency in which the Bitcoin price was asked
+
+function keptPrice(id) { const k = readNotes(STORAGE_PRICES)[id]; return k && k.v > 0 ? k : null; }
+// Without a date the price was fetched just now. With one it came from a file and only counts when it is newer.
+function keepPrice(id, v, at) {
+  const time = at ? Date.parse(at) : Date.now(), old = keptPrice(id);
+  if (!(v > 0 && v < Infinity) || !(time <= Date.now()) || (at && old && Date.parse(old.at) >= time)) return;
+  writeNotes(STORAGE_PRICES, { [id]: { v, at: new Date(time).toISOString() } });
+}
+
+async function askPrice(url) {
+  const r = await fetch(url, { cache: 'no-store', signal: AbortSignal.timeout ? AbortSignal.timeout(10000) : undefined });
+  if (!r.ok) throw new Error('No answer');
+  return r.json();
+}
+
+function shownCurrency() { return dollarsOnly ? 'USD' : chosenCurrency(); }
+
+function useRate(rate) {
+  fxRate = rate ? rate.v : 1;
+  dollarsOnly = !rate;
+  const pair = document.getElementById('btcPairLabel');
+  if (pair) pair.textContent = 'BTC / ' + shownCurrency();
+}
+
+// Uses the last known rate until the answer is there
+async function fetchFxRate() {
+  const cur = chosenCurrency(), before = cur === 'USD' ? { v: 1 } : keptPrice(cur);
+  useRate(before);
+  rateAsked = cur !== 'USD';
+  let fresh = 0;
+  if (rateAsked) {
+    try { fresh = (await askPrice('https://api.frankfurter.dev/v1/latest?from=USD&to=' + cur)).rates[cur]; } catch (_) {}
+    if (cur !== chosenCurrency()) return;
+    rateAsked = false;
+  }
+  if (fresh > 0) { keepPrice(cur, fresh); useRate({ v: fresh }); }
+  rateAt = fresh > 0 || !before ? null : before.at || null;
+  showPriceNote();
+}
+
+// After an answer (price) or without one (0). Resolves to the price to use, or null.
+function pickBtcPrice(price) {
+  const kept = price > 0 ? null : keptBtcPrice();
+  btcMissing = !(price > 0) && !kept;
+  btcAt = kept && Date.now() - Date.parse(kept.at) > 10 * 60 * 1000 ? kept.at : null;
+  return price > 0 ? price : kept ? kept.v : null;
+}
+
+function showPriceNote() {
+  const parts = [];
+  if (dollarsOnly && !rateAsked) parts.push('No exchange rate for ' + chosenCurrency() + ' yet, so amounts are in US dollars.');
+  if (rateAt) parts.push('Old exchange rate, from ' + dayLabel(rateAt) + '.');
+  if (btcAt && !btcAsked) parts.push('Old Bitcoin price, from ' + dayLabel(btcAt) + '.');
+  if (btcMissing && !btcAsked && hasBitcoin()) parts.push('No Bitcoin price yet, so bitcoin is not counted.');
+  const note = document.getElementById('priceNote');
+  note.textContent = parts.join(' ');
+  note.classList.toggle('hidden', !parts.length);
+}
+
+// Every 5 minutes and when the connection is back
+function checkPrices() {
+  if (rateAt || dollarsOnly) refreshPrices();
+  else fetchBtcPrice(false);
+}
+window.addEventListener('online', checkPrices);
+
+// Prices that go into a backup, so it shows the right amounts on a device without a connection
+function pricesForExport() {
+  const cur = chosenCurrency(), rate = keptPrice(cur), btc = keptBtcPrice();
+  return {
+    exchangeRate: rate && { value: rate.v, date: rate.at },
+    btcPriceAtExport: dollarsOnly ? null : btcPrice,
+    btcPriceDate: btc && btc.at
+  };
+}
+
+function takePrices(p, cur, btcId) {
+  if (p.exchangeRate) keepPrice(cur, Number(p.exchangeRate.value), p.exchangeRate.date);
+  if (p.btcPriceAtExport) keepPrice(btcId, Number(p.btcPriceAtExport), p.btcPriceDate || p.exportedAt);
+}
+
+// ── Backup reminder ──
+const isIPhone = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+// Safari deletes the data of websites that were not opened for 7 days. Home Screen apps are exempt, but have their own storage.
+const inSafariTab = location.protocol !== 'file:' && /Version\/.+Safari\//.test(navigator.userAgent) && !/Chrome|Android/.test(navigator.userAgent)
+  && !navigator.standalone && !window.matchMedia('(display-mode: standalone)').matches;
+
+function backupDue() {
+  const n = readNotes(STORAGE_BACKUP), savedAt = lastSavedAt(), age = t => Date.now() - Date.parse(t);
+  if (isLocked || !savedAt || syncIsEmpty(ledgerPayload())) return false;
+  if (!n.start) writeNotes(STORAGE_BACKUP, { start: new Date().toISOString() });
+  if (n.last && Date.parse(savedAt) <= Date.parse(n.last)) return false; // nothing new since the last backup
+  if (n.closed && age(n.closed) < REMIND_MS) return false;
+  if (inSafariTab && !n.last) return true;
+  return age(n.last || n.start || new Date()) >= REMIND_MS;
+}
+
+function showBackupNote() {
+  const last = readNotes(STORAGE_BACKUP).last;
+  document.getElementById('last-backup').textContent = last ? dayLabel(last) : 'none noted on this device';
+  document.getElementById('backupNoteText').textContent = inSafariTab ? 'Safari can delete this data after 7 days without a visit'
+    : last ? 'Last backup: ' + dayLabel(last) : 'No backup noted yet';
+  document.getElementById('backupNoteGo').textContent = inSafariTab ? 'What to do' : 'Back up now';
+  document.getElementById('backupNote').classList.toggle('hidden', !backupDue());
+}
+
+function closeBackupNote() {
+  writeNotes(STORAGE_BACKUP, { closed: new Date().toISOString() });
+  showBackupNote();
+}
+
+function backupNoteGo() {
+  if (!inSafariTab) { backupNow(); return; }
+  document.getElementById('keep-go').textContent = 'Back up now';
+  ['keep-home', 'keep-steps'].forEach(id => document.getElementById(id).hidden = !isIPhone);
+  document.getElementById('keep-mac').hidden = isIPhone;
+  document.getElementById('keep-dialog').showModal();
+}
+
+async function backupNow() {
+  if (!sessionKey) { document.getElementById('keep-dialog').close(); openSettings(); return; }
+  await exportLocked(sessionKey, sessionSalt, 'app', false);
+  document.getElementById('keep-go').textContent = 'Backup made';
+  exportDone('app', false);
+}
+
+function noteBackup() {
+  writeNotes(STORAGE_BACKUP, { last: new Date().toISOString() });
+  showBackupNote();
+}
+
+// Ask the browser not to clear the data by itself. Firefox shows the person a question, others decide on their own.
+function askToKeepData() {
+  const asked = readNotes(STORAGE_BACKUP).asked;
+  if (location.protocol === 'file:' || !navigator.storage || !navigator.storage.persist) return;
+  if (asked && Date.now() - Date.parse(asked) < REMIND_MS) return;
+  writeNotes(STORAGE_BACKUP, { asked: new Date().toISOString() });
+  navigator.storage.persisted().then(kept => kept || navigator.storage.persist()).catch(() => {});
+}
+
+function noteSaved(ledger) {
+  if (!syncIsEmpty(ledger)) askToKeepData();
+  showBackupNote();
+}
 
 // ── EXPORT ────────────────────────────────────────────────────────────────
 
@@ -7383,16 +7628,56 @@ function maskAmounts(v) {
   return v;
 }
 
-function exportOptions(){
-  const maskEl = document.getElementById('export-mask-amounts');
-  const encEl  = document.getElementById('export-encrypt');
-  return { mask: !!(maskEl && maskEl.checked), encrypt: !!(encEl && encEl.checked) };
+// What the file opens with. app: the app password, own: a password for this file, none: anyone can read it
+function exportOptions() {
+  return { mask: document.getElementById('export-mask-amounts').checked, lock: document.getElementById('export-lock').value };
+}
+
+function exportLockChanged() {
+  cancelEncryptedExport();
+  const { mask, lock } = exportOptions();
+  document.getElementById('export-lock-help').textContent = {
+    app:  'The file opens only with the app password you have now. If you change that password later, this file still needs the old one.',
+    own:  'You choose a password for this file when you tap Export JSON.',
+    none: 'Anyone who has the file can read everything in it.'
+  }[lock] + (mask ? ' Amounts are replaced with ***, so you can share the file but not restore it.' : '');
+}
+
+// A file with masked amounts is for someone else, who does not know the app password
+function exportMaskChanged() {
+  const sel = document.getElementById('export-lock'), { mask } = exportOptions();
+  const app = sel.querySelector('[value=app]');
+  app.disabled = mask || !sessionKey;
+  if (mask && sel.value === 'app') sel.value = 'none';
+  else if (!mask && sel.value === 'none') sel.value = sessionKey ? 'app' : 'own';
+  exportLockChanged();
+}
+
+function resetExportOptions() {
+  document.getElementById('export-mask-amounts').checked = false;
+  document.getElementById('export-lock').value = 'none';
+  exportMaskChanged();
+}
+
+async function exportJSON() {
+  const { mask, lock } = exportOptions();
+  if (lock === 'own') { showExportPasswordPrompt(); return; }
+  if (lock === 'app') await exportLocked(sessionKey, sessionSalt, lock, mask);
+  else downloadExport(buildExportPayload(mask), exportFilename(mask, false));
+  exportDone(lock, mask);
+}
+
+function exportDone(lock, mask) {
+  if (!mask) noteBackup(); // a masked file cannot be restored
+  closeSettings();
+  showToast(lock === 'app' ? 'Exported. Opens with your app password' : lock === 'own' ? 'Exported. Opens with the password you chose'
+    : 'Exported. Anyone who has the file can read it', 'success');
 }
 
 function buildExportPayload(mask){
   const tA=ASSET_CATS.reduce((s,c)=>s+catSumDisplay(c),0),tL=LIAB_CATS.reduce((s,c)=>s+catSumDisplay(c),0);
   const totalBtcSats = data['bitcoin'].reduce((s,r)=>s+(parseFloat(r.value)||0),0);
-  const payload = {exportedAt:new Date().toISOString(),currency,btcPriceAtExport:btcPrice,summary:{totalAssets:tA,totalLiabilities:tL,netWorth:tA-tL,totalBtcSats},data,recurring,snapshots,scenarios,forecastExtras,liquidityState};
+  const payload = {exportedAt:new Date().toISOString(),currency,...pricesForExport(),summary:{totalAssets:tA,totalLiabilities:tL,netWorth:tA-tL,totalBtcSats},data,recurring,snapshots,scenarios,forecastExtras,liquidityState};
   if(!mask) return payload;
   const masked = maskAmounts(payload);
   masked._masked = true;
@@ -7401,19 +7686,11 @@ function buildExportPayload(mask){
 
 function downloadExport(obj, filename){
   const blob=new Blob([JSON.stringify(obj,null,2)],{type:'application/json'});
-  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=filename; a.click(); URL.revokeObjectURL(a.href);
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=filename; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),60000);
 }
 
 function exportFilename(mask, encrypted){
   return 'cache-'+(mask?'masked-':'')+(encrypted?'encrypted-':'')+new Date().toISOString().slice(0,10)+'.json';
-}
-
-function exportJSON(){
-  const { mask, encrypt } = exportOptions();
-  if(encrypt){ showExportPasswordPrompt(); return; }
-  downloadExport(buildExportPayload(mask), exportFilename(mask,false));
-  closeSettings();
-  showToast(mask?'Exported masked JSON':'Exported as JSON');
 }
 
 // ── ENCRYPTED EXPORT ──────────────────────────────────────────────────────
@@ -7424,6 +7701,20 @@ function exportJSON(){
 // year-old backup.
 const ENC_EXPORT_MAGIC   = 'cache-encrypted-backup';
 const ENC_EXPORT_VERSION = 1;
+
+// lock: app or own, tells the import which password to ask for
+async function exportLocked(key, salt, lock, mask){
+  const { iv, ct }=await encryptPayload(JSON.stringify(buildExportPayload(mask)),key);
+  downloadExport({
+    _cache: ENC_EXPORT_MAGIC,
+    version: ENC_EXPORT_VERSION,
+    kdf: { name:'PBKDF2', hash:'SHA-256', iterations:PBKDF2_ITERS },
+    cipher: 'AES-GCM',
+    salt, iv, ct, lock,
+    masked: mask,
+    exportedAt: new Date().toISOString()
+  }, exportFilename(mask,true));
+}
 
 function showExportPasswordPrompt(){
   const el=document.getElementById('export-encrypt-panel'); if(!el)return;
@@ -7462,21 +7753,8 @@ async function confirmEncryptedExport(){
     const { mask } = exportOptions();
     const salt=crypto.getRandomValues(new Uint8Array(32));
     const key=await deriveKey(pw,salt);
-    const { iv, ct }=await encryptPayload(JSON.stringify(buildExportPayload(mask)),key);
-    downloadExport({
-      _cache: ENC_EXPORT_MAGIC,
-      version: ENC_EXPORT_VERSION,
-      kdf: { name:'PBKDF2', hash:'SHA-256', iterations:PBKDF2_ITERS },
-      cipher: 'AES-GCM',
-      salt: buf2b64(salt),
-      iv: iv,
-      ct: ct,
-      masked: mask,
-      exportedAt: new Date().toISOString()
-    }, exportFilename(mask,true));
-    cancelEncryptedExport();
-    closeSettings();
-    showToast(mask?'Exported encrypted masked JSON':'Exported encrypted JSON');
+    await exportLocked(key, buf2b64(salt), 'own', mask);
+    exportDone('own', mask);
   }catch(e){
     btn.disabled=false; btn.textContent='Encrypt';
     errEl.textContent='Could not encrypt: '+e.message;
@@ -7527,6 +7805,11 @@ function applyImportedPayload(p){
     if(Array.isArray(p.scenarios)) { scenarios=p.scenarios; activeScenarioId=null; }
     if(Array.isArray(p.forecastExtras)) forecastExtras=p.forecastExtras;
     liquidityState = normalizeLiquidityState(p.liquidityState);
+    if(CURRENCIES[p.currency]){
+      takePrices(p,p.currency,'BTC-'+p.currency);
+      currency=p.currency;
+      refreshPrices().then(renderAll);
+    }
     cancelBackupImport();
     closeSettings();
     renderAll(); recalc(); buildCashFlowTab(); markChanged();
@@ -7538,7 +7821,7 @@ function showImportPasswordPrompt(env){
   const el=document.getElementById('import-backup-panel'); if(!el)return;
   const when=env.exportedAt?new Date(env.exportedAt).toLocaleDateString():'unknown';
   el.innerHTML='<div class="export-panel">'+
-    'Encrypted backup from '+escHtml(when)+'.'+(env.masked?' Amounts in it are masked.':'')+
+    'Encrypted backup from '+escHtml(when)+'.'+(env.lock==='app'?' It opens with the app password you had when you made it.':'')+(env.masked?' Amounts in it are masked.':'')+
     '<input type="password" class="settings-input" id="import-pw" placeholder="Backup password" autocomplete="current-password">'+
     '<div class="lock-error" id="import-pw-error"></div>'+
     '<div class="form-actions">'+

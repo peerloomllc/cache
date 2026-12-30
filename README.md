@@ -38,19 +38,27 @@ On first launch, set a password. This derives your encryption key. You can chang
 
 ## How it works
 
-All data stays on your device. The only network requests are:
+Your data stays on your device unless you turn on sync or save an export. The network requests are:
 
 | Request | Purpose |
 |---------|---------|
 | CoinGecko / Coinbase API | BTC/USD price |
 | frankfurter.dev | Currency exchange rates |
-| RentCast API | Property valuations (requires your own API key) |
+| RentCast API | Property valuations (requires your own API key), sends the address of the property |
+| Finnhub API | Stock prices (requires your own API key), sends the ticker symbols |
+| Nostr relays | Sync, if you turn it on, sends an encrypted copy of your data |
+
+The Zillow and map links next to an address open in a new tab and pass that address on.
 
 ### Data storage
 
 - `cache-v1-enc` in localStorage: AES-256-GCM ciphertext of your data and the PBKDF2 salt (not secret)
 - `cache-v1-meta` in localStorage: the salt of ledgers last saved before 1.12
 - `cache-v1-unsaved` in localStorage: AES-256-GCM ciphertext of changes from a tab that locked itself while another tab had a newer version. Removed once you choose which version to keep
+- `cache-v1-prices` in localStorage: the last exchange rates and Bitcoin prices with their dates, for use without a connection
+- `cache-v1-backup` in localStorage: the dates of the last backup and the last reminder
+
+An export is encrypted with your app password unless you choose another password or no lock.
 
 The password is never stored. The derived `CryptoKey` is held in memory only and cleared on lock or idle timeout.
 
@@ -72,7 +80,7 @@ Everything lives in one file (`cache.html`, ~3000 lines):
 ## Security model
 
 - AES-256-GCM with PBKDF2-derived keys (310,000 iterations, SHA-256)
-- No plaintext ever hits disk; data is encrypted before writing to localStorage
+- Your data is encrypted before it is written to localStorage. Only an export you choose not to lock is readable
 - 15-minute idle auto-lock destroys the in-memory key
 - No server, no cookies, no analytics, no telemetry
 
