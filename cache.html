@@ -1090,7 +1090,7 @@
   <p>Safari can delete the data of a website you have not opened during 7 days of using Safari.<span id="keep-home"> An app on your Home Screen is not affected.</span></p>
   <ol id="keep-steps">
     <li>Tap <strong>Back up now</strong> and save the file.</li>
-    <li>Tap <strong>Share</strong> in Safari, then <strong>Add to Home Screen</strong>.</li>
+    <li>Tap <strong>Share</strong> in Safari, then <strong>Add to Home Screen</strong>. Share can be in the menu next to the address.</li>
     <li>Open Cache from your Home Screen. It starts empty, so set your password and use <strong>Import JSON</strong> in Settings with the file.</li>
   </ol>
   <p id="keep-mac">Make a backup now and then. If your data is ever gone, use <strong>Import JSON</strong> in Settings with the file.</p>
@@ -3261,7 +3261,11 @@ async function fetchBtcPrice(manual) {
   if (!price) {
     try { price = parseFloat((await askPrice(`https://api.coinbase.com/v2/prices/BTC-${cur}/spot`))?.data?.amount); } catch(_){}
   }
-  if (cur !== shownCurrency()) return; // asked again in the other currency
+  if (cur !== shownCurrency()) { // the other currency has its own price
+    if (btcAsked === cur) btcAsked = '';
+    showPriceNote();
+    return;
+  }
   btcAsked = '';
   const fresh = price > 0;
   if (fresh) { keepPrice('BTC-' + cur, price); btcFetchedAt = new Date(); }
@@ -3295,7 +3299,7 @@ function keptBtcPrice() {
 
 // Rate and Bitcoin price together: after unlock, for a restored backup and for another currency
 async function refreshPrices() {
-  const rate = fetchFxRate(), asked = shownCurrency();
+  const rate = fetchFxRate(), shown = () => shownCurrency() + fxRate, before = shown();
   const btc = () => {
     btcPrice = pickBtcPrice(0);
     showBtcPrice();
@@ -3303,11 +3307,11 @@ async function refreshPrices() {
   };
   btc();
   await rate;
-  if (shownCurrency() !== asked) btc();
+  if (shown() !== before) btc();
   recalc();
   ALL_CATS.forEach(c => (data[c] || []).forEach(row => updateCardDisplay(row.id, c)));
   if (document.getElementById('view-cashflow')?.classList.contains('active')) buildCashFlowTab();
-  if (document.getElementById('view-forecast')?.classList.contains('active')) buildForecastTab();
+  if (document.getElementById('view-forecast')?.classList.contains('active') && !document.activeElement?.matches('#view-forecast input')) buildForecastTab();
   if (document.getElementById('view-liquidity')?.classList.contains('active')) buildLiquidityTab();
 }
 
@@ -7440,6 +7444,7 @@ let rateAt      = null;  // date of the exchange rate in use, when it could not 
 let btcAt       = null;  // the same for the Bitcoin price
 let btcMissing  = false; // no Bitcoin price is known at all
 let dollarsOnly = false; // no exchange rate is known for the chosen currency, so amounts are shown in dollars
+let rateFor     = '';    // the chosen currency when the rate was set
 let rateAsked   = false; // waiting for an answer
 let btcAsked    = '';    // the currency in which the Bitcoin price was asked
 
@@ -7462,12 +7467,13 @@ function shownCurrency() { return dollarsOnly ? 'USD' : chosenCurrency(); }
 function useRate(rate) {
   fxRate = rate ? rate.v : 1;
   dollarsOnly = !rate;
+  rateFor = chosenCurrency();
   const pair = document.getElementById('btcPairLabel');
   if (pair) pair.textContent = 'BTC / ' + shownCurrency();
 }
 
-// Uses the last known rate until the answer is there
-async function fetchFxRate() {
+// Uses the last known rate until the answer is there. hold: tells whether the new rate has to wait
+async function fetchFxRate(hold) {
   const cur = chosenCurrency(), before = cur === 'USD' ? { v: 1 } : keptPrice(cur);
   useRate(before);
   rateAsked = cur !== 'USD';
@@ -7477,8 +7483,10 @@ async function fetchFxRate() {
     if (cur !== chosenCurrency()) return;
     rateAsked = false;
   }
-  if (fresh > 0) { keepPrice(cur, fresh); useRate({ v: fresh }); }
-  rateAt = fresh > 0 || !before ? null : before.at || null;
+  if (fresh > 0) keepPrice(cur, fresh);
+  const use = fresh > 0 && !(hold && hold());
+  if (use) useRate({ v: fresh });
+  rateAt = use || !before ? null : before.at || null;
   showPriceNote();
 }
 
@@ -7503,7 +7511,7 @@ function showPriceNote() {
 
 // Every 5 minutes and when the connection is back
 function checkPrices() {
-  if (rateAt || dollarsOnly) refreshPrices();
+  if (rateAt || dollarsOnly) refreshPrices(true);
   else fetchBtcPrice(false);
 }
 window.addEventListener('online', checkPrices);
