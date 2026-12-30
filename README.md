@@ -12,7 +12,7 @@ Single HTML file. No build system, no dependencies, no server. Open it in a brow
 - Live BTC price from CoinGecko (fallback: Coinbase); Bitcoin values stored in satoshis
 - BTC-backed loan tracking with LTV alerts, collateral aggregation, and auto-calculated outstanding balances
 - Real estate valuations via RentCast AVM integration
-- Multi-currency support: USD, EUR, GBP, CAD, AUD, CHF, JPY with live exchange rates
+- Multi-currency support: USD, EUR, GBP, CAD, AUD, CHF, JPY. Amounts stay as you typed them, bitcoin and stock prices use live exchange rates
 - Net worth chart via Chart.js (assets vs. liabilities)
 - Bookmarklet to auto-scrape account balances from financial institution websites
 - PWA install for standalone app experience on desktop and mobile

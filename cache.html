@@ -449,6 +449,7 @@
   body[data-privacy="on"] #view-forecast .fc-table tbody td:not(:first-child),
   body[data-privacy="on"] .fc-tooltip,
   body[data-privacy="on"] .liq-blur,
+  body[data-privacy="on"] .privacy-amt,
   body[data-privacy="on"] .liq-chart-wrap,
   body[data-privacy="on"] .chart-card .chart-body{
     filter:blur(8px);
@@ -558,14 +559,14 @@
   .lock-input:focus{border-color:var(--accent-dim)}
   .lock-input.error{border-color:var(--red);animation:shake .3s ease}
   @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
-  .lock-btn{background:var(--accent);color:var(--bg);font-family:var(--mono);font-size:16px;font-weight:500;letter-spacing:1px;padding:11px;border:none;border-radius:4px;cursor:pointer;transition:background .15s;width:100%}
+  .lock-btn{background:var(--accent);color:var(--bg);font-family:var(--mono);font-size:16px;font-weight:500;letter-spacing:1px;padding:11px;min-height:44px;border:none;border-radius:4px;cursor:pointer;transition:background .15s;width:100%}
   .lock-btn:hover{background:#bfe0a0}
   .lock-btn:disabled{opacity:.5;cursor:not-allowed}
   .lock-btn.secondary{background:transparent;border:1px solid var(--border-light);color:var(--text-muted)}
   .lock-btn.secondary:hover{border-color:var(--text-dim);color:var(--text);background:transparent}
   .lock-error{font-family:var(--mono);font-size:15px;color:var(--red);text-align:center;min-height:16px}
   .lock-hint{font-family:var(--mono);font-size:14px;color:var(--text-dim);text-align:center}
-  .lock-forgot{font-family:var(--mono);font-size:13px;color:var(--text-muted);text-align:center;background:none;border:none;cursor:pointer;letter-spacing:.5px;padding:2px;text-decoration:underline;text-underline-offset:3px}
+  .lock-forgot{font-family:var(--mono);font-size:13px;color:var(--text-muted);text-align:center;background:none;border:none;cursor:pointer;letter-spacing:.5px;padding:2px;min-height:44px;text-decoration:underline;text-underline-offset:3px}
   .lock-forgot:hover{color:var(--red)}
   .lock-progress{height:2px;background:var(--border);border-radius:1px;overflow:hidden;display:none}
   .lock-progress-bar{height:100%;background:var(--accent);width:0%;transition:width .1s}
@@ -692,23 +693,31 @@
   .bar-notes{position:absolute;left:0;right:0;bottom:100%}
   .bar-notes > .hidden,.bar-notes > :not(.hidden) ~ .backup-note{display:none}
   .sync-note{display:block;width:100%;background:var(--surface2);border:none;border-top:1px solid var(--red-dim);color:var(--red);font-family:var(--mono);font-size:14px;padding:6px 12px;cursor:pointer}
-  .price-note,.backup-note{background:var(--surface2);border-top:1px solid var(--border-light);color:var(--text);font-family:var(--mono);font-size:14px;line-height:1.4;padding:6px 12px;text-align:center}
-  .backup-note{display:flex;align-items:center;justify-content:center;gap:10px}
-  .backup-note button,.keep-buttons button{white-space:nowrap;min-height:44px;font-family:var(--mono);font-size:14px;border-radius:4px;cursor:pointer;padding:0 14px;border:1px solid var(--accent-dim);background:transparent;color:var(--text)}
+  .price-note,.backup-note,.undo-note{background:var(--surface2);border-top:1px solid var(--border-light);color:var(--text);font-family:var(--mono);font-size:14px;line-height:1.4;padding:6px 12px;text-align:center}
+  .backup-note,.undo-note{display:flex;align-items:center;justify-content:center;gap:10px}
+  .undo-note span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .backup-note button,.undo-note button,.keep-buttons button{white-space:nowrap;min-height:44px;font-family:var(--mono);font-size:14px;border-radius:4px;cursor:pointer;padding:0 14px;border:1px solid var(--accent-dim);background:transparent;color:var(--text)}
   .backup-note .go,.keep-buttons .go{background:var(--accent);border-color:var(--accent);color:var(--bg);font-weight:500}
   .backup-note .close{min-width:44px;border-color:transparent;color:var(--text-muted);font-size:20px}
   body:has(.bar-notes > :not(.hidden)){padding-bottom:64px}
   .sent-note{color:var(--text-muted)}
   .sent-list{margin:8px 0;padding-left:20px;text-align:left}
   .sent-list li{margin-bottom:6px}
-  #keep-dialog{margin:auto;width:min(440px,calc(100vw - 32px));max-height:85vh;overflow-y:auto;background:var(--surface);color:var(--text-muted);border:1px solid var(--border);border-radius:10px;padding:24px 20px;font-family:var(--mono);font-size:15px;line-height:1.6}
-  #keep-dialog::backdrop{background:rgba(0,0,0,0.6)}
-  #keep-dialog h2{font-family:var(--serif);font-size:24px;font-weight:400;color:var(--text);text-align:center;margin:0 0 12px}
-  #keep-dialog p{text-align:center;margin:0 0 12px}
-  #keep-dialog ol{margin:0 0 16px;padding-left:24px}
-  #keep-dialog strong{color:var(--text);font-weight:500}
+  dialog{margin:auto;width:min(440px,calc(100vw - 32px));max-height:85vh;overflow-y:auto;background:var(--surface);color:var(--text-muted);border:1px solid var(--border);border-radius:10px;padding:24px 20px;font-family:var(--mono);font-size:15px;line-height:1.6}
+  dialog::backdrop{background:rgba(0,0,0,0.6)}
+  dialog h2{font-family:var(--serif);font-size:24px;font-weight:400;color:var(--text);text-align:center;margin:0 0 12px}
+  dialog p{text-align:center;margin:0 0 12px}
+  dialog ol{margin:0 0 16px;padding-left:24px}
+  dialog strong{color:var(--text);font-weight:500}
   .keep-buttons{display:flex;gap:8px}
   .keep-buttons button{flex:1}
+  .keep-buttons button:disabled{opacity:.5;cursor:not-allowed}
+  .keep-buttons .danger{background:var(--red);border-color:var(--red)}
+  .ask-option{display:flex;gap:12px;padding:10px 0;cursor:pointer;color:var(--text)}
+  .ask-option input{appearance:none;width:24px;height:24px;margin:0;flex-shrink:0;border:2px solid var(--text-muted);border-radius:50%;background:transparent}
+  .ask-option input:checked{border:7px solid var(--accent)}
+  .ask-option + .keep-buttons{margin-top:12px}
+  .ask-wide{width:100%;min-height:44px;margin-bottom:16px;font-family:var(--mono);font-size:14px;border-radius:4px;cursor:pointer;border:1px solid var(--accent-dim);background:transparent;color:var(--text)}
   #version-modal{position:fixed;inset:0;z-index:999;background:rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;animation:fadeIn .15s ease}
   #version-modal.hidden{display:none}
   #version-modal .settings-card{max-width:min(460px,calc(100vw - 32px))}
@@ -893,7 +902,8 @@
           onkeydown="if(event.key==='Enter')submitUnlock()">
       </div>
       <div class="lock-progress" id="lock-progress"><div class="lock-progress-bar" id="lock-progress-bar"></div></div>
-      <div class="lock-error" id="lock-error"></div>
+      <div class="lock-error" id="lock-error" role="alert"></div>
+      <button class="lock-btn secondary" id="lock-save" onclick="saveLockedFile(this)" hidden></button>
       <button class="lock-btn" id="lock-submit-btn" onclick="submitUnlock()">Unlock</button>
       <button class="lock-forgot" onclick="forgotPassword()">Forgot password? Reset app</button>
     </div>
@@ -958,7 +968,7 @@
     <div>
       <div class="settings-section-label" style="margin-bottom:8px">Display Currency</div>
       <select class="settings-input" id="settings-currency" style="cursor:pointer"></select>
-      <div class="settings-help sent-note" style="margin-top:6px">Converts all values using live exchange rates from frankfurter.dev. The Bitcoin price comes from CoinGecko or Coinbase. They learn which currency you use, nothing from your ledger.</div>
+      <div class="settings-help sent-note" style="margin-top:6px">Amounts you type stay as they are. Bitcoin, stock prices and home estimates use the exchange rate of the day from frankfurter.dev. The Bitcoin price comes from CoinGecko or Coinbase. They learn which currency you use, nothing from your ledger.</div>
     </div>
     <div>
       <div class="settings-section-label" style="margin-bottom:8px">RentCast API Key</div>
@@ -1083,6 +1093,9 @@
     <button class="settings-close-btn" onclick="pickVersion(null)">Decide later</button>
   </div>
 </div>
+
+<!-- ══ QUESTIONS ══ -->
+<dialog id="ask-dialog" aria-labelledby="ask-title"></dialog>
 
 <!-- ══ KEEP YOUR DATA (Safari tab) ══ -->
 <dialog id="keep-dialog" aria-labelledby="keep-title">
@@ -1661,7 +1674,7 @@
       <div class="liq-controls-row">
         <div class="liq-ctrl-group">
           <div class="liq-ctrl-label"><span>Need Amount</span></div>
-          <div class="liq-unit-box"><span>$</span><input class="liq-u-md liq-blur" type="number" step="500" min="0" id="liq-target-amount" value="25000" oninput="updateLiquidityPlanner('targetAmount', this.value)"></div>
+          <div class="liq-unit-box"><span class="cur-sign">$</span><input class="liq-u-md liq-blur" type="number" step="500" min="0" id="liq-target-amount" value="25000" oninput="updateLiquidityPlanner('targetAmount', this.value)"></div>
         </div>
         <div class="liq-ctrl-group">
           <div class="liq-ctrl-label"><span>Need Type</span></div>
@@ -1699,11 +1712,11 @@
         <div class="liq-pill-row" id="liq-fc-mode-pills"></div>
       </div>
       <div class="liq-ctrl-group" id="liq-fc-repay-wrap">
-        <div class="liq-ctrl-label"><span>Monthly Repayment ($)</span></div>
+        <div class="liq-ctrl-label"><span>Monthly Repayment (<span class="cur-sign">$</span>)</span></div>
         <input class="fc-input liq-blur" type="number" step="100" min="0" id="liq-monthly-repay" value="1000" oninput="updateLiquidityPlanner('monthlyRepayment', this.value)">
       </div>
       <div class="liq-ctrl-group" id="liq-fc-burn-wrap" style="display:none">
-        <div class="liq-ctrl-label"><span>Monthly Burn ($)</span></div>
+        <div class="liq-ctrl-label"><span>Monthly Burn (<span class="cur-sign">$</span>)</span></div>
         <input class="fc-input liq-blur" type="number" step="100" min="0" id="liq-monthly-burn" value="5000" oninput="updateLiquidityPlanner('monthlyBurn', this.value)">
       </div>
       <div class="liq-ctrl-group">
@@ -1765,6 +1778,10 @@
 
 <div class="save-bar">
   <div class="bar-notes">
+    <div class="undo-note hidden" id="undoNote" role="status">
+      <span id="undoNoteText"></span>
+      <button onclick="undoDelete()">Undo</button>
+    </div>
     <button class="sync-note hidden" id="syncNote" onclick="openSyncSettings()"></button>
     <div class="price-note hidden" id="priceNote" role="status"></div>
     <div class="backup-note hidden" id="backupNote" role="status">
@@ -1940,15 +1957,26 @@ const STORAGE_META   = 'cache-v1-meta';  // salt of ledgers last saved before 1.
     ['life-sheet-v1-enc', 'cache-v1-enc'],
     ['life-sheet-v1-meta','cache-v1-meta'],
   ];
-  map.forEach(([oldKey, newKey]) => {
-    if (localStorage.getItem(oldKey) !== null && localStorage.getItem(newKey) === null) {
-      localStorage.setItem(newKey, localStorage.getItem(oldKey));
-      localStorage.removeItem(oldKey);
-    }
-  });
+  try {
+    map.forEach(([oldKey, newKey]) => {
+      if (localStorage.getItem(oldKey) !== null && localStorage.getItem(newKey) === null) {
+        localStorage.setItem(newKey, localStorage.getItem(oldKey));
+        localStorage.removeItem(oldKey);
+      }
+    });
+  } catch (_) {} // the lock screen says that storage is blocked
 })();
-const APP_VERSION = '1.14';
+const APP_VERSION = '1.15';
+const APP_NAME    = 'Cache';
+const FILE_NAME   = 'cache'; // start of the names of exported files
 const CHANGELOG = [
+  { version: '1.15', items: [
+    'Amounts in another currency stay as you typed them. If yours is not the dollar, Cache asks you once what your old amounts are in',
+    'If you change your currency, Cache asks whether to convert your amounts or to keep the numbers',
+    'When you delete an account or a recurring entry, you have 8 seconds to undo it',
+    'If your data does not open, Cache says why. "Incorrect password" now only means that the password is wrong',
+    'Forgot your password? You can save the locked data as a file before you erase it, and open it later if you remember the password',
+  ]},
   { version: '1.14', items: [
     'Exports open only with your app password, unless you choose otherwise. Your older backups still work',
     'Settings shows when you made your last backup, and Cache reminds you once in a while',
@@ -2342,7 +2370,7 @@ function showLockScreen(mode='unlock') {
   document.getElementById('lock-form-unlock').style.flexDirection = 'column';
   document.getElementById('lock-form-unlock').style.gap = '12px';
   document.getElementById('lock-form-set').style.display = mode==='set' ? 'flex' : 'none';
-  document.getElementById('lock-error').textContent = '';
+  showLockProblem(null);
   document.getElementById('lock-set-error').textContent = '';
 
   if (mode==='set') {
@@ -2402,30 +2430,125 @@ function storedSalt() {
   return enc.salt || JSON.parse(localStorage.getItem(STORAGE_META)||'{}').salt;
 }
 
+// ── THE LOCKED DATA IN STORAGE ──────────────────────────────────────────────
+// Cache and Cache Flow share this block.
+// sum is a fingerprint of the locked text. It tells damaged data from a wrong password.
+async function sumOf(iv, ct, salt) {
+  return buf2b64(await crypto.subtle.digest('SHA-256', new TextEncoder().encode([iv, ct, salt].join('|'))));
+}
+
+async function lockedRecord(text, key, salt) {
+  const { iv, ct } = await encryptPayload(text, key);
+  return JSON.stringify({ iv, ct, salt, sum: await sumOf(iv, ct, salt) });
+}
+
+function lockedParts(raw) {
+  try {
+    const enc = JSON.parse(raw), salt = storedSalt();
+    return [enc.iv, enc.ct, salt].every(s => typeof s === 'string' && b642buf(s).byteLength > 0) ? { ...enc, salt } : null;
+  } catch { return null; }
+}
+
+// Errors with plain: true are meant for the person. damaged: offer to save the locked data as a file
+function lockProblem(text, damaged) { return Object.assign(new Error(text), { plain: true, damaged }); }
+function storageBlocked() { return lockProblem('This browser does not let ' + APP_NAME + ' read its saved data. Allow storage for this site and reload.'); }
+function damagedData() { return lockProblem('The data saved on this device is damaged, so no password can open it. Save it as a file before you erase anything.', true); }
+
+async function openStored(pw) {
+  let raw;
+  try { raw = localStorage.getItem(STORAGE_ENC); } catch { throw storageBlocked(); }
+  if (!raw) throw lockProblem('There is no saved data on this device any more. Reload the page.');
+  if (!window.crypto || !crypto.subtle) throw lockProblem('This browser cannot open locked data on this page. Use the address that starts with https or another browser.');
+  const enc = lockedParts(raw);
+  if (!enc || (enc.sum && enc.sum !== await sumOf(enc.iv, enc.ct, enc.salt))) throw damagedData();
+  const key = await deriveKey(pw, b642buf(enc.salt));
+  let text;
+  try { text = await decryptPayload(enc.iv, enc.ct, key); }
+  catch { throw lockProblem(enc.sum ? 'Incorrect password. Please try again.' : 'This password does not open your data. Check it and try again.'); }
+  try { return { key, salt: enc.salt, raw, ledger: JSON.parse(text), noSum: !enc.sum }; }
+  catch { throw lockProblem('Your password is right, but the data inside is damaged. Nothing was changed.', true); }
+}
+
+// Saved by a version that did not write a fingerprint: add it now that the data is known to be good
+async function addSum(raw) {
+  const enc = lockedParts(raw);
+  const next = JSON.stringify({ ...enc, sum: await sumOf(enc.iv, enc.ct, enc.salt) });
+  if (localStorage.getItem(STORAGE_ENC) !== raw) return;
+  localStorage.setItem(STORAGE_ENC, next);
+  if (_storedRaw === raw) _storedRaw = next;
+}
+
+function showLockProblem(e) {
+  const save = document.getElementById('lock-save');
+  document.getElementById('lock-error').textContent = e ? e.message : '';
+  save.hidden = !e || !e.damaged;
+  save.textContent = 'Save locked data as a file';
+}
+
+// opened: the password was right, something went wrong afterwards
+function unlockFailed(e, opened) {
+  if (opened) {
+    console.error(e);
+    try { dropLedger(); } catch (err) { console.error(err); }
+    e = lockProblem('Your password is right, but ' + APP_NAME + ' could not show your data. Nothing was changed. Reload the page and try again.', true);
+  }
+  setLockProgress('lock-progress', 'lock-progress-bar', 0, false);
+  setLockBtn(false, 'Unlock');
+  if (!e.plain) { console.error(e); e = lockProblem('This browser could not open the data. Reload the page or try another browser.'); }
+  showLockProblem(e);
+  const input = document.getElementById('lock-pw-input');
+  input.classList.add('error');
+  input.value = '';
+  setTimeout(() => input.classList.remove('error'), 500);
+}
+
+// The file is a normal locked backup. Import opens it with the password the data was locked with.
+let _lockedSaved = false;
+function saveLockedFile(btn) {
+  const raw = localStorage.getItem(STORAGE_ENC), enc = lockedParts(raw), day = new Date().toISOString().slice(0, 10);
+  if (enc) downloadExport(backupEnvelope(enc, 'app', false), FILE_NAME + '-locked-' + day + '.json');
+  else downloadExport([raw, localStorage.getItem(STORAGE_META)].filter(Boolean).join('\n'), FILE_NAME + '-damaged-' + day + '.txt');
+  _lockedSaved = true;
+  if (btn) btn.textContent = 'File saved. Save it again';
+}
+
+// Nobody knows the password, so all that is left is a file with the locked data and a fresh start
+async function forgotPassword() {
+  try { _lockedSaved = !localStorage.getItem(STORAGE_ENC); } catch { showLockProblem(storageBlocked()); return; }
+  if (!await ask({
+    title: 'Erase everything on this device?',
+    text: 'Nobody can open your data without the password, not even PeerLoom. Save the locked data as a file first. If you remember the password later, import the file in Settings.</p><p>' + SYNC_COPY_STAYS,
+    extra: _lockedSaved ? '' : '<button class="ask-wide" onclick="saveLockedFile(this)">Save locked data as a file</button>',
+    ok: 'Erase', danger: true
+  })) return;
+  if (!_lockedSaved && !await ask({
+    title: 'Erase without a file?',
+    text: 'You did not save the locked data. Once it is erased, nobody can bring it back.',
+    ok: 'Erase', danger: true
+  })) return;
+  eraseDevice();
+}
+
 // ── UNLOCK ─────────────────────────────────────────────────────────────────
 async function submitUnlock() {
   const pw = document.getElementById('lock-pw-input').value;
   if (!pw) return;
-  const errEl = document.getElementById('lock-error');
-  errEl.textContent = '';
+  showLockProblem(null);
   setLockBtn(true, 'Decrypting…');
   setLockProgress('lock-progress','lock-progress-bar', 60, true);
 
+  let opened = false;
   try {
-    const raw  = storedRaw();
-    const enc  = JSON.parse(localStorage.getItem(STORAGE_ENC)||'{}');
-    const salt = storedSalt();
-    const key  = await deriveKey(pw, b642buf(salt));
+    const { key, salt, raw, ledger, noSum } = await openStored(pw);
+    opened = true;
     setLockProgress('lock-progress','lock-progress-bar', 90, true);
-    const plain = await decryptPayload(enc.iv, enc.ct, key);
-    // Success
     sessionKey = key;
     sessionSalt = salt;
     _storedRaw = raw;
-    localStorage.removeItem(STORAGE_KEY); // legacy unencrypted key
-    const parsed = JSON.parse(plain);
-    applyLoadedPayload(parsed);
+    applyLoadedPayload(ledger);
     await loadSyncKey();
+    if (noSum) await addSum(raw).catch(err => console.warn('Fingerprint not saved:', err));
+    localStorage.removeItem(STORAGE_KEY); // legacy unencrypted key
     setLockProgress('lock-progress','lock-progress-bar', 100, true);
     setTimeout(()=>{
       setLockProgress('lock-progress','lock-progress-bar', 0, false);
@@ -2436,17 +2559,12 @@ async function submitUnlock() {
       renderAll(); recalc();
       requestAnimationFrame(setStickyOffsets);
       showBackupNote();
-      offerUnsaved(parsed.savedAt).catch(err => console.warn('Unsaved changes could not be opened:', err))
-        .then(() => { if (syncState.enabled && !isLocked) syncNow(); });
+      offerUnsaved(ledger.savedAt).catch(err => console.warn('Unsaved changes could not be opened:', err))
+        .then(() => { if (syncState.enabled && !isLocked) return syncNow(); })
+        .then(() => askOldAmounts());
     }, 200);
   } catch(e) {
-    setLockProgress('lock-progress','lock-progress-bar', 0, false);
-    setLockBtn(false,'Unlock');
-    const input = document.getElementById('lock-pw-input');
-    input.classList.add('error');
-    errEl.textContent = 'Incorrect password - please try again.';
-    input.value = '';
-    setTimeout(()=>input.classList.remove('error'), 500);
+    unlockFailed(e, opened);
   }
 }
 
@@ -2524,14 +2642,10 @@ document.addEventListener('keydown', function(e) {
   if (e.key === 'Escape' && isChangingPw) cancelChangePassword();
 });
 
-// ── FORGOT PASSWORD / RESET APP ─────────────────────────────────────────────
-// Data is encrypted and the password is never stored, so a forgotten password
-// is unrecoverable by design. This offers a confirm-gated way to wipe the
-// encrypted payload + salt and start fresh, instead of clearing localStorage by
-// hand in DevTools. Mirrors Cache Flow's lock-screen reset.
-function forgotPassword() {
-  if (!confirm('Forgot your password?\n\nYour data is encrypted and CANNOT be recovered without it. Resetting will permanently delete everything on this device and start fresh.\n\nIf you use sync, an encrypted copy stays on the relays. To remove it, set up sync again with your sync key and turn it off on all devices.')) return;
-  if (!confirm('Really reset? This cannot be undone.')) return;
+// ── RESET APP ───────────────────────────────────────────────────────────────
+// forgotPassword asks first
+const SYNC_COPY_STAYS = 'If you use sync, an encrypted copy stays on the relays. To remove it, set up sync again with your sync key and turn it off on all devices.';
+function eraseDevice() {
   // Wipe encrypted payload, salt, and any legacy plaintext
   localStorage.removeItem(STORAGE_ENC);
   localStorage.removeItem(STORAGE_META);
@@ -2557,6 +2671,7 @@ function forgotPassword() {
   activeScenarioId = null;
   forecastExtras = [];
   liquidityState = defaultLiquidityState();
+  freshAmounts();
   hasUnsavedChanges = false;
   document.querySelectorAll('.changed-indicator').forEach(el => el.classList.remove('visible'));
   // Treat as a fresh install: set-password screen + first-run tour after setup
@@ -2571,6 +2686,11 @@ function lockApp() {
   if (hasUnsavedChanges) {
     if (!confirm('You have unsaved changes. Lock anyway? (unsaved changes will be lost)')) return;
   }
+  dropLedger();
+}
+
+// Clear the open ledger from memory and show the lock screen
+function dropLedger() {
   sessionKey = null;
   sessionSalt = null;
   isLocked   = true;
@@ -2594,13 +2714,16 @@ function lockApp() {
   syncMissed = [];
   _syncLater = null;
   isChangingPw = false;
+  askOld = false;
+  clearUndo();
+  answer(null);
   closeSettings();
   closeSyncSetup();
   document.getElementById('keep-dialog').close();
   pickVersion(null);
   showSyncStatus();
-  showLedger();
   showLockScreen('unlock');
+  showLedger();
 }
 
 function resetIdleTimer() {
@@ -2639,7 +2762,7 @@ function clearIdleTimer() { if (idleTimer) { clearTimeout(idleTimer); idleTimer=
 // ── ENCRYPTED SAVE / LOAD ───────────────────────────────────────────────────
 // Everything a saved ledger holds, apart from this device's own sync settings
 function ledgerPayload() {
-  return { data, btcUnit, btcLoanUnit, displayUnit, privacyMode, groupByState, rentcastApiKey, stockApiKey, currency, theme, snapshots, recurring, scenarios, forecastExtras, liquidityState, catOrder:{assets:[...ASSET_CATS],liabs:[...LIAB_CATS]}, savedAt:new Date().toISOString() };
+  return { data, btcUnit, btcLoanUnit, displayUnit, privacyMode, groupByState, rentcastApiKey, stockApiKey, currency, amounts: amounts || undefined, theme, snapshots, recurring, scenarios, forecastExtras, liquidityState, catOrder:{assets:[...ASSET_CATS],liabs:[...LIAB_CATS]}, savedAt:new Date().toISOString() };
 }
 
 // What this tab last read from or wrote to storage. Anything else there came from another tab.
@@ -2662,12 +2785,11 @@ async function encryptAndSave(opts = {}) {
   try {
     if (sessionKey) {
       const salt = sessionSalt;
-      const { iv, ct } = await encryptPayload(payload, sessionKey);
+      // Salt and ciphertext share one key, so they always belong to the same password
+      const stored = await lockedRecord(payload, sessionKey, salt);
       if (storedRaw() !== _storedRaw) {
         if (await keepOverOtherTab(opts)) return encryptAndSave(opts);
       }
-      // Salt and ciphertext share one key, so they always belong to the same password
-      const stored = JSON.stringify({ iv, ct, salt });
       localStorage.setItem(STORAGE_ENC, stored);
       _storedRaw = stored;
       localStorage.removeItem(STORAGE_KEY); // never keep plaintext if encrypted
@@ -2745,6 +2867,7 @@ async function offerUnsaved(savedAt) {
     applyRemoteSnapshot(other);
     showLedger();
     markChanged();
+    askOldAmounts();
   }
 }
 
@@ -2756,7 +2879,7 @@ async function refreshFromStorage() {
   const p = JSON.parse(await decryptPayload(enc.iv, enc.ct, sessionKey));
   if (isLocked || hasUnsavedChanges || localStorage.getItem(STORAGE_ENC) !== raw) return;
   _storedRaw = raw;
-  applyLoadedPayload(p);
+  applyLoadedPayload(p, amounts);
   clearUnsaved();
   showLedger();
   await loadSyncKey();
@@ -2794,7 +2917,7 @@ async function saveSyncState() {
     if (!key || !raw || storedSalt() !== salt) return;
     const enc = JSON.parse(raw);
     const ledger = JSON.parse(await decryptPayload(enc.iv, enc.ct, key));
-    const next = JSON.stringify({ ...await encryptPayload(JSON.stringify({ ...ledger, sync }), key), salt });
+    const next = await lockedRecord(JSON.stringify({ ...ledger, sync }), key, salt);
     if (localStorage.getItem(STORAGE_ENC) !== raw) continue; // saved meanwhile, start from that
     localStorage.setItem(STORAGE_ENC, next);
     if (_storedRaw === raw) _storedRaw = next;
@@ -2819,18 +2942,18 @@ function cleanPayload(v) {
   return v;
 }
 
-function applyLoadedPayload(p) {
+// own: the note this device has for the same ledger
+function applyLoadedPayload(p, own) {
   p = cleanPayload(p);
+  clearUndo();
   if (p.currency && CURRENCIES[p.currency]) {
     currency = p.currency;
   } else {
     currency = 'USD';
   }
-  const pairEl = document.getElementById('btcPairLabel');
-  if (pairEl) pairEl.textContent = 'BTC / ' + currency;
+  amounts = noteFor(currency, p.amounts, own);
   if (p.theme === 'light' || p.theme === 'dark') theme = p.theme;
   applyTheme();
-  refreshPrices().then(() => { renderAll(); recalc(); });
   if (p.data) {
     if (p.data.crypto && !p.data.bitcoin) p.data.bitcoin = p.data.crypto;
     ALL_CATS.forEach(c=>{
@@ -2859,6 +2982,8 @@ function applyLoadedPayload(p) {
   if (Array.isArray(p.scenarios)) scenarios = p.scenarios;
   if (Array.isArray(p.forecastExtras)) forecastExtras = p.forecastExtras;
   liquidityState = normalizeLiquidityState(p.liquidityState);
+  takeNote(p.amounts, own);
+  refreshPrices().then(() => { renderAll(); recalc(); });
   if (p.sync && typeof p.sync === 'object') {
     syncState = Object.assign(defaultSyncState(), p.sync);
     if (!Array.isArray(p.sync.unsent)) syncState.unsent = p.savedAt ? [p.savedAt] : []; // before 1.13 nobody knew
@@ -2882,12 +3007,20 @@ function applyLoadedPayload(p) {
 
 // ── STARTUP LOCK LOGIC ──────────────────────────────────────────────────────
 function initLockSystem() {
-  const hasEncrypted = !!localStorage.getItem(STORAGE_ENC);
-  const hasPlain     = !!localStorage.getItem(STORAGE_KEY);
+  let hasEncrypted, hasPlain;
+  try {
+    hasEncrypted = !!localStorage.getItem(STORAGE_ENC);
+    hasPlain     = !!localStorage.getItem(STORAGE_KEY);
+  } catch (_) {
+    showLockScreen('unlock');
+    showLockProblem(storageBlocked());
+    return;
+  }
 
   if (hasEncrypted) {
     // Data exists and is encrypted - show unlock screen
     showLockScreen('unlock');
+    if (!lockedParts(localStorage.getItem(STORAGE_ENC))) showLockProblem(damagedData());
     return; // wait for user to unlock; init() called after
   }
 
@@ -3205,16 +3338,16 @@ const ACCT_TYPES = {
 
 // ── CURRENCY CONFIG ───────────────────────────────────────────────────────
 const CURRENCIES = {
-  USD: { symbol:'$', code:'usd', label:'USD ($)' },
-  EUR: { symbol:'€', code:'eur', label:'EUR (€)' },
-  GBP: { symbol:'£', code:'gbp', label:'GBP (£)' },
-  CAD: { symbol:'C$', code:'cad', label:'CAD (C$)' },
-  AUD: { symbol:'A$', code:'aud', label:'AUD (A$)' },
-  CHF: { symbol:'CHF ', code:'chf', label:'CHF' },
-  JPY: { symbol:'¥', code:'jpy', label:'JPY (¥)' },
+  USD: { symbol:'$', code:'usd', label:'USD ($)', name:'US dollars' },
+  EUR: { symbol:'€', code:'eur', label:'EUR (€)', name:'euros' },
+  GBP: { symbol:'£', code:'gbp', label:'GBP (£)', name:'pounds' },
+  CAD: { symbol:'C$', code:'cad', label:'CAD (C$)', name:'Canadian dollars' },
+  AUD: { symbol:'A$', code:'aud', label:'AUD (A$)', name:'Australian dollars' },
+  CHF: { symbol:'CHF ', code:'chf', label:'CHF', name:'Swiss francs' },
+  JPY: { symbol:'¥', code:'jpy', label:'JPY (¥)', name:'yen' },
 };
 let currency = 'USD';
-let fxRate = 1;
+let fxRate = 1; // from stored numbers to amounts in the chosen currency
 let theme = 'dark';
 let displayUnit = 'fiat'; // 'fiat' | 'sats'
 let privacyMode = false;
@@ -3294,12 +3427,12 @@ function hasBitcoin() { return !!(data.bitcoin && data.bitcoin.length); }
 // btcPrice is always in the shown currency
 function keptBtcPrice() {
   const own = keptPrice('BTC-' + shownCurrency()), usd = keptPrice('BTC-USD');
-  return usd && !(own && own.at >= usd.at) ? { v: usd.v * fxRate, at: usd.at } : own;
+  return usd && dayRate && !(own && own.at >= usd.at) ? { v: usd.v * dayRate, at: usd.at } : own;
 }
 
 // Rate and Bitcoin price together: after unlock, for a restored backup and for another currency
 async function refreshPrices() {
-  const rate = fetchFxRate(), shown = () => shownCurrency() + fxRate, before = shown();
+  const rate = fetchFxRate(), priced = () => shownCurrency() + dayRate, before = priced();
   const btc = () => {
     btcPrice = pickBtcPrice(0);
     showBtcPrice();
@@ -3307,12 +3440,13 @@ async function refreshPrices() {
   };
   btc();
   await rate;
-  if (shown() !== before) btc();
+  if (priced() !== before) btc();
   recalc();
   ALL_CATS.forEach(c => (data[c] || []).forEach(row => updateCardDisplay(row.id, c)));
   if (document.getElementById('view-cashflow')?.classList.contains('active')) buildCashFlowTab();
   if (document.getElementById('view-forecast')?.classList.contains('active') && !document.activeElement?.matches('#view-forecast input')) buildForecastTab();
   if (document.getElementById('view-liquidity')?.classList.contains('active')) buildLiquidityTab();
+  if (askOld) askOldAmounts();
 }
 
 function satsToFiat(sats) {
@@ -3322,6 +3456,96 @@ function satsToFiat(sats) {
 
 // Apply exchange rate to a non-BTC value for display
 function fx(n) { return n * fxRate; }
+
+// ── The note of this ledger, see AMOUNTS IN THE CHOSEN CURRENCY ──
+const NUMBER_STYLE = undefined; // as the browser writes numbers
+const NOTE_SINCE   = '1.15';
+const AMOUNT_FIELDS = ['value', 'amount', 'loanAmount', 'creditLimit', 'cashAdvanceLimit', 'monthlyContribution', 'monthlyPayment', 'extraPrincipal',
+  'price', 'limit', 'drawn', 'targetAmount', 'monthlyRepayment', 'monthlyBurn'];
+let amounts = { currency: 'USD', rate: 1 }; // null: older version, see askOldAmounts
+function ledgerNote() { return amounts; }
+function freshAmounts() { amounts = { currency, rate: 1 }; applyNote(); }
+
+function takeNote(note, own) {
+  amounts = noteFor(currency, note, own);
+  if (!amounts && (currency === 'USD' || (!exampleAmount() && !snapshots.length))) freshAmounts();
+}
+
+// What a field shows for a stored number, and what is stored for a typed one
+function shown(field, v) {
+  const n = parseFloat(v);
+  if (!amounts || amounts.rate === 1 || isNaN(n) || !AMOUNT_FIELDS.includes(field)) return v;
+  return field === 'price' ? Number((n * amounts.rate).toPrecision(8)) : Math.round(n * amounts.rate * 100) / 100;
+}
+function typed(field, v) {
+  const n = parseFloat(v);
+  return !amounts || amounts.rate === 1 || isNaN(n) || !AMOUNT_FIELDS.includes(field) ? v : n / amounts.rate;
+}
+function fieldSign() { return amounts ? CURRENCIES[currency].symbol.trim() : '$'; }
+
+// One amount to show in a question, an account if there is one
+function exampleAmount() {
+  const rows = ['cash', ...ALL_CATS.filter(c => c !== 'bitcoin')].flatMap(c => data[c] || []);
+  const all = [...rows.filter(r => r.holdingsMode !== 'computed'), ...recurring, ...rows, ...forecastExtras, ...liquidityState.extras];
+  for (const field of AMOUNT_FIELDS) {
+    const r = all.find(x => parseFloat(x[field]) > 0) || (field !== 'value' && (data.bitcoin || []).find(x => parseFloat(x[field]) > 0));
+    if (r) return { name: escHtml(r.name || 'Untitled'), value: parseFloat(r[field]) };
+  }
+  return null;
+}
+
+// how: convert or keep the numbers. k: what one unit of the old currency is worth in the new one today, 0 when it is not known
+function moveAmounts(cur, from, how, k) {
+  if (how === 'keep' && k) { // what had a price in dollars keeps its value
+    HOLDINGS_CATS.forEach(c => data[c].forEach(row => (row.holdings || []).forEach(h => { if (h.lastPriceAt) h.price = Number((h.price * k).toPrecision(10)); })));
+    snapshots.forEach(s => {
+      const btc = s.cats && s.cats.bitcoin;
+      if (btc) { s.cats.bitcoin = btc * k; s.nw += btc * k - btc; }
+    });
+  }
+  currency = cur;
+  amounts = { currency: cur, rate: !exampleAmount() && !snapshots.length ? 1 : how === 'keep' ? from.rate : Number((from.rate * k).toPrecision(12)) };
+}
+
+// Before 1.15 Cache counted every typed number as dollars, whatever currency was chosen.
+// Only the person knows what was meant, so this asks once as soon as there is a rate.
+let askOld = false;
+async function askOldAmounts(now) {
+  askOld = !amounts && !isLocked && !_askDone;
+  if (!askOld || !dayRate || (rateAsked && !now)) return; // refreshPrices asks again when the rate is there
+  askOld = false;
+  const rate = dayRate, from = { currency: 'USD', rate: 1 }, ex = exampleAmount(), name = CURRENCIES[currency].name;
+  let how = 'convert';
+  if (ex) {
+    const counted = amountText(currency, ex.value * rate);
+    how = await ask({
+      title: 'Are your amounts in ' + name + '?',
+      text: 'Until now Cache counted what you typed as US dollars. For "' + ex.name + '" you typed ' + numberText(ex.value) + ' and Cache counted ' + counted + '.',
+      options: [
+        { value: 'keep', html: 'They are ' + name + '. ' + ex.name + ' becomes ' + amountText(currency, ex.value) },
+        { value: 'convert', html: 'They are US dollars. ' + ex.name + ' stays ' + counted }
+      ],
+      ok: 'Continue', cancel: 'Later'
+    });
+    if (!how || isLocked || amounts) return;
+  }
+  moveAmounts(currency, from, how, rate);
+  applyNote();
+  if (!ex) return; // nothing was typed, so the next save is soon enough
+  showLedger();
+  if (hasUnsavedChanges) markChanged(); else await encryptAndSave();
+}
+
+// After a copy from another device was taken over
+async function askAboutCopy(event) {
+  if (!amounts) await refreshPrices(); // the question needs the rate
+  await askOldAmounts(true);
+  tellOldVersion(event);
+}
+
+function noRate() {
+  ask({ title: 'No exchange rate', text: 'This price is in US dollars, and Cache does not know the exchange rate for ' + CURRENCIES[currency].name + ' yet. Try again with a connection.', ok: 'OK', cancel: '' });
+}
 
 function setBtcUnit(unit) {
   btcUnit = unit;
@@ -3409,7 +3633,7 @@ function showPayInput(cat, id) {
 }
 
 function applyPayment(cat, id, val) {
-  const amount = parseFloat(val);
+  const amount = parseFloat(typed('value', val));
   if (isNaN(amount) || amount <= 0) { showToast('Enter a valid payment amount', 'error'); return; }
   const row = data[cat].find(r => r.id === id);
   if (!row) return;
@@ -3422,21 +3646,60 @@ function applyPayment(cat, id, val) {
 }
 
 function deleteRow(cat, id) {
-  if (cat==='bitcoin' && data[cat].find(r=>r.id===id)?._autoCollateral) return;
-  const deletedId = id;
-  data[cat] = data[cat].filter(r=>r.id!==id);
-  renderRows(cat); recalc();
-  if (BTC_LIAB_CATS.has(cat)) renderRows('bitcoin');
-  if (cat === 'mortgage') renderRows('real-estate');
-  if (cat === 'real-estate') {
-    data['mortgage'].forEach(m => { if (m.linkedPropertyId === deletedId) m.linkedPropertyId = ''; });
-  }
-  if (cat === 'cash' || cat === 'other-asset') {
-    (data['other-liab'] || []).forEach(l => { if (l.linkedAssetId === deletedId) l.linkedAssetId = ''; });
-  }
-  scenarios.forEach(s => { if (s.overrides) delete s.overrides[deletedId]; });
-  if (liquidityState && liquidityState.overrides) delete liquidityState.overrides[deletedId];
-  markChanged();
+  const at = data[cat].findIndex(r => r.id === id), row = data[cat][at];
+  if (!row || row._autoCollateral) return;
+  const homes = cat === 'real-estate' ? data['mortgage'].filter(m => m.linkedPropertyId === id) : [];
+  const policies = cat === 'cash' || cat === 'other-asset' ? data['other-liab'].filter(l => l.linkedAssetId === id) : [];
+  const forecasts = scenarios.filter(s => s.overrides && s.overrides[id]).map(s => [s, s.overrides[id]]);
+  const liquidity = liquidityState.overrides[id];
+  const autoAt = data['bitcoin'].findIndex(r => r._autoCollateral), auto = data['bitcoin'][autoAt];
+  const show = () => {
+    renderRows(cat); recalc();
+    if (BTC_LIAB_CATS.has(cat)) renderRows('bitcoin');
+    if (cat === 'mortgage') renderRows('real-estate');
+    markChanged();
+  };
+
+  data[cat].splice(at, 1);
+  homes.forEach(m => { m.linkedPropertyId = ''; });
+  policies.forEach(l => { l.linkedAssetId = ''; });
+  forecasts.forEach(([s]) => { delete s.overrides[id]; });
+  delete liquidityState.overrides[id];
+  show();
+
+  offerUndo(row.name, () => {
+    data[cat].splice(at, 0, row);
+    homes.forEach(m => { if (!m.linkedPropertyId) m.linkedPropertyId = id; });
+    policies.forEach(l => { if (!l.linkedAssetId) l.linkedAssetId = id; });
+    forecasts.forEach(([s, o]) => { s.overrides[id] = o; });
+    if (liquidity) liquidityState.overrides[id] = liquidity;
+    if (auto && !data['bitcoin'].some(r => r._autoCollateral)) data['bitcoin'].splice(autoAt, 0, auto);
+    show();
+    if (homes.length) renderRows('mortgage');
+    if (policies.length) renderRows('other-liab');
+    if (!document.getElementById('view-ledger').classList.contains('active')) showLedger();
+  });
+}
+
+// ── UNDO ──
+const UNDO_MS = 8000;
+let _undo = [], _undoTimer = null;
+function offerUndo(name, restore) {
+  _undo.push(restore);
+  document.getElementById('undoNoteText').textContent = _undo.length > 1 ? _undo.length + ' entries deleted' : (name || 'Entry') + ' deleted';
+  document.getElementById('undoNote').classList.remove('hidden');
+  clearTimeout(_undoTimer);
+  _undoTimer = setTimeout(clearUndo, UNDO_MS);
+}
+function clearUndo() {
+  clearTimeout(_undoTimer);
+  _undo = [];
+  document.getElementById('undoNote').classList.add('hidden');
+}
+function undoDelete() {
+  const list = _undo.reverse();
+  clearUndo();
+  list.forEach(restore => restore());
 }
 
 function updateField(cat, id, field, val) {
@@ -3448,16 +3711,16 @@ function updateField(cat, id, field, val) {
     const n = parseFloat(val)||0;
     row.value = btcUnit==='btc' ? Math.round(n*1e8) : Math.round(n);
   } else if (field==='value' && BTC_LIAB_CATS.has(cat)) {
-    row.value = val;
+    row.value = typed(field, val);
     delete row._lastComputed;
   } else if (field==='loanAmount' && BTC_LIAB_CATS.has(cat)) {
-    row.loanAmount = val;
+    row.loanAmount = typed(field, val);
     syncBtcLoanBalance(row, id);
   } else if ((field==='interestRate' || field==='originationDate') && BTC_LIAB_CATS.has(cat)) {
     row[field] = val;
     syncBtcLoanBalance(row, id);
   } else {
-    row[field] = val;
+    row[field] = typed(field, val);
   }
   recalc();
   if (BTC_LIAB_CATS.has(cat) && field==='collateralSats') renderRows('bitcoin');
@@ -3683,9 +3946,9 @@ function buildDetailFields(cat, row, isBtc, isBtcLoan, isSimple) {
           oninput="updateField('${cat}','${id}','address',this.value);updateReLinks('${id}')">
       </div>
       <div class="field-group">
-        <div class="field-label">Estimated Value ($)</div>
+        <div class="field-label">Estimated Value (${fieldSign()})</div>
         <input class="field-input mono" type="number" step="1000"
-          value="${row.value!==''?row.value:''}" placeholder="0"
+          value="${shown('value',row.value)}" placeholder="0"
           oninput="updateField('${cat}','${id}','value',this.value);updateCardDisplay('${id}','${cat}')">
       </div>
       <div class="field-group" style="grid-column:span 2">
@@ -3723,21 +3986,21 @@ function buildDetailFields(cat, row, isBtc, isBtcLoan, isSimple) {
         </div>
       </div>
       <div class="field-group">
-        <div class="field-label">Original Principal ($)</div>
+        <div class="field-label">Original Principal (${fieldSign()})</div>
         <input class="field-input mono" type="number" step="100"
-          value="${row.loanAmount!==''?row.loanAmount:''}" placeholder="0"
+          value="${shown('loanAmount',row.loanAmount)}" placeholder="0"
           oninput="updateField('${cat}','${id}','loanAmount',this.value);updateCardDisplay('${id}','${cat}')">
       </div>
       <div class="field-group">
-        <div class="field-label">Balance ($)</div>
+        <div class="field-label">Balance (${fieldSign()})</div>
         <input class="field-input mono btc-loan-balance" type="number" step="100"
-          value="${row.value!==''?row.value:''}" placeholder="0"
+          value="${shown('value',row.value)}" placeholder="0"
           oninput="updateField('${cat}','${id}','value',this.value);updateCardDisplay('${id}','${cat}')">
       </div>
       <div class="field-group">
-        <div class="field-label">Credit Limit ($)</div>
+        <div class="field-label">Credit Limit (${fieldSign()})</div>
         <input class="field-input mono" type="number" step="100" min="0"
-          value="${row.creditLimit!==undefined && row.creditLimit!==''?row.creditLimit:''}" placeholder="Auto (50% LTV)"
+          value="${row.creditLimit!==undefined?shown('creditLimit',row.creditLimit):''}" placeholder="Auto (50% LTV)"
           oninput="updateField('${cat}','${id}','creditLimit',this.value)">
       </div>
       <div class="field-group">
@@ -3780,7 +4043,7 @@ function buildDetailFields(cat, row, isBtc, isBtcLoan, isSimple) {
   // Value field: readonly when computed from holdings
   const valueField = isComputed
     ? `<div class="field-group">
-        <div class="field-label">Balance ($)</div>
+        <div class="field-label">Balance (${fieldSign()})</div>
         <div class="field-input mono" id="computed-val-${id}" style="background:transparent;border-color:var(--border);color:var(--accent);cursor:default">${row.value!==''?fmt(fx(parseFloat(row.value)||0)):'—'}</div>
         <span class="holdings-mode">
           <button onclick="setHoldingsMode('${cat}','${id}','manual')">Manual</button>
@@ -3788,9 +4051,9 @@ function buildDetailFields(cat, row, isBtc, isBtcLoan, isSimple) {
         </span>
       </div>`
     : `<div class="field-group">
-        <div class="field-label">Balance ($)</div>
+        <div class="field-label">Balance (${fieldSign()})</div>
         <input class="field-input mono" type="number" step="any"
-          value="${row.value!==''?row.value:''}" placeholder="0"
+          value="${shown('value',row.value)}" placeholder="0"
           oninput="updateField('${cat}','${id}','value',this.value);updateCardDisplay('${id}','${cat}')">
         ${isHoldingsCat?`<span class="holdings-mode">
           <button class="active" onclick="setHoldingsMode('${cat}','${id}','manual')">Manual</button>
@@ -3820,9 +4083,9 @@ function buildDetailFields(cat, row, isBtc, isBtcLoan, isSimple) {
     </div>
     ${valueField}
     ${showCreditLimit?`<div class="field-group">
-      <div class="field-label">Credit Limit ($)</div>
+      <div class="field-label">Credit Limit (${fieldSign()})</div>
       <input class="field-input mono" type="number" step="100" min="0"
-        value="${row.creditLimit!==undefined && row.creditLimit!==''?row.creditLimit:''}" placeholder="Optional"
+        value="${row.creditLimit!==undefined?shown('creditLimit',row.creditLimit):''}" placeholder="Optional"
         oninput="updateField('${cat}','${id}','creditLimit',this.value)">
     </div>`:''}
     ${showInterestRate?`<div class="field-group">
@@ -3849,9 +4112,9 @@ function buildDetailFields(cat, row, isBtc, isBtcLoan, isSimple) {
             oninput="updateField('${cat}','${id}','postPromoApr',this.value);const c=document.getElementById('cc-adv-chip-${id}');if(c)c.textContent=buildCcAdvSummary(data['${cat}'].find(r=>r.id==='${id}')||{})">
         </div>
         <div class="field-group">
-          <div class="field-label">Cash Adv. Limit ($)</div>
+          <div class="field-label">Cash Adv. Limit (${fieldSign()})</div>
           <input class="field-input mono" type="number" step="100" min="0"
-            value="${row.cashAdvanceLimit!==undefined && row.cashAdvanceLimit!==''?row.cashAdvanceLimit:''}" placeholder="Optional"
+            value="${row.cashAdvanceLimit!==undefined?shown('cashAdvanceLimit',row.cashAdvanceLimit):''}" placeholder="Optional"
             oninput="updateField('${cat}','${id}','cashAdvanceLimit',this.value);const c=document.getElementById('cc-adv-chip-${id}');if(c)c.textContent=buildCcAdvSummary(data['${cat}'].find(r=>r.id==='${id}')||{})">
         </div>
         <div class="field-group">
@@ -3912,7 +4175,7 @@ function buildHoldingsSection(cat, id, row) {
         onchange="updateHolding('${cat}','${id}','${h.id}','ticker',this.value)"></td>
       <td class="r"><input type="number" step="any" value="${h.shares!==''?h.shares:''}" placeholder="0" style="width:65px;text-align:right"
         oninput="updateHolding('${cat}','${id}','${h.id}','shares',this.value)"></td>
-      <td class="r"><input id="holding-price-${h.id}" type="number" step="0.01" value="${h.price!==''?h.price:''}" placeholder="0.00" style="width:75px;text-align:right"
+      <td class="r"><input id="holding-price-${h.id}" type="number" step="0.01" value="${shown('price',h.price)}" placeholder="0.00" style="width:75px;text-align:right"
         oninput="updateHolding('${cat}','${id}','${h.id}','price',this.value)"></td>
       <td class="r" id="holding-val-${h.id}" style="color:var(--text-muted)">${fmt(fx(val))}</td>
       <td><button class="holdings-fetch-one" id="holding-refresh-${h.id}" onclick="refreshHoldingPrice('${cat}','${id}','${h.id}')" title="Fetch price">\u21bb</button></td>
@@ -4058,16 +4321,17 @@ function resetExportPanels() {
   resetExportOptions();
   cancelBackupImport();
 }
-function saveSettings() {
-  const newCurrency = document.getElementById('settings-currency').value;
-  const currencyChanged = newCurrency !== currency;
-  currency = newCurrency;
+async function saveSettings() {
+  const select = document.getElementById('settings-currency');
+  if (select.value !== currency) {
+    askOld = true;
+    await askOldAmounts(true);
+    if (isLocked || (!amounts && dayRate) || !await changeCurrency(select.value)) { select.value = currency; return; }
+    refreshPrices().then(renderAll);
+  }
   rentcastApiKey = document.getElementById('settings-rentcast-key').value.trim();
   stockApiKey = document.getElementById('settings-stock-key').value.trim();
   closeSettings();
-  if (currencyChanged) {
-    refreshPrices().then(renderAll);
-  }
   encryptAndSave().then(() => showToast('Settings saved'));
 }
 
@@ -4188,12 +4452,14 @@ function sameLedger(a, b) {
 
 function syncSummary(p) {
   const entries = Object.values(p.data || {}).flat().filter(r => r && !r._autoCollateral).length;
-  const last = (p.snapshots || []).slice(-1)[0];
-  return { entries, netWorth: last ? fmt(fx(Number(last.nw) || 0)) : 'unknown' };
+  const last = (p.snapshots || []).slice(-1)[0], cur = CURRENCIES[p.currency] ? p.currency : 'USD';
+  const { rate } = noteFor(cur, p.amounts, amounts) || { rate: (keptPrice(cur) || {}).v };
+  const worth = last && rate ? (Number(last.nw) || 0) * rate : null;
+  return { entries, netWorth: worth === null ? 'unknown' : cur === shownCurrency() ? fmt(worth) : CURRENCIES[cur].symbol + Math.round(worth).toLocaleString() };
 }
 
 function mySummary() {
-  const saved = syncSummary({ data, snapshots });
+  const saved = syncSummary({ data, snapshots, currency: shownCurrency(), amounts });
   if (!hasUnsavedChanges) return saved;
   const sum = cats => cats.reduce((s, c) => s + catSum(c), 0);
   return { ...saved, netWorth: data.bitcoin.length && !btcPrice ? 'unknown' : fmt(fx(sum(ASSET_CATS) - sum(LIAB_CATS))) };
@@ -4206,7 +4472,7 @@ function applyRemoteSnapshot(remotePayload) {
   const preserved = syncState;
   // applyLoadedPayload re-runs schema migrations (e.g. crypto→bitcoin),
   // applies projection defaults, refreshes the BTC/FX displays, etc.
-  applyLoadedPayload(remotePayload);
+  applyLoadedPayload(remotePayload, syncIsEmpty(ledgerPayload()) ? null : amounts);
   syncState = preserved;
 }
 
@@ -4307,6 +4573,7 @@ async function syncRound(st, sk, copy, opts) {
       clearUnsaved();
       showLedger();
       showToast('Updated with the ledger from your other device', 'success');
+      askAboutCopy(event);
       return syncReport(st, true, 'Updated with the ledger from your other device');
     }
     if (isNew && here() && remote && !syncIsEmpty(remote)) {
@@ -4718,6 +4985,7 @@ async function syncSetupFinish() {
     if (pick === 'other') showLedger();
     showSyncStatus();
     showToast(pick === 'other' ? 'This device now has the synced ledger' : 'Sync is on, sending the ledger…', 'success');
+    if (pick === 'other') askAboutCopy(event);
   } catch (err) {
     if (isLocked) return;
     if (!err.settled) { // settled: the other tab's version is on the screen now
@@ -4735,7 +5003,7 @@ async function syncSetupFinish() {
 function buildAvmResult(row, id) {
   const avm = row.avm;
   if (!avm) return '';
-  const fmt = v => csym() + Math.round(v).toLocaleString();
+  const fmt = v => (dayRate ? csym() : '$') + Math.round(v * (dayRate || 1)).toLocaleString();
   const conf = avm.confidence ? ` · ${avm.confidence} confidence` : '';
   const fetched = avm.fetchedAt ? 'Fetched ' + new Date(avm.fetchedAt).toLocaleDateString() : '';
   return `<div class="avm-result" id="re-avm-result-${id}">
@@ -4802,15 +5070,16 @@ async function fetchRentcastAVM(rowId) {
 function useAvmValue(rowId) {
   const row = data['real-estate'].find(r => r.id === rowId);
   if (!row || !row.avm) return;
-  const price = Math.round(row.avm.price);
-  row.value = price;
+  if (amounts && !dayRate) { noRate(); return; }
+  const price = Math.round(row.avm.price * (amounts ? dayRate : 1));
+  row.value = typed('value', price);
   delete row.avm;
   const input = document.getElementById(`detail-${rowId}`)?.querySelector('input[type="number"]');
   if (input) input.value = price;
   document.getElementById(`re-avm-result-${rowId}`)?.remove();
   updateCardDisplay(rowId, 'real-estate');
   recalc(); markChanged();
-  showToast('Value updated to ' + csym() + price.toLocaleString());
+  showToast('Value updated to ' + fieldSign() + price.toLocaleString());
 }
 
 // ── BOOKMARKLET ───────────────────────────────────────────────────────────────
@@ -4836,7 +5105,8 @@ function versionLt(a, b) {
 }
 
 function checkWhatsNew() {
-  const seen = localStorage.getItem('cache-changelog-seen');
+  let seen;
+  try { seen = localStorage.getItem('cache-changelog-seen'); } catch (_) { return; }
   if (seen === APP_VERSION) return;
   const list = document.getElementById('whats-new-list');
   const ver  = document.getElementById('whats-new-version');
@@ -4973,7 +5243,7 @@ window.addEventListener('message', function(e) {
   const { rowId, cat } = pendingBalanceUpdate;
   const row = data[cat] && data[cat].find(r => r.id === rowId);
   if (!row) { pendingBalanceUpdate = null; return; }
-  row.value = value;
+  row.value = typed('value', value);
   if (e.data.selector) row.balanceSelector = e.data.selector;
   pendingBalanceUpdate = null;
   renderRows(cat);
@@ -4981,7 +5251,7 @@ window.addEventListener('message', function(e) {
   // Update the value input in case the detail panel is open
   const input = document.getElementById(`detail-${rowId}`)?.querySelector('input[type="number"]');
   if (input) input.value = value;
-  showToast('Balance updated to ' + fmt(fx(value)), 'success');
+  showToast('Balance updated to ' + fmt(fx(row.value)), 'success');
 });
 
 function renderAll() {
@@ -5221,17 +5491,23 @@ function addRecurring(dir) {
 function updateRecurring(id, field, val) {
   const item = recurring.find(r => r.id === id);
   if (!item) return;
-  item[field] = val;
+  if (field !== 'amount' || val !== String(shown(field, item.amount))) item[field] = typed(field, val);
   renderRecurringTable();
   buildCashFlowSummary();
   markChanged();
 }
 
 function deleteRecurring(id) {
-  recurring = recurring.filter(r => r.id !== id);
-  renderRecurringTable();
-  buildCashFlowSummary();
-  markChanged();
+  const at = recurring.findIndex(r => r.id === id), item = recurring[at];
+  if (!item) return;
+  const show = () => {
+    renderRecurringTable();
+    buildCashFlowSummary();
+    markChanged();
+  };
+  recurring.splice(at, 1);
+  show();
+  offerUndo(item.name, () => { recurring.splice(at, 0, item); show(); });
 }
 
 function buildLiabLabel(cat, row) {
@@ -5307,7 +5583,7 @@ function confirmLiabImport() {
 function startAmountEdit(el, id) {
   const item = recurring.find(r => r.id === id);
   if (!item) return;
-  el.innerHTML = `<input class="cf-inline-input cf-inline-amount" value="${item.amount}" placeholder="0" type="number" step="any" min="0" onchange="updateRecurring('${id}','amount',this.value)" onblur="updateRecurring('${id}','amount',this.value)">`;
+  el.innerHTML = `<input class="cf-inline-input cf-inline-amount" value="${shown('amount', item.amount)}" placeholder="0" type="number" step="any" min="0" onchange="updateRecurring('${id}','amount',this.value)" onblur="updateRecurring('${id}','amount',this.value)">`;
   const input = el.querySelector('input');
   if (input) input.focus();
 }
@@ -5430,7 +5706,7 @@ function calcBtcLoanBalance(row) {
   const orig = row.originationDate ? new Date(row.originationDate + 'T00:00:00') : null;
   if (!rate || !orig || isNaN(orig)) return principal;
   const years = (Date.now() - orig.getTime()) / (365.25 * 24 * 3600 * 1000);
-  return Math.round(principal + principal * (rate / 100) * Math.max(years, 0));
+  return typed('value', Math.round((principal + principal * (rate / 100) * Math.max(years, 0)) * (amounts ? amounts.rate : 1)));
 }
 
 // Sync outstanding balance from computed value unless user has manually overridden
@@ -5444,7 +5720,7 @@ function syncBtcLoanBalance(row, id) {
     row.value = computed;
     row._lastComputed = computed;
     const valInput = id && document.querySelector(`#detail-${id} .btc-loan-balance`);
-    if (valInput) valInput.value = computed;
+    if (valInput) valInput.value = shown('value', computed);
   }
 }
 
@@ -5508,7 +5784,8 @@ function updateHolding(cat, rowId, holdingId, field, val) {
   const h = row.holdings.find(x => x.id === holdingId);
   if (!h) return;
   if (field === 'ticker') h.ticker = val.toUpperCase();
-  else if (field === 'shares' || field === 'price') h[field] = val;
+  else if (field === 'shares') h.shares = val;
+  else if (field === 'price') { h.price = typed(field, val); delete h.lastPriceAt; }
   syncHoldingsValue(row);
   // Update holding value display inline
   const valCell = document.getElementById(`holding-val-${holdingId}`);
@@ -5544,8 +5821,10 @@ async function fetchStockPrice(ticker) {
     const res = await fetch(`https://finnhub.io/api/v1/quote?symbol=${encodeURIComponent(ticker)}&token=${encodeURIComponent(stockApiKey)}`, { cache: 'no-store' });
     if (!res.ok) return null;
     const j = await res.json();
-    if (j.c && j.c > 0) return j.c;
-    return null;
+    if (!(j.c > 0)) return null;
+    const price = fromDollars(j.c);
+    if (price === null) { noRate(); return null; }
+    return Number(price.toPrecision(10));
   } catch { return null; }
 }
 
@@ -5561,7 +5840,7 @@ async function refreshHoldingPrice(cat, rowId, holdingId) {
     h.price = price;
     h.lastPriceAt = new Date().toISOString();
     const priceInput = document.getElementById(`holding-price-${holdingId}`);
-    if (priceInput) priceInput.value = price;
+    if (priceInput) priceInput.value = shown('price', price);
     const valCell = document.getElementById(`holding-val-${holdingId}`);
     if (valCell) valCell.textContent = fmt(fx((parseFloat(h.shares)||0) * price));
     syncHoldingsValue(row);
@@ -6219,7 +6498,7 @@ function updateScenarioField(rowId, field, val) {
     delete s.overrides[rowId][field];
     if (Object.keys(s.overrides[rowId]).length === 0) delete s.overrides[rowId];
   } else {
-    s.overrides[rowId][field] = val;
+    s.overrides[rowId][field] = typed(field, val);
   }
   markChanged();
   queueForecastChartRender();
@@ -6252,7 +6531,7 @@ function deleteForecastExtra(id) {
 function updateExtraField(id, field, val) {
   const ex = forecastExtras.find(x => x.id === id);
   if (!ex) return;
-  ex[field] = val;
+  ex[field] = typed(field, val);
   markChanged();
   queueForecastChartRender();
 }
@@ -6266,11 +6545,11 @@ function buildForecastTab() {
 
   const active = scenarios.find(s => s.id === activeScenarioId);
   const mkInput = (row, field, ph, baselineHandler) => {
-    const baseVal = row[field];
+    const baseVal = shown(field, row[field]);
     if (active) {
       const o = active.overrides[row.id];
       const ov = o ? o[field] : undefined;
-      const val = (ov !== undefined && ov !== '') ? ov : '';
+      const val = (ov !== undefined && ov !== '') ? shown(field, ov) : '';
       const pl = (baseVal !== undefined && baseVal !== '' && baseVal !== null) ? `baseline: ${baseVal}` : ph;
       return `<input class="fc-input fc-input-scenario" type="number" step="any" placeholder="${escHtml(pl)}" value="${escHtml(String(val))}" oninput="updateScenarioField('${row.id}','${field}',this.value)">`;
     }
@@ -6353,7 +6632,7 @@ function buildForecastTab() {
       const autoPay = term > 0 ? amortizedPayment(bal, apr, term) : 0;
       // When a term is set, the engine ignores any typed monthlyPayment in favor of the amortized value - disable the input to reflect that.
       const paymentCell = term > 0
-        ? `<input class="fc-input" type="number" disabled value="${Math.round(autoPay)}" title="Auto-computed from Term. Clear the Term field to edit the payment directly." style="opacity:.55;cursor:not-allowed;background:transparent">`
+        ? `<input class="fc-input" type="number" disabled value="${Math.round(shown('value', autoPay))}" title="Auto-computed from Term. Clear the Term field to edit the payment directly." style="opacity:.55;cursor:not-allowed;background:transparent">`
         : mkInput(extra, 'monthlyPayment', '0', `updateExtraField('${extra.id}','monthlyPayment',this.value)`);
       liabHtml.push(`<tr class="fc-extra-row">
         <td data-label="Name"><input type="text" class="fc-extra-name" id="fc-extra-name-${extra.id}" placeholder="Name" value="${escHtml(extra.name||'')}" oninput="updateExtraField('${extra.id}','name',this.value)"></td>
@@ -6918,7 +7197,7 @@ function updateLiquidityOverride(rowId, field, val) {
 function updateLiquidityCreditLimit(cat, rowId, val) {
   const row = (data[cat] || []).find(r => r.id === rowId);
   if (!row) return;
-  row.creditLimit = val;
+  row.creditLimit = typed('creditLimit', val);
   markChanged();
   refreshLiquidityComputed();
 }
@@ -6926,7 +7205,7 @@ function updateLiquidityCreditLimit(cat, rowId, val) {
 function updateLiquidityRowField(cat, rowId, field, val) {
   const row = (data[cat] || []).find(r => r.id === rowId);
   if (!row) return;
-  row[field] = val;
+  row[field] = typed(field, val);
   markChanged();
   refreshLiquidityComputed();
 }
@@ -6954,14 +7233,14 @@ function deleteLiquidityExtra(id) {
 function updateLiquidityExtra(id, field, val, rebuild) {
   const ex = (liquidityState.extras || []).find(x => x.id === id);
   if (!ex) return;
-  ex[field] = val;
+  ex[field] = typed(field, val);
   markChanged();
   if (rebuild) buildLiquidityTab();
   else refreshLiquidityComputed();
 }
 
 function updateLiquidityPlanner(field, val, rebuild) {
-  liquidityState.planner[field] = val;
+  liquidityState.planner[field] = typed(field, val);
   markChanged();
   if (rebuild) buildLiquidityTab();
   else refreshLiquidityComputed();
@@ -7175,9 +7454,10 @@ function buildLiquidityTab() {
   const horizonSel = document.getElementById('liq-fc-horizon');
   if (btcSlider) btcSlider.value = p.btcStressPct || 0;
   if (stkSlider) stkSlider.value = p.stockStressPct || 0;
-  if (targetInput) targetInput.value = p.targetAmount !== undefined ? p.targetAmount : 25000;
-  if (repayInput) repayInput.value = p.monthlyRepayment !== undefined ? p.monthlyRepayment : 1000;
-  if (burnInput) burnInput.value = p.monthlyBurn !== undefined ? p.monthlyBurn : 5000;
+  if (targetInput) targetInput.value = shown('targetAmount', p.targetAmount !== undefined ? p.targetAmount : 25000);
+  if (repayInput) repayInput.value = shown('monthlyRepayment', p.monthlyRepayment !== undefined ? p.monthlyRepayment : 1000);
+  if (burnInput) burnInput.value = shown('monthlyBurn', p.monthlyBurn !== undefined ? p.monthlyBurn : 5000);
+  document.querySelectorAll('.cur-sign').forEach(el => { el.textContent = fieldSign(); });
   if (horizonSel) horizonSel.value = String(p.horizonMonths || 24);
 
   // Sync stress drawer visibility
@@ -7255,25 +7535,25 @@ function buildLiquidityTab() {
         limitCell = `<span class="liq-unit-box"><input class="liq-u-xs" type="number" min="0" max="100" step="5" placeholder="${src.maxLtvPct}" value="${escHtml(String(ltvVal))}" title="Max loan-to-value %" oninput="updateLiquidityOverride('${src.id}','maxLtvPct',this.value)"><span>% LTV</span></span>`;
         aprCell = `<span class="liq-unit-box"><input class="liq-u-xs" type="number" min="0" max="100" step="0.25" placeholder="${src.apr.toFixed(2)}" value="${escHtml(String(aprVal))}" oninput="updateLiquidityOverride('${src.id}','apr',this.value)"><span>%</span></span>`;
       } else if (src.kind === 'liability') {
-        const limVal = src.row.creditLimit !== undefined && src.row.creditLimit !== '' ? src.row.creditLimit : '';
+        const limVal = src.row.creditLimit !== undefined ? shown('creditLimit', src.row.creditLimit) : '';
         if (src.cat === 'btc-loan') {
           const ltvVal = (ov.maxLtvPct !== undefined && ov.maxLtvPct !== '') ? ov.maxLtvPct : '';
           limitCell = `<div style="display:flex;gap:5px;justify-content:flex-end;flex-wrap:wrap">
             <span class="liq-unit-box"><input class="liq-u-xs" type="number" min="0" max="100" step="5" placeholder="${src.colSats > 0 ? '50' : 'LTV'}" value="${escHtml(String(ltvVal))}" title="Max LTV % against BTC collateral (defaults to 50%)" oninput="updateLiquidityOverride('${src.id}','maxLtvPct',this.value)"><span>% LTV</span></span>
-            <span class="liq-unit-box"><span>$</span><input class="liq-blur" type="number" min="0" step="500" placeholder="Max Cap" value="${escHtml(String(limVal))}" title="Optional hard dollar cap" oninput="updateLiquidityCreditLimit('${src.cat}','${src.id}',this.value)"></span>
+            <span class="liq-unit-box"><span>${fieldSign()}</span><input class="liq-blur" type="number" min="0" step="500" placeholder="Max Cap" value="${escHtml(String(limVal))}" title="Optional hard cap" oninput="updateLiquidityCreditLimit('${src.cat}','${src.id}',this.value)"></span>
           </div>`;
           aprCell = `<span class="fc-ro">${src.apr.toFixed(2)}%</span>`;
         } else if (src.cat === 'credit' && needType === 'cash-only') {
-          const caLim = src.row.cashAdvanceLimit !== undefined && src.row.cashAdvanceLimit !== '' ? src.row.cashAdvanceLimit : '';
+          const caLim = src.row.cashAdvanceLimit !== undefined ? shown('cashAdvanceLimit', src.row.cashAdvanceLimit) : '';
           const caFee = src.row.cashAdvanceFeePct !== undefined && src.row.cashAdvanceFeePct !== '' ? src.row.cashAdvanceFeePct : '';
           const caApr = src.row.cashAdvanceApr !== undefined && src.row.cashAdvanceApr !== '' ? src.row.cashAdvanceApr : '';
           limitCell = `<div style="display:flex;gap:5px;justify-content:flex-end;flex-wrap:wrap">
-            <span class="liq-unit-box"><span>$</span><input class="liq-blur" type="number" min="0" step="250" placeholder="Cash Adv" value="${escHtml(String(caLim))}" title="Cash advance limit ($)" oninput="updateLiquidityRowField('${src.cat}','${src.id}','cashAdvanceLimit',this.value)"></span>
+            <span class="liq-unit-box"><span>${fieldSign()}</span><input class="liq-blur" type="number" min="0" step="250" placeholder="Cash Adv" value="${escHtml(String(caLim))}" title="Cash advance limit (${fieldSign()})" oninput="updateLiquidityRowField('${src.cat}','${src.id}','cashAdvanceLimit',this.value)"></span>
             <span class="liq-unit-box"><input class="liq-u-xs" type="number" min="0" max="25" step="0.5" placeholder="Fee" value="${escHtml(String(caFee))}" title="Cash advance upfront fee %" oninput="updateLiquidityRowField('${src.cat}','${src.id}','cashAdvanceFeePct',this.value)"><span>% fee</span></span>
           </div>`;
           aprCell = `<span class="liq-unit-box"><input class="liq-u-xs" type="number" min="0" max="100" step="0.25" placeholder="${src.apr.toFixed(2)}" value="${escHtml(String(caApr))}" title="Cash advance APR %" oninput="updateLiquidityRowField('${src.cat}','${src.id}','cashAdvanceApr',this.value)"><span>%</span></span>`;
         } else {
-          limitCell = `<span class="liq-unit-box"><span>$</span><input class="liq-u-md liq-blur" type="number" min="0" step="500" placeholder="Credit Limit" value="${escHtml(String(limVal))}" oninput="updateLiquidityCreditLimit('${src.cat}','${src.id}',this.value)"></span>`;
+          limitCell = `<span class="liq-unit-box"><span>${fieldSign()}</span><input class="liq-u-md liq-blur" type="number" min="0" step="500" placeholder="Credit Limit" value="${escHtml(String(limVal))}" oninput="updateLiquidityCreditLimit('${src.cat}','${src.id}',this.value)"></span>`;
           const promoBadge = src.promoLabel
             ? `<span style="display:block;font-size:11px;color:var(--gold)">${escHtml(src.promoLabel)}${src.promoMonthsLeft > 0 && src.afterPromoApr ? ' -> ' + src.afterPromoApr.toFixed(1) + '%' : ''}</span>`
             : '';
@@ -7315,13 +7595,13 @@ function buildLiquidityTab() {
              <option value="">- Select Asset -</option>
              ${assetOptions.map(o => `<option value="${o.id}"${o.id === ex.linkedId ? ' selected' : ''}>${escHtml(o.label)}</option>`).join('')}
            </select>`
-        : `<input class="fc-input liq-input-sm liq-blur" type="number" min="0" step="500" placeholder="Drawn ($)" value="${escHtml(String(ex.drawn || ''))}" title="Current balance already drawn" oninput="updateLiquidityExtra('${ex.id}','drawn',this.value)">`;
+        : `<input class="fc-input liq-input-sm liq-blur" type="number" min="0" step="500" placeholder="Drawn (${fieldSign()})" value="${escHtml(String(shown('drawn', ex.drawn) || ''))}" title="Current balance already drawn" oninput="updateLiquidityExtra('${ex.id}','drawn',this.value)">`;
       const capInput = isAssetMode
         ? `<div style="display:flex;gap:4px;justify-content:flex-end;flex-wrap:wrap">
              <input class="fc-input liq-input-xs" type="number" min="0" max="100" step="5" placeholder="Max LTV %" value="${escHtml(String(ex.maxLtvPct || ''))}" oninput="updateLiquidityExtra('${ex.id}','maxLtvPct',this.value)">
-             <input class="fc-input liq-input-xs liq-blur" type="number" min="0" step="500" placeholder="Drawn ($)" value="${escHtml(String(ex.drawn || ''))}" title="Existing loan against this asset" oninput="updateLiquidityExtra('${ex.id}','drawn',this.value)">
+             <input class="fc-input liq-input-xs liq-blur" type="number" min="0" step="500" placeholder="Drawn (${fieldSign()})" value="${escHtml(String(shown('drawn', ex.drawn) || ''))}" title="Existing loan against this asset" oninput="updateLiquidityExtra('${ex.id}','drawn',this.value)">
            </div>`
-        : `<input class="fc-input liq-input-sm liq-blur" type="number" min="0" step="500" placeholder="Limit ($)" value="${escHtml(String(ex.limit || ''))}" oninput="updateLiquidityExtra('${ex.id}','limit',this.value)">`;
+        : `<input class="fc-input liq-input-sm liq-blur" type="number" min="0" step="500" placeholder="Limit (${fieldSign()})" value="${escHtml(String(shown('limit', ex.limit) || ''))}" oninput="updateLiquidityExtra('${ex.id}','limit',this.value)">`;
 
       srcHtml.push(`<tr class="fc-extra-row">
         <td data-label="Facility"><input type="text" class="fc-extra-name" id="liq-extra-name-${ex.id}" placeholder="e.g. Policy Loan, Margin" value="${escHtml(ex.name || '')}" oninput="updateLiquidityExtra('${ex.id}','name',this.value)"></td>
@@ -7331,8 +7611,8 @@ function buildLiquidityTab() {
             <option value="asset"${isAssetMode ? ' selected' : ''}>Asset-Backed</option>
           </select>
         </td>
-        <td class="r" data-label="${isAssetMode ? 'Linked Asset' : 'Drawn ($)'}">${linkSelect}</td>
-        <td class="r" data-label="${isAssetMode ? 'LTV % / Drawn' : 'Limit ($)'}">${capInput}</td>
+        <td class="r" data-label="${isAssetMode ? 'Linked Asset' : 'Drawn (' + fieldSign() + ')'}">${linkSelect}</td>
+        <td class="r" data-label="${isAssetMode ? 'LTV % / Drawn' : 'Limit (' + fieldSign() + ')'}">${capInput}</td>
         <td class="r" data-label="% APR"><input class="fc-input liq-input-xs" type="number" min="0" max="100" step="0.25" placeholder="% APR" value="${escHtml(String(ex.apr || ''))}" oninput="updateLiquidityExtra('${ex.id}','apr',this.value)"></td>
         <td class="r liq-blur" id="liq-avail-${ex.id}" style="color:var(--accent);font-weight:500" data-label="Accessible">${fmt(fx(src.accessible))}</td>
         <td><button class="fc-extra-delete" onclick="deleteLiquidityExtra('${ex.id}')" title="Delete facility">×</button></td>
@@ -7422,11 +7702,114 @@ function clearAll(){
   activeScenarioId = null;
   forecastExtras = [];
   liquidityState = defaultLiquidityState();
+  freshAmounts();
+  clearUndo();
   renderAll(); recalc(); buildCashFlowTab(); markChanged();
   showToast('All entries cleared');
 }
 function clearUnsaved(){hasUnsavedChanges=false;document.querySelectorAll('.changed-indicator').forEach(el=>el.classList.remove('visible'));}
 function markChanged(){hasUnsavedChanges=true;document.querySelectorAll('.changed-indicator').forEach(el=>el.classList.add('visible'));}
+
+// ── AMOUNTS IN THE CHOSEN CURRENCY ──────────────────────────────────────────
+// Cache and Cache Flow share this block. Each ledger has a note { currency, rate }:
+// stored number x rate = amount in that currency. The rate is fixed, so an amount stays what it was
+// when it was typed. The rate of the day is only for what has a price in dollars, like bitcoin.
+let dayRate = 1; // from dollars to the chosen currency today, 0 when it is not known
+
+function goodNote(n) { return !!n && !!CURRENCIES[n.currency] && n.rate > 0 && n.rate < Infinity; }
+
+// The note for data from storage, a file or another device. Older versions do not write one. Then the
+// note this device has for the same currency (own) counts. null: not known
+function noteFor(cur, n, own) {
+  const fits = [n, own].find(x => goodNote(x) && x.currency === cur);
+  if (fits) return { currency: cur, rate: Number(fits.rate) };
+  return cur === 'USD' && !goodNote(n) ? { currency: 'USD', rate: 1 } : null;
+}
+
+function applyNote() {
+  const n = ledgerNote();
+  dollarsOnly = !n && !dayRate;
+  fxRate = n ? n.rate : dayRate || 1;
+}
+
+// A price in dollars as a stored number, or null when there is no exchange rate
+function fromDollars(usd) { return dollarsOnly || dayRate === fxRate ? usd : dayRate ? usd * dayRate / fxRate : null; }
+
+// Today's rate from dollars, or the last known one. 0 when there is none
+function isOld(price) { return Date.now() - Date.parse(price.at) > 10 * 60 * 1000; }
+async function rateOf(cur) {
+  const kept = keptPrice(cur);
+  if (cur === 'USD') return 1;
+  if (kept && !isOld(kept)) return kept.v;
+  try { keepPrice(cur, (await askPrice('https://api.frankfurter.dev/v1/latest?from=USD&to=' + cur)).rates[cur]); } catch (_) {}
+  return (keptPrice(cur) || { v: 0 }).v;
+}
+
+function numberText(n, sign = '') {
+  const text = Math.abs(n).toLocaleString(NUMBER_STYLE, { maximumFractionDigits: Math.abs(n) < 100 ? 2 : 0 });
+  return '<span class="privacy-amt">' + (n < 0 ? '-' : '') + sign + text + '</span>';
+}
+function amountText(cur, n) { return numberText(n, CURRENCIES[cur].symbol); }
+
+// Asks what happens to the amounts and changes the currency. Resolves to false when nothing changed
+async function changeCurrency(cur) {
+  const from = ledgerNote() || { currency: 'USD', rate: 1 }, ex = from.currency !== cur && exampleAmount();
+  const slow = ex && setTimeout(() => showToast('Getting the exchange rate…'), 800);
+  const [was, now] = await Promise.all([rateOf(from.currency), rateOf(cur)]);
+  clearTimeout(slow);
+  const k = was && now ? now / was : 0;
+  if (isLocked) return false;
+  let how = k ? 'convert' : 'keep';
+  if (ex) {
+    const n = ex.value * from.rate, becomes = amount => amountText(from.currency, n) + ' becomes ' + amountText(cur, amount);
+    const old = [from.currency, cur].map(c => c !== 'USD' && keptPrice(c)).filter(p => p && isOld(p)).map(p => p.at).sort()[0];
+    how = await ask({
+      title: 'Change to ' + CURRENCIES[cur].name,
+      text: 'What should happen to the amounts you already have?' + (k ? '' : ' There is no exchange rate without a connection, so they can only keep their numbers.'),
+      options: [
+        { value: 'convert', html: 'Convert them once with ' + (old ? 'the rate from ' + dayLabel(old) : 'today\'s rate') + '. ' + becomes(n * k) },
+        { value: 'keep', html: 'Keep the numbers. ' + becomes(n) }
+      ].slice(k ? 0 : 1),
+      pick: how, ok: 'Change'
+    });
+    if (!how || isLocked) return false;
+  }
+  moveAmounts(cur, from, how, k, now);
+  applyNote();
+  return true;
+}
+
+// Told once when a copy comes from a device that still shows and stores amounts with the rate of the day
+let _toldOld = false;
+function tellOldVersion(event) {
+  const v = (event.tags.find(t => t[0] === 'client') || [])[2];
+  if (_toldOld || _askDone || !v || !versionLt(v, NOTE_SINCE) || chosenCurrency() === 'USD') return;
+  _toldOld = true;
+  ask({ title: 'Update your other device', text: 'Your other device has an older version of ' + APP_NAME + '. Reload it there, and check amounts you typed on it.', ok: 'OK', cancel: '' });
+}
+
+// ── One card for questions ──
+// Resolves to the picked value (true without options), or to null for Cancel, Esc and Back. Texts are HTML.
+let _askDone = null;
+function ask({ title, text, options, pick, extra = '', ok, cancel = 'Cancel', danger }) {
+  answer(null);
+  const d = document.getElementById('ask-dialog');
+  d.innerHTML = '<h2 id="ask-title">' + title + '</h2><p>' + text + '</p>' + extra +
+    (options || []).map(o => '<label class="ask-option"><input type="radio" name="ask" value="' + o.value + '"' + (o.value === pick ? ' checked' : '') +
+      ' onchange="document.getElementById(\'ask-ok\').disabled=false"><span>' + o.html + '</span></label>').join('') +
+    '<div class="keep-buttons">' + (cancel ? '<button onclick="answer(null)">' + cancel + '</button>' : '') +
+    '<button class="go' + (danger ? ' danger' : '') + '" id="ask-ok" onclick="answer((document.querySelector(\'#ask-dialog input:checked\')||{value:true}).value)"' +
+    (options && !pick ? ' disabled' : '') + '>' + ok + '</button></div>';
+  d.onclose = () => { if (!d.open) answer(null); };
+  d.showModal();
+  return new Promise(resolve => { _askDone = resolve; });
+}
+function answer(value) {
+  const done = _askDone;
+  _askDone = null;
+  document.getElementById('ask-dialog').close();
+  if (done) done(value);
+}
 
 // ── BACKUP REMINDER AND LAST KNOWN PRICES ───────────────────────────────────
 // Cache and Cache Flow share this block. What it stores stays on this device and is not
@@ -7465,8 +7848,8 @@ async function askPrice(url) {
 function shownCurrency() { return dollarsOnly ? 'USD' : chosenCurrency(); }
 
 function useRate(rate) {
-  fxRate = rate ? rate.v : 1;
-  dollarsOnly = !rate;
+  dayRate = rate ? rate.v : 0;
+  applyNote();
   rateFor = chosenCurrency();
   const pair = document.getElementById('btcPairLabel');
   if (pair) pair.textContent = 'BTC / ' + shownCurrency();
@@ -7494,16 +7877,16 @@ async function fetchFxRate(hold) {
 function pickBtcPrice(price) {
   const kept = price > 0 ? null : keptBtcPrice();
   btcMissing = !(price > 0) && !kept;
-  btcAt = kept && Date.now() - Date.parse(kept.at) > 10 * 60 * 1000 ? kept.at : null;
+  btcAt = kept && isOld(kept) ? kept.at : null;
   return price > 0 ? price : kept ? kept.v : null;
 }
 
 function showPriceNote() {
   const parts = [];
   if (dollarsOnly && !rateAsked) parts.push('No exchange rate for ' + chosenCurrency() + ' yet, so amounts are in US dollars.');
-  if (rateAt) parts.push('Old exchange rate, from ' + dayLabel(rateAt) + '.');
+  if (rateAt && (hasBitcoin() || !ledgerNote())) parts.push('Old exchange rate, from ' + dayLabel(rateAt) + '.');
   if (btcAt && !btcAsked) parts.push('Old Bitcoin price, from ' + dayLabel(btcAt) + '.');
-  if (btcMissing && !btcAsked && hasBitcoin()) parts.push('No Bitcoin price yet, so bitcoin is not counted.');
+  if (!btcPrice && !btcAsked && !rateAsked && hasBitcoin()) parts.push('No Bitcoin price yet, so bitcoin is not counted.');
   const note = document.getElementById('priceNote');
   note.textContent = parts.join(' ');
   note.classList.toggle('hidden', !parts.length);
@@ -7511,7 +7894,7 @@ function showPriceNote() {
 
 // Every 5 minutes and when the connection is back
 function checkPrices() {
-  if (rateAt || dollarsOnly) refreshPrices(true);
+  if (rateAt || !dayRate) refreshPrices(true);
   else fetchBtcPrice(false);
 }
 window.addEventListener('online', checkPrices);
@@ -7685,7 +8068,7 @@ function exportDone(lock, mask) {
 function buildExportPayload(mask){
   const tA=ASSET_CATS.reduce((s,c)=>s+catSumDisplay(c),0),tL=LIAB_CATS.reduce((s,c)=>s+catSumDisplay(c),0);
   const totalBtcSats = data['bitcoin'].reduce((s,r)=>s+(parseFloat(r.value)||0),0);
-  const payload = {exportedAt:new Date().toISOString(),currency,...pricesForExport(),summary:{totalAssets:tA,totalLiabilities:tL,netWorth:tA-tL,totalBtcSats},data,recurring,snapshots,scenarios,forecastExtras,liquidityState};
+  const payload = {exportedAt:new Date().toISOString(),currency,amounts:amounts||undefined,...pricesForExport(),summary:{totalAssets:tA,totalLiabilities:tL,netWorth:tA-tL,totalBtcSats},data,recurring,snapshots,scenarios,forecastExtras,liquidityState};
   if(!mask) return payload;
   const masked = maskAmounts(payload);
   masked._masked = true;
@@ -7693,7 +8076,8 @@ function buildExportPayload(mask){
 }
 
 function downloadExport(obj, filename){
-  const blob=new Blob([JSON.stringify(obj,null,2)],{type:'application/json'});
+  const isText=typeof obj==='string';
+  const blob=new Blob([isText?obj:JSON.stringify(obj,null,2)],{type:isText?'text/plain':'application/json'});
   const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=filename; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),60000);
 }
 
@@ -7712,16 +8096,19 @@ const ENC_EXPORT_VERSION = 1;
 
 // lock: app or own, tells the import which password to ask for
 async function exportLocked(key, salt, lock, mask){
-  const { iv, ct }=await encryptPayload(JSON.stringify(buildExportPayload(mask)),key);
-  downloadExport({
+  const enc=await encryptPayload(JSON.stringify(buildExportPayload(mask)),key);
+  downloadExport(backupEnvelope({ ...enc, salt }, lock, mask), exportFilename(mask,true));
+}
+
+function backupEnvelope({ salt, iv, ct }, lock, masked){
+  return {
     _cache: ENC_EXPORT_MAGIC,
     version: ENC_EXPORT_VERSION,
     kdf: { name:'PBKDF2', hash:'SHA-256', iterations:PBKDF2_ITERS },
     cipher: 'AES-GCM',
-    salt, iv, ct, lock,
-    masked: mask,
+    salt, iv, ct, lock, masked,
     exportedAt: new Date().toISOString()
-  }, exportFilename(mask,true));
+  };
 }
 
 function showExportPasswordPrompt(){
@@ -7813,15 +8200,18 @@ function applyImportedPayload(p){
     if(Array.isArray(p.scenarios)) { scenarios=p.scenarios; activeScenarioId=null; }
     if(Array.isArray(p.forecastExtras)) forecastExtras=p.forecastExtras;
     liquidityState = normalizeLiquidityState(p.liquidityState);
+    clearUndo();
     if(CURRENCIES[p.currency]){
       takePrices(p,p.currency,'BTC-'+p.currency);
       currency=p.currency;
-      refreshPrices().then(renderAll);
     }
+    takeNote(p.amounts);
+    refreshPrices().then(renderAll);
     cancelBackupImport();
     closeSettings();
     renderAll(); recalc(); buildCashFlowTab(); markChanged();
     showToast(`Imported ${finalKeys.length} categories`,'success');
+    askOldAmounts();
   }catch(err){showToast('Failed to import JSON file','error');console.error(err);}
 }
 
