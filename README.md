@@ -79,7 +79,7 @@ Everything lives in one file (`cache.html`, ~3000 lines):
 
 ## Security model
 
-- AES-256-GCM with PBKDF2-derived keys (310,000 iterations, SHA-256)
+- AES-256-GCM with PBKDF2-derived keys (600,000 iterations, SHA-256)
 - Your data is encrypted before it is written to localStorage. Only an export you choose not to lock is readable
 - 15-minute idle auto-lock destroys the in-memory key
 - No server, no cookies, no analytics, no telemetry

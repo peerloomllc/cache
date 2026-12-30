@@ -565,6 +565,8 @@
   .lock-btn.secondary{background:transparent;border:1px solid var(--border-light);color:var(--text-muted)}
   .lock-btn.secondary:hover{border-color:var(--text-dim);color:var(--text);background:transparent}
   .lock-error{font-family:var(--mono);font-size:15px;color:var(--red);text-align:center;min-height:16px}
+  .lock-field[hidden]{display:none}
+  .pw-strength{font-family:var(--mono);font-size:14px;line-height:1.4;color:var(--text-muted)}
   .lock-hint{font-family:var(--mono);font-size:14px;color:var(--text-dim);text-align:center}
   .lock-forgot{font-family:var(--mono);font-size:13px;color:var(--text-muted);text-align:center;background:none;border:none;cursor:pointer;letter-spacing:.5px;padding:2px;min-height:44px;text-decoration:underline;text-underline-offset:3px}
   .lock-forgot:hover{color:var(--red)}
@@ -717,6 +719,9 @@
   .ask-option input{appearance:none;width:24px;height:24px;margin:0;flex-shrink:0;border:2px solid var(--text-muted);border-radius:50%;background:transparent}
   .ask-option input:checked{border:7px solid var(--accent)}
   .ask-option + .keep-buttons{margin-top:12px}
+  .sync-code{font-family:var(--mono);font-size:14px;line-height:1.5;word-break:break-all;color:var(--text);background:var(--surface2);padding:12px;border-radius:4px;margin-bottom:12px}
+  dialog .lock-label{display:block;margin-bottom:6px}
+  dialog .lock-error{margin:8px 0}
   .ask-wide{width:100%;min-height:44px;margin-bottom:16px;font-family:var(--mono);font-size:14px;border-radius:4px;cursor:pointer;border:1px solid var(--accent-dim);background:transparent;color:var(--text)}
   #version-modal{position:fixed;inset:0;z-index:999;background:rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;animation:fadeIn .15s ease}
   #version-modal.hidden{display:none}
@@ -909,19 +914,26 @@
     </div>
     <!-- Set password form (first run or change) -->
     <div id="lock-form-set" style="display:none;flex-direction:column;gap:12px">
-      <div class="lock-field">
-        <div class="lock-label">New Password</div>
-        <input class="lock-input" type="password" id="lock-set-pw" placeholder="Choose a strong password"
-          onkeydown="if(event.key==='Enter')document.getElementById('lock-set-pw2').focus()">
+      <div class="lock-field" id="lock-set-current-field" hidden>
+        <label class="lock-label" for="lock-set-current">Current Password</label>
+        <input class="lock-input" type="password" id="lock-set-current" autocomplete="current-password"
+          onkeydown="if(event.key==='Enter')document.getElementById('lock-set-pw').focus()">
       </div>
       <div class="lock-field">
-        <div class="lock-label">Confirm Password</div>
-        <input class="lock-input" type="password" id="lock-set-pw2" placeholder="Repeat password"
+        <label class="lock-label" for="lock-set-pw">New Password</label>
+        <input class="lock-input" type="password" id="lock-set-pw" placeholder="Choose a strong password" autocomplete="new-password"
+          oninput="showPasswordHint('lock-set-strength',this.value)"
+          onkeydown="if(event.key==='Enter')document.getElementById('lock-set-pw2').focus()">
+        <div class="pw-strength" id="lock-set-strength" role="status"></div>
+      </div>
+      <div class="lock-field">
+        <label class="lock-label" for="lock-set-pw2">Confirm Password</label>
+        <input class="lock-input" type="password" id="lock-set-pw2" placeholder="Repeat password" autocomplete="new-password"
           onkeydown="if(event.key==='Enter')submitSetPassword()">
       </div>
       <div class="lock-progress" id="lock-set-progress"><div class="lock-progress-bar" id="lock-set-progress-bar"></div></div>
-      <div class="lock-error" id="lock-set-error"></div>
-      <button class="lock-btn" onclick="submitSetPassword()">Set Password &amp; Continue</button>
+      <div class="lock-error" id="lock-set-error" role="alert"></div>
+      <button class="lock-btn" id="lock-set-btn" onclick="submitSetPassword()"></button>
       <button class="lock-btn secondary" id="lock-set-cancel" onclick="cancelChangePassword()" style="display:none">Cancel</button>
     </div>
     <div class="lock-hint" id="lock-hint">Your data is encrypted with AES-256-GCM. The password is never stored.</div>
@@ -1966,10 +1978,17 @@ const STORAGE_META   = 'cache-v1-meta';  // salt of ledgers last saved before 1.
     });
   } catch (_) {} // the lock screen says that storage is blocked
 })();
-const APP_VERSION = '1.15';
+const APP_VERSION = '1.16';
 const APP_NAME    = 'Cache';
 const FILE_NAME   = 'cache'; // start of the names of exported files
 const CHANGELOG = [
+  { version: '1.16', items: [
+    'Changing your password asks for the current one first',
+    'New passwords get a stronger lock, and Cache tells you how good a new password is. Change your password once to get it for the data you have',
+    'Your sync key shows only after you type your password in a hidden field, and it has a Copy button',
+    'Cache takes a balance only from the bank tab it opened. If it comes from another website, Cache asks you first',
+    'No names or amounts stay in the page while Cache is locked',
+  ]},
   { version: '1.15', items: [
     'Amounts in another currency stay as you typed them. If yours is not the dollar, Cache asks you once what your old amounts are in',
     'If you change your currency, Cache asks whether to convert your amounts or to keep the numbers',
@@ -2066,11 +2085,13 @@ const CHANGELOG = [
   ]}
 ];
 
-const PBKDF2_ITERS   = 310000;
+const PBKDF2_ITERS   = 600000;   // rounds for every new password
+const OLD_ITERS      = 310000;   // data and files without a number of rounds
 const IDLE_TIMEOUT   = 15 * 60 * 1000;        // 15 minutes
 
 let sessionKey       = null;   // CryptoKey in memory, cleared on lock
 let sessionSalt      = null;   // base64 salt that belongs to sessionKey
+let sessionRounds    = 0;      // PBKDF2 rounds that belong to sessionKey
 let idleTimer        = null;
 let isLocked         = true;
 let isFirstRun       = false;
@@ -2162,11 +2183,11 @@ function b642buf(b64) {
   return buf.buffer;
 }
 
-async function deriveKey(password, salt) {
+async function deriveKey(password, salt, rounds) {
   const enc  = new TextEncoder();
   const base = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveKey']);
   return crypto.subtle.deriveKey(
-    { name:'PBKDF2', salt, iterations:PBKDF2_ITERS, hash:'SHA-256' },
+    { name:'PBKDF2', salt, iterations:rounds, hash:'SHA-256' },
     base,
     { name:'AES-GCM', length:256 },
     false,
@@ -2372,12 +2393,21 @@ function showLockScreen(mode='unlock') {
   document.getElementById('lock-form-set').style.display = mode==='set' ? 'flex' : 'none';
   showLockProblem(null);
   document.getElementById('lock-set-error').textContent = '';
+  document.getElementById('lock-set-cancel').disabled = false;
+  clearNewPassword();
 
   if (mode==='set') {
     document.getElementById('lock-subtitle').textContent = isChangingPw ? 'Change your password' : 'Set a password to protect your data';
-    document.getElementById('lock-hint').textContent = 'AES-256-GCM encryption · PBKDF2 310k iterations · password never stored';
+    const askCurrent = needsCurrentPassword();
+    document.getElementById('lock-hint').textContent = 'Your data is encrypted with AES-256-GCM. The password is never stored, so nobody can reset it.';
+    document.getElementById('lock-set-current-field').hidden = !askCurrent;
+    document.getElementById('lock-set-btn').textContent = askCurrent ? 'Change Password' : 'Set Password & Continue';
     document.getElementById('lock-set-cancel').style.display = isChangingPw ? 'block' : 'none';
-    setTimeout(()=>document.getElementById('lock-set-pw').focus(), 80);
+    showPasswordHint('lock-set-strength', '');
+    document.getElementById('lock-set-btn').disabled = false;
+    setLockProgress('lock-set-progress', 'lock-set-progress-bar', 0, false);
+    _pwRun = null;
+    setTimeout(() => document.getElementById(askCurrent ? 'lock-set-current' : 'lock-set-pw').focus(), 80);
   } else {
     document.getElementById('lock-subtitle').textContent = 'Enter your password to unlock';
     document.getElementById('lock-hint').textContent = 'Your data is encrypted with AES-256-GCM. The password is never stored.';
@@ -2388,8 +2418,7 @@ function showLockScreen(mode='unlock') {
 function hideLockScreen() {
   document.getElementById('lock-screen').classList.add('hidden');
   document.getElementById('lock-pw-input').value = '';
-  document.getElementById('lock-set-pw').value   = '';
-  document.getElementById('lock-set-pw2').value  = '';
+  clearNewPassword();
 }
 
 function setStickyOffsets() {
@@ -2437,19 +2466,25 @@ async function sumOf(iv, ct, salt) {
   return buf2b64(await crypto.subtle.digest('SHA-256', new TextEncoder().encode([iv, ct, salt].join('|'))));
 }
 
-async function lockedRecord(text, key, salt) {
+async function lockedRecord(text, key, salt, rounds) {
   const { iv, ct } = await encryptPayload(text, key);
-  return JSON.stringify({ iv, ct, salt, sum: await sumOf(iv, ct, salt) });
+  return JSON.stringify({ iv, ct, salt, rounds, sum: await sumOf(iv, ct, salt) });
+}
+
+// Data and files from before the number was stored use OLD_ITERS. null: the number cannot be right
+function roundsIn(n) {
+  if (n === undefined) return OLD_ITERS;
+  return Number.isInteger(n) && n >= OLD_ITERS && n <= 10000000 ? n : null;
 }
 
 function lockedParts(raw) {
   try {
-    const enc = JSON.parse(raw), salt = storedSalt();
-    return [enc.iv, enc.ct, salt].every(s => typeof s === 'string' && b642buf(s).byteLength > 0) ? { ...enc, salt } : null;
+    const enc = JSON.parse(raw), salt = storedSalt(), rounds = roundsIn(enc.rounds);
+    return rounds && [enc.iv, enc.ct, salt].every(s => typeof s === 'string' && b642buf(s).byteLength > 0) ? { ...enc, salt, rounds } : null;
   } catch { return null; }
 }
 
-// Errors with plain: true are meant for the person. damaged: offer to save the locked data as a file
+// Errors with plain: true are meant for the person. damaged: offer to save the locked data as a file. wrong: the password is wrong
 function lockProblem(text, damaged) { return Object.assign(new Error(text), { plain: true, damaged }); }
 function storageBlocked() { return lockProblem('This browser does not let ' + APP_NAME + ' read its saved data. Allow storage for this site and reload.'); }
 function damagedData() { return lockProblem('The data saved on this device is damaged, so no password can open it. Save it as a file before you erase anything.', true); }
@@ -2461,11 +2496,11 @@ async function openStored(pw) {
   if (!window.crypto || !crypto.subtle) throw lockProblem('This browser cannot open locked data on this page. Use the address that starts with https or another browser.');
   const enc = lockedParts(raw);
   if (!enc || (enc.sum && enc.sum !== await sumOf(enc.iv, enc.ct, enc.salt))) throw damagedData();
-  const key = await deriveKey(pw, b642buf(enc.salt));
+  const key = await deriveKey(pw, b642buf(enc.salt), enc.rounds);
   let text;
   try { text = await decryptPayload(enc.iv, enc.ct, key); }
-  catch { throw lockProblem(enc.sum ? 'Incorrect password. Please try again.' : 'This password does not open your data. Check it and try again.'); }
-  try { return { key, salt: enc.salt, raw, ledger: JSON.parse(text), noSum: !enc.sum }; }
+  catch { throw Object.assign(lockProblem(enc.sum ? 'Incorrect password. Please try again.' : 'This password does not open your data. Check it and try again.'), { wrong: true }); }
+  try { return { key, salt: enc.salt, rounds: enc.rounds, raw, ledger: JSON.parse(text), noSum: !enc.sum }; }
   catch { throw lockProblem('Your password is right, but the data inside is damaged. Nothing was changed.', true); }
 }
 
@@ -2539,11 +2574,12 @@ async function submitUnlock() {
 
   let opened = false;
   try {
-    const { key, salt, raw, ledger, noSum } = await openStored(pw);
+    const { key, salt, rounds, raw, ledger, noSum } = await openStored(pw);
     opened = true;
     setLockProgress('lock-progress','lock-progress-bar', 90, true);
     sessionKey = key;
     sessionSalt = salt;
+    sessionRounds = rounds;
     _storedRaw = raw;
     applyLoadedPayload(ledger);
     await loadSyncKey();
@@ -2568,11 +2604,30 @@ async function submitUnlock() {
   }
 }
 
+function clearNewPassword() {
+  for (const id of ['lock-set-current', 'lock-set-pw', 'lock-set-pw2']) document.getElementById(id).value = '';
+}
+
 // ── SET / CHANGE PASSWORD ───────────────────────────────────────────────────
+let _pwRun = null; // the change of password that is running
+// Data from before passwords were required has no current one
+function needsCurrentPassword() { return isChangingPw && !!localStorage.getItem(STORAGE_ENC); }
+
+// Says in words how good a new password is. It never stops anyone
+function showPasswordHint(id, pw) {
+  document.getElementById(id).textContent =
+    !pw ? 'Three or four random words are easy to remember and hard to guess.'
+    : pw.length < 8 ? 'Too short. Use at least 8 characters.'
+    : pw.length < 12 || new Set(pw).size < 6 || /^\d+$|passw|qwert|1234|abcd/i.test(pw) ? 'Easy to guess. Add a few words.'
+    : pw.length < 16 ? 'Good.' : 'Strong.';
+}
+
 async function submitSetPassword() {
   const pw  = document.getElementById('lock-set-pw').value;
   const pw2 = document.getElementById('lock-set-pw2').value;
   const errEl = document.getElementById('lock-set-error');
+  const btn = document.getElementById('lock-set-btn');
+  if (btn.disabled) return;
   errEl.textContent = '';
 
   if (pw.length < 8) {
@@ -2587,16 +2642,34 @@ async function submitSetPassword() {
   }
 
   setLockProgress('lock-set-progress','lock-set-progress-bar', 50, true);
+  btn.disabled = true;
+  const cancel = document.getElementById('lock-set-cancel'), run = _pwRun = {}; // Cancel and the automatic lock end this run
+  if (needsCurrentPassword()) {
+    const current = document.getElementById('lock-set-current');
+    try { await openStored(current.value); }
+    catch (e) {
+      if (run !== _pwRun) return;
+      setLockProgress('lock-set-progress', 'lock-set-progress-bar', 0, false);
+      btn.disabled = false;
+      errEl.textContent = e.wrong ? 'The current password is not right. Please try again.' : e.plain ? e.message : 'The current password could not be checked. Reload the page and try again.';
+      if (e.wrong) { current.value = ''; current.focus(); }
+      return;
+    }
+  }
   const salt = crypto.getRandomValues(new Uint8Array(32));
-  const key  = await deriveKey(pw, salt);
+  const key = await deriveKey(pw, salt, PBKDF2_ITERS);
+  if (run !== _pwRun) return;
   if (isChangingPw && storedRaw() !== _storedRaw) {
     setLockProgress('lock-set-progress','lock-set-progress-bar', 0, false);
+    btn.disabled = false;
     errEl.textContent = 'Cache was saved in another tab. Press Cancel, then Save to choose which version to keep. After that you can change the password.';
     return;
   }
-  const prevKey = sessionKey, prevSalt = sessionSalt, prevNsec = syncState.encryptedNsec;
+  const prevKey = sessionKey, prevSalt = sessionSalt, prevRounds = sessionRounds, prevNsec = syncState.encryptedNsec;
   sessionKey = key;
   sessionSalt = buf2b64(salt);
+  sessionRounds = PBKDF2_ITERS;
+  cancel.disabled = true; // from here on the new password is being stored
   setLockProgress('lock-set-progress','lock-set-progress-bar', 80, true);
 
   // If we have in-memory data, encrypt and save it now
@@ -2604,10 +2677,14 @@ async function submitSetPassword() {
     if (currentNsec) syncState.encryptedNsec = await encryptNsecForStorage(currentNsec);
     await encryptAndSave();
   } catch(e) {
+    if (run !== _pwRun) return; // locked meanwhile
+    cancel.disabled = false;
     sessionKey = prevKey;
     sessionSalt = prevSalt;
+    sessionRounds = prevRounds;
     syncState.encryptedNsec = prevNsec;
     setLockProgress('lock-set-progress','lock-set-progress-bar', 0, false);
+    btn.disabled = false;
     errEl.textContent = prevKey
       ? 'Could not save with the new password. Your old password still works.'
       : 'Could not save. The password was not set.';
@@ -2616,6 +2693,7 @@ async function submitSetPassword() {
 
   setLockProgress('lock-set-progress','lock-set-progress-bar', 100, true);
   setTimeout(()=>{
+    if (run !== _pwRun) return; // locked meanwhile
     setLockProgress('lock-set-progress','lock-set-progress-bar', 0, false);
     isChangingPw = false;
     hideLockScreen();
@@ -2634,7 +2712,9 @@ function showChangePassword() {
 }
 
 function cancelChangePassword() {
+  if (document.getElementById('lock-set-cancel').disabled) return;
   isChangingPw = false;
+  _pwRun = null;
   hideLockScreen();
 }
 
@@ -2714,14 +2794,20 @@ function dropLedger() {
   syncMissed = [];
   _syncLater = null;
   isChangingPw = false;
+  _pwRun = null;
   askOld = false;
+  pendingBalanceUpdate = null;
   clearUndo();
   answer(null);
   closeSettings();
   closeSyncSetup();
+  closeLiabImport();
+  document.getElementById('toast').textContent = '';
+  document.getElementById('toast').className = 'toast';
   document.getElementById('keep-dialog').close();
   pickVersion(null);
   showSyncStatus();
+  renderSyncSettings();
   showLockScreen('unlock');
   showLedger();
 }
@@ -2784,9 +2870,9 @@ async function encryptAndSave(opts = {}) {
   const payload = JSON.stringify({ ...ledger, sync: syncState });
   try {
     if (sessionKey) {
-      const salt = sessionSalt;
+      const salt = sessionSalt, rounds = sessionRounds;
       // Salt and ciphertext share one key, so they always belong to the same password
-      const stored = await lockedRecord(payload, sessionKey, salt);
+      const stored = await lockedRecord(payload, sessionKey, salt, rounds);
       if (storedRaw() !== _storedRaw) {
         if (await keepOverOtherTab(opts)) return encryptAndSave(opts);
       }
@@ -2911,13 +2997,13 @@ async function savedCopy() {
 
 // Store only the sync settings. Changes the person did not save yet stay unsaved.
 async function saveSyncState() {
-  const key = sessionKey, salt = sessionSalt, sync = syncState;
+  const key = sessionKey, salt = sessionSalt, rounds = sessionRounds, sync = syncState;
   for (let i = 0; i < 5; i++) {
     const raw = localStorage.getItem(STORAGE_ENC);
     if (!key || !raw || storedSalt() !== salt) return;
     const enc = JSON.parse(raw);
     const ledger = JSON.parse(await decryptPayload(enc.iv, enc.ct, key));
-    const next = await lockedRecord(JSON.stringify({ ...ledger, sync }), key, salt);
+    const next = await lockedRecord(JSON.stringify({ ...ledger, sync }), key, salt, rounds);
     if (localStorage.getItem(STORAGE_ENC) !== raw) continue; // saved meanwhile, start from that
     localStorage.setItem(STORAGE_ENC, next);
     if (_storedRaw === raw) _storedRaw = next;
@@ -3719,6 +3805,7 @@ function offerUndo(name, restore) {
 function clearUndo() {
   clearTimeout(_undoTimer);
   _undo = [];
+  document.getElementById('undoNoteText').textContent = '';
   document.getElementById('undoNote').classList.add('hidden');
 }
 function undoDelete() {
@@ -4338,6 +4425,7 @@ function openSettings() {
 }
 function closeSettings() {
   resetExportPanels();
+  for (const id of ['settings-rentcast-key', 'settings-stock-key']) document.getElementById(id).value = '';
   document.getElementById('settings-modal').classList.add('hidden');
 }
 // Clears both password panels and their checkboxes, so a typed password never
@@ -4525,7 +4613,7 @@ function syncNow(opts = {}) {
       return syncRound(st, sk, await savedCopy(), opts);
     })
     .catch(err => syncReport(st, false, String(err && err.message || err)))
-    .finally(() => { if (sk) sk.fill(0); _syncBusy--; showSyncStatus(); });
+    .finally(() => { if (sk) sk.fill(0); if (_syncNewest === opts) _syncNewest = null; _syncBusy--; showSyncStatus(); });
   _syncTurn = run;
   return run;
 }
@@ -4693,6 +4781,7 @@ function askVersion(title, text, otherName, other, mineName, mineSavedAt, own = 
 }
 function pickVersion(choice) {
   document.getElementById('version-modal').classList.add('hidden');
+  document.getElementById('version-boxes').innerHTML = '';
   const done = _versionDone;
   _versionDone = null;
   if (done) done(choice);
@@ -4719,16 +4808,13 @@ async function showSyncKey() {
     showToast('Sync is disabled or sync key not loaded', 'error');
     return;
   }
-  const pw = prompt('Re-enter your app password to reveal the sync key:');
-  if (!pw) return;
-  try {
-    const testKey = await deriveKey(pw, b642buf(storedSalt()));
-    const nsecStr = await decryptPayload(syncState.encryptedNsec.iv, syncState.encryptedNsec.ct, testKey);
-    if (!nsecStr || !nsecStr.startsWith('nsec1')) throw new Error('decryption produced unexpected output');
-    prompt('Your sync key (copy and store somewhere safe):', nsecStr);
-  } catch {
-    showToast('Wrong password', 'error');
-  }
+  if (!await askPassword('Show sync key', 'Enter your app password to see your sync key.', 'Show') || !currentNsec) return;
+  ask({
+    title: 'Your sync key',
+    text: 'Anyone who has it can open your synced ledger. Keep it somewhere safe.',
+    extra: '<div class="sync-code">' + escHtml(nsecEncode(currentNsec)) + '</div><button class="ask-wide" onclick="copyAbove(this)">Copy sync key</button>',
+    ok: 'Done', cancel: ''
+  });
 }
 
 async function addSyncRelay() {
@@ -4817,6 +4903,7 @@ function closeSyncSetup() {
     try { _syncSetupState.secretKey.fill(0); } catch(_){}
   }
   _syncSetupState = null;
+  document.getElementById('sync-setup-mode-content').innerHTML = '';
   document.getElementById('sync-setup-modal').classList.add('hidden');
 }
 
@@ -5229,20 +5316,36 @@ function openBankTab(rowId, cat) {
   if (!row) return;
   if (!row.loginUrl) { showToast('Add a login URL for this account first', 'error'); return; }
   pendingBalanceUpdate = { rowId, cat };
-  const url = row.loginUrl.startsWith('http') ? row.loginUrl : 'https://' + row.loginUrl;
-  window.open(url, '_blank');
+  const url = bankUrl(row);
+  const tab = window.open(url, '_blank');
+  if (tab) bankTabs.add(tab);
   showToast('Log in, then click the bookmarklet');
 }
 
+const bankTabs = new Set(); // the tabs opened here, the only ones that may send a balance
+
+function bankUrl(row) { return String(row.loginUrl).startsWith('http') ? row.loginUrl : 'https://' + row.loginUrl; }
+
+// www.bank.com and login.bank.com are one website, and so are www.bank.co.uk and login.bank.co.uk
+function siteOf(url) {
+  try {
+    const parts = new URL(url).hostname.split('.');
+    return parts.slice(/^(co|com|net|org|gov|gob|go|ac|edu|or|ne|nom|ltd|plc|me|id)\.\w\w$/.test(parts.slice(-2).join('.')) ? -3 : -2).join('.');
+  } catch { return ''; }
+}
+
 // Receive messages from bookmarklet via postMessage
-window.addEventListener('message', function(e) {
-  if (!e.data) return;
+window.addEventListener('message', async function(e) {
+  if (!e.data || !/^https?:/.test(e.origin)) return;
+  const known = bankTabs.has(e.source);
+  const pendingRow = pendingBalanceUpdate && data[pendingBalanceUpdate.cat].find(r => r.id === pendingBalanceUpdate.rowId);
+  const bankSite = pendingRow ? siteOf(bankUrl(pendingRow)) : '';
+  const sameSite = !!bankSite && siteOf(e.origin) === bankSite;
   // Bookmarklet asking for the saved selector for the pending account
   if (e.data.type === 'cache-balance-init') {
-    if (pendingBalanceUpdate && e.source) {
-      const { rowId, cat } = pendingBalanceUpdate;
-      const row = data[cat] && data[cat].find(r => r.id === rowId);
-      let selector = (row && row.balanceSelector) || '';
+    if (known && sameSite) {
+      const { rowId } = pendingBalanceUpdate, row = pendingRow;
+      let selector = row.balanceSelector || '';
       // If multiple rows share the same loginUrl and balanceSelector, clear all to force re-pick
       if (selector && row.loginUrl) {
         const dupes = [];
@@ -5256,22 +5359,33 @@ window.addEventListener('message', function(e) {
           markChanged();
         }
       }
-      e.source.postMessage({type: 'cache-balance-config', selector}, '*');
+      e.source.postMessage({type: 'cache-balance-config', selector}, e.origin);
     }
     return;
   }
   if (e.data.type !== 'cache-balance-update') return;
   const value = parseFloat(e.data.value);
-  if (isNaN(value) || value <= 0) return;
-  if (!pendingBalanceUpdate) {
+  if (!(value > 0 && value < Infinity)) return;
+  if (!known || !pendingBalanceUpdate) {
     showToast('Click ↻ on an account first, then use the bookmarklet', 'error');
     return;
   }
-  const { rowId, cat } = pendingBalanceUpdate;
-  const row = data[cat] && data[cat].find(r => r.id === rowId);
+  const pending = pendingBalanceUpdate, { rowId, cat } = pending;
+  let row = pendingRow;
   if (!row) { pendingBalanceUpdate = null; return; }
+  if (!sameSite) {
+    const yes = await ask({
+      title: 'Balance from another website',
+      text: '<strong>' + escHtml(new URL(e.origin).hostname) + '</strong> sent a balance of <strong>' + escHtml(fmt(fx(typed('value', value)))) + '</strong> for ' + (escHtml(row.name) || 'this account') +
+        '. The login address of the account is on ' + (escHtml(bankSite) || 'another website') + '. Use this balance only if you know the website.',
+      ok: 'Use it'
+    });
+    if (!yes || pendingBalanceUpdate !== pending) return; // another account or another balance meanwhile
+    row = data[cat].find(r => r.id === rowId);
+    if (!row) return;
+  }
   row.value = typed('value', value);
-  if (e.data.selector) row.balanceSelector = e.data.selector;
+  if (typeof e.data.selector === 'string') row.balanceSelector = e.data.selector;
   pendingBalanceUpdate = null;
   renderRows(cat);
   recalc(); markChanged();
@@ -5581,6 +5695,8 @@ function openLiabImport() {
 
 function closeLiabImport() {
   document.getElementById('liab-import-modal').classList.add('hidden');
+  document.getElementById('liab-import-body').innerHTML = '';
+  document.getElementById('liab-import-modal')._items = null;
 }
 
 function confirmLiabImport() {
@@ -7843,8 +7959,45 @@ function ask({ title, text, options, pick, extra = '', ok, cancel = 'Cancel', da
 function answer(value) {
   const done = _askDone;
   _askDone = null;
-  document.getElementById('ask-dialog').close();
+  const d = document.getElementById('ask-dialog');
+  d.close();
+  d.innerHTML = '';
   if (done) done(value);
+}
+
+// Asks for the app password. Resolves to true once it is right, or to null
+function askPassword(title, text, okLabel) {
+  const done = ask({ title, text, ok: okLabel, extra:
+    '<label class="lock-label" for="ask-pw">App password</label>' +
+    '<input class="lock-input" type="password" id="ask-pw" autocomplete="current-password">' +
+    '<div class="lock-error" id="ask-pw-error" role="alert"></div>' });
+  const input = document.getElementById('ask-pw'), ok = document.getElementById('ask-ok'), error = document.getElementById('ask-pw-error');
+  const check = async () => {
+    if (ok.disabled) return;
+    if (!input.value) { error.textContent = 'Enter your app password.'; input.focus(); return; }
+    ok.disabled = true;
+    error.textContent = '';
+    try {
+      await openStored(input.value);
+      if (input.isConnected) answer(true);
+    } catch (e) {
+      ok.disabled = false;
+      error.textContent = e.plain ? e.message : 'The password could not be checked. Reload the page and try again.';
+      input.value = '';
+      input.focus();
+    }
+  };
+  ok.onclick = check;
+  input.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); check(); } };
+  input.focus();
+  return done;
+}
+
+// For a button right below the text it copies
+function copyAbove(btn) {
+  const text = btn.previousElementSibling.textContent, say = t => { btn.textContent = t; };
+  if (!navigator.clipboard) { say('Select the text and copy it yourself'); return; }
+  navigator.clipboard.writeText(text).then(() => say('Copied'), () => say('Select the text and copy it yourself'));
 }
 
 // ── BACKUP REMINDER AND LAST KNOWN PRICES ───────────────────────────────────
@@ -7990,7 +8143,7 @@ function backupNoteGo() {
 
 async function backupNow() {
   if (!sessionKey) { document.getElementById('keep-dialog').close(); openSettings(); return; }
-  await exportLocked(sessionKey, sessionSalt, 'app', false);
+  await exportLocked(sessionKey, sessionSalt, sessionRounds, 'app', false);
   document.getElementById('keep-go').textContent = 'Backup made';
   exportDone('app', false);
 }
@@ -8089,7 +8242,7 @@ function resetExportOptions() {
 async function exportJSON() {
   const { mask, lock } = exportOptions();
   if (lock === 'own') { showExportPasswordPrompt(); return; }
-  if (lock === 'app') await exportLocked(sessionKey, sessionSalt, lock, mask);
+  if (lock === 'app') await exportLocked(sessionKey, sessionSalt, sessionRounds, lock, mask);
   else downloadExport(buildExportPayload(mask), exportFilename(mask, false));
   exportDone(lock, mask);
 }
@@ -8128,19 +8281,19 @@ function exportFilename(mask, encrypted){
 // change has to be told apart from a corrupt file when someone restores a
 // year-old backup.
 const ENC_EXPORT_MAGIC   = 'cache-encrypted-backup';
-const ENC_EXPORT_VERSION = 1;
+const ENC_EXPORT_VERSION = 2; // 1: OLD_ITERS, 2: any number of rounds
 
 // lock: app or own, tells the import which password to ask for
-async function exportLocked(key, salt, lock, mask){
+async function exportLocked(key, salt, rounds, lock, mask){
   const enc=await encryptPayload(JSON.stringify(buildExportPayload(mask)),key);
-  downloadExport(backupEnvelope({ ...enc, salt }, lock, mask), exportFilename(mask,true));
+  downloadExport(backupEnvelope({ ...enc, salt, rounds }, lock, mask), exportFilename(mask,true));
 }
 
-function backupEnvelope({ salt, iv, ct }, lock, masked){
+function backupEnvelope({ salt, rounds, iv, ct }, lock, masked){
   return {
     _cache: ENC_EXPORT_MAGIC,
-    version: ENC_EXPORT_VERSION,
-    kdf: { name:'PBKDF2', hash:'SHA-256', iterations:PBKDF2_ITERS },
+    version: rounds===OLD_ITERS ? 1 : ENC_EXPORT_VERSION, // older versions of the app only open 1
+    kdf: { name:'PBKDF2', hash:'SHA-256', iterations:rounds },
     cipher: 'AES-GCM',
     salt, iv, ct, lock, masked,
     exportedAt: new Date().toISOString()
@@ -8151,12 +8304,14 @@ function showExportPasswordPrompt(){
   const el=document.getElementById('export-encrypt-panel'); if(!el)return;
   el.innerHTML='<div class="export-panel">'+
     'Choose a password for this file. It is separate from your app password, and it cannot be recovered - lose it and the backup is gone.'+
-    '<input type="password" class="settings-input" id="export-pw" placeholder="Password (8 characters minimum)" autocomplete="new-password">'+
-    '<input type="password" class="settings-input" id="export-pw2" placeholder="Confirm password" autocomplete="new-password">'+
-    '<div class="lock-error" id="export-pw-error"></div>'+
+    '<input type="password" class="settings-input" id="export-pw" placeholder="Password (8 characters minimum)" aria-label="Password for the file" autocomplete="new-password" oninput="showPasswordHint(\'export-strength\',this.value)">'+
+    '<div class="pw-strength" id="export-strength" role="status" style="margin-top:6px"></div>'+
+    '<input type="password" class="settings-input" id="export-pw2" placeholder="Confirm password" aria-label="Repeat the password" autocomplete="new-password">'+
+    '<div class="lock-error" id="export-pw-error" role="alert"></div>'+
     '<div class="form-actions">'+
     '<button class="form-btn" id="export-pw-go" onclick="confirmEncryptedExport()">Encrypt</button>'+
     '<button class="form-btn cancel" onclick="cancelEncryptedExport()">Cancel</button></div></div>';
+  showPasswordHint('export-strength','');
   const pw1=document.getElementById('export-pw'),pw2=document.getElementById('export-pw2');
   pw1.addEventListener('keydown',e=>{if(e.key==='Enter')pw2.focus();});
   pw2.addEventListener('keydown',e=>{if(e.key==='Enter')confirmEncryptedExport();});
@@ -8177,14 +8332,14 @@ async function confirmEncryptedExport(){
   if(pw.length<8){errEl.textContent='Password must be at least 8 characters.';return;}
   if(pw!==pw2){errEl.textContent='Passwords do not match.';return;}
 
-  // Key derivation is 310k PBKDF2 rounds and takes about a second, so the
+  // Key derivation can take a second or two on a phone, so the
   // button has to say something or it reads as a dead tap.
   btn.disabled=true; btn.textContent='Encrypting…';
   try{
     const { mask } = exportOptions();
     const salt=crypto.getRandomValues(new Uint8Array(32));
-    const key=await deriveKey(pw,salt);
-    await exportLocked(key, buf2b64(salt), 'own', mask);
+    const key=await deriveKey(pw,salt,PBKDF2_ITERS);
+    await exportLocked(key, buf2b64(salt), PBKDF2_ITERS, 'own', mask);
     exportDone('own', mask);
   }catch(e){
     btn.disabled=false; btn.textContent='Encrypt';
@@ -8271,6 +8426,19 @@ function cancelBackupImport(){
   const el=document.getElementById('import-backup-panel'); if(el)el.innerHTML='';
 }
 
+// An older version writes the old number of rounds into the file of a locked ledger, whatever the ledger uses
+async function openLocked(env, pw) {
+  const rounds = roundsIn(env.kdf && env.kdf.iterations);
+  if (!rounds) throw new Error('Number of rounds');
+  // AES-GCM authenticates, so a wrong password fails here rather than
+  // producing garbage that then fails to parse.
+  const open = async n => decryptPayload(env.iv, env.ct, await deriveKey(pw, b642buf(env.salt), n));
+  return open(rounds).catch(e => {
+    if (rounds !== OLD_ITERS || env.lock !== 'app') throw e;
+    return open(PBKDF2_ITERS);
+  });
+}
+
 async function confirmImportDecrypt(){
   const env=pendingEncryptedBackup; if(!env)return;
   const pw=(document.getElementById('import-pw')||{}).value||'';
@@ -8282,12 +8450,8 @@ async function confirmImportDecrypt(){
   btn.disabled=true; btn.textContent='Unlocking…';
 
   let plain;
-  try{
-    // AES-GCM authenticates, so a wrong password fails here rather than
-    // producing garbage that then fails to parse.
-    const key=await deriveKey(pw,b642buf(env.salt));
-    plain=await decryptPayload(env.iv,env.ct,key);
-  }catch(e){
+  try{ plain=await openLocked(env,pw); }
+  catch(e){
     btn.disabled=false; btn.textContent='Unlock';
     errEl.textContent='Wrong password, or the file is damaged.';
     return;
