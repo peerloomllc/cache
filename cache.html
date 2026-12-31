@@ -679,6 +679,10 @@
   .sync-relay-url{flex:1;word-break:break-all;overflow:hidden;color:var(--text-muted)}
   .sync-relay-rm{background:none;border:1px solid var(--border-light);color:var(--text-dim);font-family:var(--mono);font-size:14px;width:24px;height:24px;border-radius:3px;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;padding:0;line-height:1}
   .sync-relay-rm:hover{color:var(--red);border-color:var(--red)}
+  .sync-summary{display:flex;align-items:center;min-height:44px;font-family:var(--mono);font-size:15px;color:var(--text);cursor:pointer;list-style:none;user-select:none}
+  .sync-summary::-webkit-details-marker{display:none}
+  .sync-summary::before{content:"\25B8";display:inline-block;margin-right:8px;color:var(--text-muted);transition:transform .12s}
+  details[open] > .sync-summary::before{transform:rotate(90deg)}
   #sync-settings-details[open] > summary > span:first-child{transform:rotate(90deg)}
   #sync-settings-details > summary > span:first-child{display:inline-block;transition:transform .15s ease}
   .sync-problem{font-family:var(--mono);font-size:14px;color:var(--red);line-height:1.5;margin-bottom:10px}
@@ -886,7 +890,7 @@
     /* Modals: full-width on small screens */
     .settings-card,.about-card,.bm-card,.onboarding-card,.lock-card,.pwa-gate-card,.liab-import-card,.whats-new-card{max-width:calc(100vw - 32px);padding:24px 20px;max-height:85vh;overflow-y:auto}
     .form-actions{width:100%;justify-content:center;gap:12px}
-    .form-actions .form-btn{flex:1 1 0;max-width:200px;min-width:0;padding:9px 10px}
+    .form-actions .form-btn{flex:1 1 0;max-width:200px;min-width:0;padding:9px 10px;white-space:normal}
     .about-card{max-height:80vh;gap:12px}
     .about-card .about-body{font-size:14px;line-height:1.5}
     .about-card .about-link{font-size:15px;padding:7px 10px}
@@ -1101,33 +1105,35 @@
   </div>
 </dialog>
 
-<!-- ══ NOSTR SYNC SETUP WIZARD ══ -->
+<!-- ══ SYNC SETUP ══ -->
 <dialog id="sync-setup-modal" class="window" aria-labelledby="sync-setup-title" onclick="if(event.target===this)closeSyncSetup()" onclose="if(!this.open)closeSyncSetup()">
   <div class="settings-card" style="max-width:min(460px,calc(100vw - 32px))">
     <h2 class="settings-title" id="sync-setup-title" tabindex="-1" autofocus>Set up cross-device sync</h2>
-    <div class="settings-help sent-note">Sync sends an encrypted copy of your ledger to the relays below. They cannot read it. They can see that it comes from Cache, when you open or save it, how big it is and your internet address. A copy can stay there after you turn sync off.</div>
+    <div class="settings-help sent-note">Sync sends a locked copy of your ledger to the servers listed under Advanced. They cannot read it. They can see that it comes from Cache, when you open or save it, how big the copy is and your internet address. A copy can stay there after you turn sync off.</div>
     <div>
-      <div class="settings-section-label" style="margin-bottom:8px">Mode</div>
+      <div class="settings-section-label" style="margin-bottom:8px">Sync code</div>
       <div style="display:flex;gap:8px">
-        <button class="settings-close-btn" id="sync-mode-generate" onclick="syncSetupSetMode('generate')" style="flex:1">Create New</button>
-        <button class="settings-close-btn" id="sync-mode-paste" onclick="syncSetupSetMode('paste')" style="flex:1">Use Existing</button>
+        <button class="settings-close-btn" id="sync-mode-generate" onclick="syncSetupSetMode('generate')" style="flex:1;white-space:normal;padding-left:8px;padding-right:8px">New sync code</button>
+        <button class="settings-close-btn" id="sync-mode-paste" onclick="syncSetupSetMode('paste')" style="flex:1;white-space:normal;padding-left:8px;padding-right:8px">I have a code</button>
       </div>
     </div>
     <hr class="about-divider">
     <div id="sync-setup-mode-content"></div>
     <hr class="about-divider">
-    <div>
-      <div class="settings-section-label" style="margin-bottom:8px">Relays</div>
+    <details id="sync-setup-advanced">
+      <summary class="sync-summary">Advanced</summary>
+      <div class="settings-help sync-servers-help" style="margin-bottom:8px"></div>
       <div id="sync-setup-relay-list"></div>
-      <div style="display:flex;flex-direction:column;gap:6px;margin:6px 0">
-        <input type="text" class="settings-input" id="sync-setup-relay-input" placeholder="wss://relay.example.com">
-        <button class="settings-close-btn" onclick="syncSetupAddRelay()">Add relay</button>
+      <div style="display:flex;flex-direction:column;gap:6px;margin:6px 0 14px">
+        <input type="text" class="settings-input" id="sync-setup-relay-input" placeholder="wss://relay.example.com" aria-label="Server address">
+        <button class="settings-close-btn" onclick="syncSetupAddRelay()">Add server</button>
       </div>
-    </div>
+      <div id="sync-setup-id"></div>
+    </details>
     <hr class="about-divider">
     <div class="form-actions">
       <button class="form-btn cancel" onclick="closeSyncSetup()">Cancel</button>
-      <button class="form-btn" id="sync-setup-finish-btn" onclick="syncSetupFinish()" disabled>Enable sync</button>
+      <button class="form-btn" id="sync-setup-finish-btn" onclick="syncSetupFinish()" disabled>Turn on sync</button>
     </div>
     <div class="sync-problem" id="sync-setup-error"></div>
   </div>
@@ -1191,7 +1197,7 @@
           <li><strong>Finnhub</strong>, with your own key: the ticker symbols you look up.</li>
           <li><strong>RentCast</strong>, with your own key: the address of the home you look up.</li>
           <li><strong>Zillow and Google Maps</strong>: the address of the home, when you tap their link.</li>
-          <li><strong>Sync relays</strong>, if you turn on sync: an encrypted copy of your ledger. They cannot read it, but they can see that it comes from Cache, when you open or save it and how big it is. A copy can stay there after you turn sync off.</li>
+          <li><strong>Sync servers</strong>, if you turn on sync: a locked copy of your ledger. They cannot read it, but they can see that it comes from Cache, when you open or save it and how big it is. A copy can stay there after you turn sync off.</li>
         </ul>
         More in the <a href="https://peerloomllc.com/cache/privacy" target="_blank" rel="noopener" style="color:var(--accent)">privacy policy</a>.
       </div>
@@ -2019,7 +2025,7 @@ const STORAGE_META   = 'cache-v1-meta';  // salt of ledgers last saved before 1.
     });
   } catch (_) {} // the lock screen says that storage is blocked
 })();
-const APP_VERSION = '1.17';
+const APP_VERSION = '1.18';
 const calm = matchMedia('(prefers-reduced-motion: reduce)'); // someone who wants less motion
 // Text follows the text size set on the phone, up to 140%
 function followTextSize() {
@@ -2037,6 +2043,12 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) foll
 const APP_NAME    = 'Cache';
 const FILE_NAME   = 'cache'; // start of the names of exported files
 const CHANGELOG = [
+  { version: '1.18', items: [
+    'Sync is easier to understand: one sync code for all your devices, with the buttons "Get the latest" and "Send mine". The list of servers moved to Advanced',
+    'If your ledger gets too large to sync, Cache can shorten the history that is older than a year. It asks you first',
+    'When you remove a server from the list, Cache asks it to remove the locked copy too',
+    'If there is no copy on your servers any more, Cache tells you what to do and does not send an older ledger by itself',
+  ]},
   { version: '1.17', items: [
     'Text, hints and field borders are easier to see, in light and dark. The smallest letters are larger',
     'Cache follows the text size set on your phone, and long names go to a second line instead of being cut off',
@@ -2212,6 +2224,7 @@ const SYNC_WAIT_MS   = 10000;        // how long a relay gets to answer
 const SYNC_GRACE_MS  = 2000;         // how long to wait for the others when that is enough
 const SYNC_PACK_FROM = 40960;        // bytes; longer texts make events over 64 KB, which many relays refuse
 const SYNC_MAX_TEXT  = 65535;        // bytes; NIP-44 cannot encrypt more
+const SYNC_TOO_LARGE = 'This ledger is too large to sync. Cache keeps saving it on this device.';
 function defaultSyncState() {
   return {
     enabled: false,
@@ -2336,7 +2349,7 @@ async function packForSync(text) {
   if (new Blob([text]).size <= SYNC_PACK_FROM) return text;
   const packed = await new Response(new Blob([text]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer();
   const out = 'gz:' + buf2b64(packed);
-  if (out.length > SYNC_MAX_TEXT) throw new Error('This ledger is too large to sync.');
+  if (out.length > SYNC_MAX_TEXT) throw Object.assign(new Error(SYNC_TOO_LARGE), { tooLarge: true });
   return out;
 }
 
@@ -2360,6 +2373,10 @@ function getSyncPool() {
   return _syncPool;
 }
 
+// The same server can be written in several ways, for example with a / at the end
+function plainUrl(url) {
+  try { return NostrTools.utils.normalizeURL(url.trim()).replace(/\/$/, ''); } catch (_) { return url.trim(); }
+}
 function relayNames(urls) { return urls.map(u => u.replace(/^wss?:\/\//, '')).join(', '); }
 
 async function sendToRelay(url, event) {
@@ -2789,7 +2806,7 @@ document.addEventListener('keydown', function(e) {
 
 // ── RESET APP ───────────────────────────────────────────────────────────────
 // forgotPassword asks first
-const SYNC_COPY_STAYS = 'If you use sync, an encrypted copy stays on the relays. To remove it, set up sync again with your sync key and turn it off on all devices.';
+const SYNC_COPY_STAYS = 'If you use sync, a locked copy stays on the servers. To remove it, set up sync again with your sync code and turn it off on all devices.';
 function eraseDevice() {
   // Wipe encrypted payload, salt, and any legacy plaintext
   localStorage.removeItem(STORAGE_ENC);
@@ -3139,6 +3156,7 @@ function applyLoadedPayload(p, own) {
     if (!Array.isArray(syncState.relays) || syncState.relays.length === 0) {
       syncState.relays = DEFAULT_SYNC_RELAYS.slice();
     }
+    syncState.relays = [...new Set(syncState.relays.map(plainUrl))];
   } else {
     syncState = defaultSyncState();
   }
@@ -3238,8 +3256,8 @@ function seedDemoData() {
 // Two-step mini-tour fired only for users upgrading past SYNC_TOUR_INTRODUCED_IN.
 // Framed as "what's new" since these users have already done the full tour.
 const SYNC_TOUR_STEPS = [
-  { target: null, label: 'New: cross-device sync', body: 'You can now keep <strong>Cache</strong> in sync across multiple devices over the <strong>NOSTR</strong> network.<br><br>Snapshots are encrypted under a <strong>sync key (nsec)</strong> only your devices know. The relays cannot read them, but they can see when you use Cache and your internet address. Off by default; opt in from Settings.' },
-  { target: '#settingsBtn', label: 'Set up sync', body: 'Open <strong>Settings \u2699</strong>, expand the <strong>Cross-device sync</strong> section, and tap <strong>Set up sync\u2026</strong>.<br><br>Pick <strong>Create New</strong> on your first device (you\u2019ll get an nsec \u2014 save it somewhere safe), then <strong>Use Existing</strong> on any other device to paste the same nsec.' }
+  { target: null, label: 'New: cross-device sync', body: 'Cache can keep your ledger the same on your phone, laptop and tablet. They share one <strong>sync code</strong>, and a saved change on one device shows up on the others.<br><br>A locked copy then goes to public servers. Only devices with your code can open it. The servers can see when you use Cache and your internet address. Off by default.' },
+  { target: '#settingsBtn', label: 'Set up sync', body: 'Open <strong>Settings</strong>, then <strong>Cross-device sync</strong>, and tap <strong>Set up sync\u2026</strong>. Create a new sync code on your first device and enter it on the others.' }
 ];
 
 const TOUR_STEPS = [
@@ -3255,8 +3273,8 @@ const TOUR_STEPS = [
   { target: '#cf-rec-wrap', label: 'Recurring items', body: 'Add recurring <strong>income</strong> and <strong>expenses</strong> like salary, rent, subscriptions and loan payments. Supports weekly, biweekly, monthly, quarterly and annual frequencies.<br><br>Use <strong>Import from liabilities</strong> to auto-create expenses from your ledger.' },
   { target: '#cf-table-wrap', label: 'Revolving interest', body: 'Interest burden is scoped to <strong>revolving debt</strong> (credit cards and BTC-backed loans) where paying down the balance directly reduces your interest cost. Fixed-term loan payments belong in recurring expenses instead.' },
   { target: 'button[onclick="saveData()"]', label: 'Save your data', body: 'Your data is encrypted with <strong>AES-256-GCM</strong> and stored locally. Save often, and export a backup now and then.', onEnter: () => tourSwitchTab('ledger') },
-  { target: null, label: 'Cross-device sync (optional)', body: 'If you use Cache on more than one device, you can keep them in sync over the <strong>NOSTR</strong> network.<br><br>An encrypted copy then goes to public relays. Only devices with your <strong>sync key (nsec)</strong> can read it. The relays can see when you use Cache and your internet address. Off by default.' },
-  { target: '#settingsBtn', label: 'Where to set it up', body: 'When you’re ready, open <strong>Settings ⚙</strong> → expand <strong>Cross-device sync</strong> → <strong>Set up sync…</strong>.<br><br>On your first device pick <strong>Create New</strong>, save the nsec it gives you somewhere safe (a password manager works), then on any other device pick <strong>Use Existing</strong> and paste the same nsec.' }
+  { target: null, label: 'Cross-device sync (optional)', body: 'Cache can keep your ledger the same on your phone, laptop and tablet. They share one <strong>sync code</strong>, and a saved change on one device shows up on the others.<br><br>A locked copy then goes to public servers. Only devices with your code can open it. The servers can see when you use Cache and your internet address. Off by default.' },
+  { target: '#settingsBtn', label: 'Where to set it up', body: 'Open <strong>Settings</strong>, then <strong>Cross-device sync</strong>, and tap <strong>Set up sync…</strong>. Create a new sync code on your first device and enter it on the others.' }
 ];
 let currentTourSteps = TOUR_STEPS;
 let tourIndex = -1;
@@ -4569,55 +4587,55 @@ function renderSyncSettings() {
   if (!syncState.enabled) {
     body.innerHTML = problem +
       '<div class="settings-help" style="margin-bottom:10px">' +
-        'Pair multiple devices to keep your Cache ledger in sync via the NOSTR network. ' +
-        'Snapshots are encrypted under a sync key (nsec) only your devices know. ' +
-        'Off by default.' +
+        'Keep your ledger the same on all your devices. They share one sync code. ' +
+        'What is sent is locked, and only devices with the code can open it.' +
       '</div>' +
       '<button class="settings-close-btn" onclick="startSyncSetup()" style="width:100%">Set up sync…</button>';
     return;
   }
 
+  const off = '<button class="settings-close-btn" onclick="disableSync()" style="width:100%;color:var(--red);border-color:var(--red-dim)">Turn off sync</button>';
   if (!currentNsec) {
     body.innerHTML =
-      '<div class="sync-problem">Sync is not working. The sync key cannot be opened, which can happen when the password was changed in an older version of Cache.</div>' +
-      '<div class="settings-help" style="margin-bottom:10px">Enter the key again. You find it where you saved it, or on another device under "Show full sync key".</div>' +
-      '<button class="settings-close-btn" onclick="startSyncSetup(\'paste\')" style="width:100%">Enter sync key</button>' +
-      '<button class="settings-close-btn" onclick="disableSync()" style="width:100%;margin-top:6px;color:var(--red);border-color:var(--red-dim)">Disable sync</button>';
+      '<div class="sync-problem">Sync is not working. The sync code cannot be opened, which can happen when the password was changed in an older version of Cache.</div>' +
+      '<div class="settings-help" style="margin-bottom:10px">Enter the code again. You find it where you saved it, or on another device under "Show sync code".</div>' +
+      '<button class="settings-close-btn" onclick="startSyncSetup(\'paste\')" style="width:100%;margin-bottom:8px">Enter sync code</button>' + off;
     return;
   }
 
+  const advanced = body.querySelector('details');
+  const btn = (label, action, gap) => '<button class="settings-close-btn" onclick="' + action + '" style="width:100%;margin-bottom:' + gap + 'px">' + label + '</button>';
   let html = problem ? '<div class="settings-help">Not synced</div>' + problem : '';
-  html += '<div class="settings-help" style="margin-bottom:4px">Sync key (npub)</div>';
-  html += '<div style="font-family:var(--mono);font-size:12px;word-break:break-all;margin-bottom:8px;color:var(--text-muted)">' +
-          escHtml(syncState.npub || '(unset)') + '</div>';
-  html += '<button class="settings-close-btn" onclick="showSyncKey()" style="width:100%;margin-bottom:14px">Show full sync key (nsec)</button>';
-
-  html += '<div class="settings-help" style="margin-bottom:4px">Relays</div>';
-  html += '<div id="sync-relay-list">';
-  for (const url of (syncState.relays || [])) {
-    html += '<div class="sync-relay-row">' +
-              '<div class="sync-relay-url">' + escHtml(url) + '</div>' +
-              "<button class=\"sync-relay-rm\" onclick=\"removeSyncRelay('" + escSqAttr(url) + "')\" title=\"Remove relay\">×</button>" +
-            '</div>';
-  }
-  html += '</div>';
-  html += '<div style="display:flex;flex-direction:column;gap:6px;margin:6px 0 14px">' +
-            '<input type="text" class="settings-input" id="sync-relay-input" placeholder="wss://relay.example.com">' +
-            '<button class="settings-close-btn" onclick="addSyncRelay()">Add relay</button>' +
-          '</div>';
-
+  if (syncTooLarge && problem && shortHistory().length < snapshots.length) html += btn('Shorten old history', 'shortenHistory()', 14);
   html += '<div class="settings-help" style="margin-bottom:10px">' + (_syncBusy ? 'Syncing…' : 'Last synced: ' + fmtSyncTimeAgo(syncState.lastSyncedAt)) + '</div>';
   if (syncMissed.length) {
-    html += '<div class="settings-help" style="margin-bottom:10px">Not taken by: ' + escHtml(relayNames(syncMissed)) + '. You can remove these relays and add others.</div>';
+    html += '<div class="settings-help" style="margin-bottom:10px">These servers did not take your last change: ' + escHtml(relayNames(syncMissed)) + '. You can replace them under Advanced.</div>';
   }
+  html += btn('Get the latest', 'forcePullSync()', 8) + btn('Send mine', 'forcePushSync()', 8) +
+          '<div class="settings-help" style="margin-bottom:14px">Get the latest brings the newest copy to this device. Send mine sends what is on this device. If both were changed, Cache asks which one to keep.</div>' +
+          btn('Show sync code', 'showSyncKey()', 8) + off;
 
-  html += '<div style="display:flex;gap:8px;margin-bottom:6px">' +
-            '<button class="settings-close-btn" onclick="forcePullSync()" style="flex:1">Pull</button>' +
-            '<button class="settings-close-btn" onclick="forcePushSync()" style="flex:1">Push</button>' +
-          '</div>';
-  html += '<button class="settings-close-btn" onclick="disableSync()" style="width:100%;margin-top:6px;color:var(--red);border-color:var(--red-dim)">Disable sync</button>';
+  html += '<details' + (advanced && advanced.open ? ' open' : '') + ' style="margin-top:8px"><summary class="sync-summary">Advanced</summary>' +
+          '<div class="settings-help" style="margin-bottom:8px">' + SERVERS_HELP + '</div><div id="sync-relay-list">';
+  for (const url of (syncState.relays || [])) html += syncServerRow(url, 'removeSyncRelay');
+  html += '</div>' +
+          '<div style="display:flex;flex-direction:column;gap:6px;margin:6px 0 14px">' +
+            '<input type="text" class="settings-input" id="sync-relay-input" placeholder="wss://relay.example.com" aria-label="Server address">' +
+            '<button class="settings-close-btn" onclick="addSyncRelay()">Add server</button>' +
+          '</div>' + syncPublicId(syncState.npub) + '</details>';
 
   body.innerHTML = html;
+}
+
+const SERVERS_HELP = 'Sync uses public servers of the Nostr network, also called relays. Your devices need at least one server in common.';
+function syncServerRow(url, remove) {
+  return '<div class="sync-relay-row">' +
+           '<div class="sync-relay-url">' + escHtml(url) + '</div>' +
+           '<button class="sync-relay-rm" onclick="' + remove + '(\'' + escHtml(escSqAttr(url)) + '\')" title="Remove server" aria-label="Remove server ' + escHtml(url) + '">×</button>' +
+         '</div>';
+}
+function syncPublicId(npub) {
+  return npub ? '<div class="settings-help" style="margin-bottom:4px">Public ID (npub)</div><div class="sync-code">' + escHtml(npub) + '</div>' : '';
 }
 
 // ── What a ledger is, for sync: the only parts that differ from app to app ──
@@ -4662,6 +4680,7 @@ function applyRemoteSnapshot(remotePayload, own = syncIsEmpty(ledgerPayload()) ?
 //   copy   the ledger to send, taken while saving, so locking the app meanwhile does no harm
 //   first  the key was just created, so there is nothing to look for
 //   pull   Pull was pressed        force  send even when nothing changed
+//   servers  the list of servers is changing, which is no reason to send an older ledger
 // Resolves to { ok, text }.
 function syncNow(opts = {}) {
   const st = syncState, sk = currentNsec && currentNsec.slice();
@@ -4678,14 +4697,15 @@ function syncNow(opts = {}) {
       if (st !== syncState || isLocked) return { ok: false, text: '' };
       return syncRound(st, sk, await savedCopy(), opts);
     })
-    .catch(err => syncReport(st, false, String(err && err.message || err)))
+    .catch(err => syncReport(st, false, String(err && err.message || err), err && err.tooLarge))
     .finally(() => { if (sk) sk.fill(0); if (_syncNewest === opts) _syncNewest = null; _syncBusy--; showSyncStatus(); });
   _syncTurn = run;
   return run;
 }
 
-function syncReport(st, ok, text) {
-  if (st === syncState && !isLocked) syncProblem = ok ? '' : text;
+let syncTooLarge = false; // the last round failed because of the size of the ledger
+function syncReport(st, ok, text, tooLarge) {
+  if (st === syncState && !isLocked) { syncProblem = ok ? '' : text; syncTooLarge = !!tooLarge; }
   return { ok, text };
 }
 
@@ -4693,8 +4713,8 @@ async function syncRound(st, sk, copy, opts) {
   const here = () => st === syncState && !isLocked;   // same unlocked session as when this started
   const stopped = { ok: false, text: '' };
   if (!st.enabled) return stopped;
-  if (!sk) return syncReport(st, false, 'The sync key could not be opened.');
-  if (!st.relays.length) return syncReport(st, false, 'There are no relays in the list.');
+  if (!sk) return syncReport(st, false, 'The sync code could not be opened.');
+  if (!st.relays.length) return syncReport(st, false, 'There are no servers in the list.');
 
   const found = opts.first ? { event: null, silent: [] }
     : await fetchLatestSyncEvent(st.relays, NostrTools.getPublicKey(sk), st.unsent.length || opts.force ? 'send' : 'quick');
@@ -4702,6 +4722,10 @@ async function syncRound(st, sk, copy, opts) {
   const event = found.event;
   if (!event && st.lastSyncedEventId && found.silent.length) {
     return syncReport(st, false, 'No answer from ' + relayNames(found.silent) + '. Cache tries again at the next save or unlock.');
+  }
+
+  if (!event && st.lastSyncedEventId && (!opts.force || opts.servers)) {
+    return syncReport(st, false, 'There is no copy on your servers any more. If you changed the servers on another device, make the same change here under Advanced. If not, tap Send mine on the device with your newest changes.');
   }
 
   let isNew = !!event && event.id !== st.lastSyncedEventId && event.created_at >= st.lastSyncedEventTime;
@@ -4740,11 +4764,11 @@ async function syncRound(st, sk, copy, opts) {
       }
     }
     if (pick === 'empty') {
-      return syncReport(st, false, 'The ledger on this device is empty, so it was not sent. Press Pull to get the synced ledger back.');
+      return syncReport(st, false, 'The ledger on this device is empty, so it was not sent. Tap Get the latest to bring your ledger back.');
     }
     if (pick === null) {
       if (here()) _syncLater = event.id;
-      return syncReport(st, false, 'This device and another one were both changed. Press Pull to choose which ledger to keep.');
+      return { ...syncReport(st, false, 'This device and another one were both changed. Tap Get the latest to choose which one to keep.'), undecided: true };
     }
     if (pick === 'other') {
       if (!here()) return stopped;
@@ -4780,7 +4804,8 @@ async function syncRound(st, sk, copy, opts) {
   if (!st.enabled) return stopped;
   const sent = await publishSyncEvent(st.relays, outgoing);
   if (!sent.ok) {
-    return syncReport(st, false, 'No relay took the ledger (' + relayNames(sent.missed) + '). Cache tries again at the next save or unlock.');
+    if (sent.results.some(a => /too (large|big|long)/i.test(a.error))) return syncReport(st, false, SYNC_TOO_LARGE, true);
+    return syncReport(st, false, 'No server took the ledger (' + relayNames(sent.missed) + '). Cache tries again at the next save or unlock.');
   }
   Object.assign(st, {
     lastSyncedEventId: outgoing.id, lastSyncedEventTime: outgoing.created_at, lastSyncedAt: Date.now(),
@@ -4790,7 +4815,7 @@ async function syncRound(st, sk, copy, opts) {
     syncMissed = sent.missed;
     await saveSyncState();
   }
-  return syncReport(st, true, 'Synced to ' + sent.ok + '/' + sent.total + ' relays');
+  return syncReport(st, true, 'Sent to ' + sent.ok + ' of ' + sent.total + ' servers');
 }
 
 // Forget the sync key and settings on this device. The ledger stays.
@@ -4813,16 +4838,63 @@ function removeSyncedCopy() {
     const look = await fetchLatestSyncEvent(st.relays, pubkeyHex, 'all');
     const up = look.answers.filter(a => a.ok).map(a => a.url);
     const t = Math.max(Math.floor(Date.now() / 1000), look.event ? look.event.created_at : 0, st.lastSyncedEventTime);
-    await publishSyncEvent(up, NostrTools.finalizeEvent({
-      kind: 5, created_at: t, content: '',
-      tags: [['a', SYNC_EVENT_KIND + ':' + pubkeyHex + ':' + SYNC_EVENT_DTAG], ['k', String(SYNC_EVENT_KIND)]]
-    }, sk));
+    await publishSyncEvent(up, deleteRequest(sk, pubkeyHex, t));
     const sent = await publishSyncEvent(up, buildSyncEvent(sk, '', t + 1));
     const after = await fetchLatestSyncEvent(up, pubkeyHex, 'all');
     return { taken: sent.ok, left: look.silent.concat(after.answers.filter(a => !a.ok || (a.event && a.event.content !== '')).map(a => a.url)) };
   }).finally(() => sk.fill(0));
   _syncTurn = run.catch(() => {});
   return run;
+}
+
+// Ask a server that left the list to delete its copy, but only when all others have one that is at least as new.
+// Resolves to { gone, missing }: missing are the servers without the newest copy.
+// The empty copy is not used here: it would turn sync off on the other devices.
+function removeCopyFrom(url, others) {
+  const sk = currentNsec.slice(), pubkeyHex = NostrTools.getPublicKey(sk);
+  const run = _syncTurn.then(async () => {
+    const look = await fetchLatestSyncEvent([url], pubkeyHex, 'all');
+    if (!look.event) return { gone: !look.silent.length, missing: [] };
+    const { answers } = await fetchLatestSyncEvent(others, pubkeyHex, 'all');
+    const missing = others.filter(u => !answers.some(a => a.url === u && a.ok && a.event && a.event.created_at >= look.event.created_at));
+    if (missing.length) return { gone: false, missing };
+    await publishSyncEvent([url], deleteRequest(sk, pubkeyHex, look.event.created_at));
+    const after = await fetchLatestSyncEvent([url], pubkeyHex, 'all');
+    return { gone: !after.event && !after.silent.length, missing };
+  }).catch(() => ({ gone: false, missing: [] })).finally(() => sk.fill(0));
+  _syncTurn = run;
+  return run;
+}
+function deleteRequest(sk, pubkeyHex, t) {
+  return NostrTools.finalizeEvent({
+    kind: 5, created_at: t, content: '',
+    tags: [['a', SYNC_EVENT_KIND + ':' + pubkeyHex + ':' + SYNC_EVENT_DTAG], ['k', String(SYNC_EVENT_KIND)]]
+  }, sk);
+}
+
+// ── Shorten the history of a ledger that is too large to sync ──
+// The last point of each month for everything older than a year, every point after that
+function shortHistory() {
+  const limit = new Date();
+  limit.setFullYear(limit.getFullYear() - 1);
+  const month = s => { const d = new Date(s.ts); return d.getFullYear() * 12 + d.getMonth(); };
+  return snapshots.filter((s, i) => !(new Date(s.ts) < limit) || !snapshots[i+1] || month(s) !== month(snapshots[i+1]));
+}
+async function shortenHistory() {
+  if (!await ask({
+    title: 'Shorten old history?',
+    text: 'Cache keeps the last point of every month for everything older than a year. The last 12 months and your accounts stay as they are. This happens on all your devices and cannot be undone, so save a backup first.',
+    extra: '<button class="ask-wide" onclick="backupHistory(this)">Save a backup</button>',
+    ok: 'Shorten', danger: true
+  }) || isLocked) return;
+  snapshots = shortHistory();
+  recalc();
+  await saveData();
+}
+async function backupHistory(btn) {
+  await exportLocked(sessionKey, sessionSalt, sessionRounds, 'app', false);
+  noteBackup();
+  btn.textContent = 'Backup saved. It opens with your app password';
 }
 
 // ── Which of two versions to keep ──
@@ -4871,14 +4943,14 @@ async function forcePushSync() {
 
 async function showSyncKey() {
   if (!currentNsec || !syncState.encryptedNsec) {
-    showProblem('No sync key', 'Sync is off, or the sync key could not be opened.');
+    showProblem('No sync code', 'Sync is off, or the sync code could not be opened.');
     return;
   }
-  if (!await askPassword('Show sync key', 'Enter your app password to see your sync key.', 'Show') || !currentNsec) return;
+  if (!await askPassword('Show sync code', 'Enter your app password to see your sync code.', 'Show') || !currentNsec) return;
   ask({
-    title: 'Your sync key',
+    title: 'Your sync code',
     text: 'Anyone who has it can open your synced ledger. Keep it somewhere safe.',
-    extra: '<div class="sync-code">' + escHtml(nsecEncode(currentNsec)) + '</div><button class="ask-wide" onclick="copyAbove(this)">Copy sync key</button>',
+    extra: '<div class="sync-code">' + escHtml(nsecEncode(currentNsec)) + '</div><button class="ask-wide" onclick="copyAbove(this)">Copy sync code</button>',
     ok: 'Done', cancel: ''
   });
 }
@@ -4886,21 +4958,39 @@ async function showSyncKey() {
 async function addSyncRelay() {
   const input = document.getElementById('sync-relay-input');
   if (!input) return;
-  const url = input.value.trim();
-  if (!url) return;
-  if (!/^wss?:\/\//.test(url)) { showProblem('Check the address', 'A relay address starts with wss:// or ws://.'); return; }
-  if (syncState.relays.includes(url)) { showToast('Relay already in list', 'info'); input.value = ''; return; }
+  if (!input.value.trim()) return;
+  const url = plainUrl(input.value);
+  if (!/^\s*wss?:\/\//i.test(input.value)) { showProblem('Check the address', 'A server address starts with wss:// or ws://.'); return; }
+  if (syncState.relays.includes(url)) { showToast('This server is already in the list', 'info'); input.value = ''; return; }
   syncState.relays.push(url);
   await saveSyncState();
-  syncNow({ force: true });
+  syncNow({ force: true, servers: true });
   renderSyncSettings();
 }
 
 async function removeSyncRelay(url) {
-  syncState.relays = (syncState.relays || []).filter(r => r !== url);
+  const name = relayNames([url]);
+  const last = () => syncState.relays.length < 2 && !!showProblem('Add another server first', 'Sync needs at least one server. If you want to stop syncing, turn sync off.');
+  if (last() || !await ask({ title: 'Remove this server?', text: escHtml(name) + ' gets no more copies from this device, and Cache asks it to remove the locked copy it has. If you use other devices, make sure first that they have one of your other servers in their list.', ok: 'Remove' })) return;
+  if (!currentNsec) return;
+  const row = [...document.querySelectorAll('#sync-relay-list .sync-relay-row')].find(r => r.firstChild.textContent === url);
+  if (row) row.innerHTML = '<div class="settings-help">Removing ' + escHtml(name) + '. This can take a while if it does not answer…</div>';
+  const round = await syncNow({ force: true, servers: true }); // the other servers get the newest copy first
+  if (isLocked) return;
+  renderSyncSettings();
+  if (round.undecided) return; // this server may be the only one with the other version
+  if (!currentNsec || !syncState.relays.includes(url) || last()) return;
+  syncState.relays = syncState.relays.filter(r => r !== url);
   syncMissed = syncMissed.filter(r => r !== url);
+  const asked = removeCopyFrom(url, syncState.relays.slice());
   await saveSyncState();
   renderSyncSettings();
+  const { gone, missing } = await asked;
+  if (gone) { if (!isLocked) showToast('Server removed', 'success'); return; }
+  while (_askDone) await new Promise(r => setTimeout(r, 300)); // another question is open
+  showProblem(missing.length ? 'The copy there stays' : 'A copy may still be there', name + ' is no longer in the list. ' + (missing.length
+    ? 'Its locked copy stays, because these servers do not have your last change yet: ' + relayNames(missing) + '.'
+    : 'It did not confirm that the locked copy is gone.'));
 }
 
 function disableSync() { renderSyncOff(''); }
@@ -4918,9 +5008,9 @@ function renderSyncOff(problem) {
       btn('Try again', 'turnOffSync(true)') + btn('Turn off anyway', 'turnOffSync(false)')
     : help('Turn sync off? Every device keeps its own ledger.') +
       btn('Only on this device', 'turnOffSync(false)') +
-      help('Your other devices keep syncing. The encrypted copy stays on the relays.') +
+      help('Your other devices keep syncing. The locked copy stays on the servers.') +
       (currentNsec ? btn('On all devices and remove the copy', 'turnOffSync(true)') +
-      help('Cache asks the relays to remove the encrypted copy. A relay may still keep an old one.') : '') +
+      help('Cache asks the servers to remove the locked copy. A server may still keep an old one.') : '') +
       btn('Cancel', 'renderSyncSettings()');
 }
 
@@ -4928,15 +5018,15 @@ async function turnOffSync(everywhere) {
   if (!syncState.enabled) { renderSyncSettings(); return; }
   if (everywhere) {
     const body = document.getElementById('sync-settings-body');
-    if (body) body.innerHTML = '<div class="settings-help">Removing the copy from the relays…</div>';
+    if (body) body.innerHTML = '<div class="settings-help">Removing the copy from the servers…</div>';
     const st = syncState, total = st.relays.length;
     let taken = 0, left;
     try { ({ taken, left } = await removeSyncedCopy()); } catch { left = st.relays; }
     if (st !== syncState || isLocked) return;
     if (left.length) {
       renderSyncOff(!taken
-        ? 'The relays did not answer, so nothing was removed. Sync is still on.'
-        : 'Removed from ' + (total - left.length) + ' of ' + total + ' relays. No confirmation from ' + relayNames(left) + ', so a copy may still be there.');
+        ? 'The servers did not answer, so nothing was removed. Sync is still on.'
+        : 'Removed from ' + (total - left.length) + ' of ' + total + ' servers. No confirmation from ' + relayNames(left) + ', so a copy may still be there.');
       return;
     }
   }
@@ -4959,7 +5049,9 @@ function startSyncSetup(mode) {
     saveConfirmed: false
   };
   const btn = document.getElementById('sync-setup-finish-btn');
-  if (btn) { btn.disabled = true; btn.textContent = 'Enable sync'; }
+  if (btn) { btn.disabled = true; btn.textContent = 'Turn on sync'; }
+  document.getElementById('sync-setup-advanced').open = false;
+  document.querySelector('.sync-servers-help').textContent = SERVERS_HELP;
   openWindow('sync-setup-modal');
   syncSetupSetMode(mode || 'generate');
 }
@@ -4970,6 +5062,7 @@ function closeSyncSetup() {
   }
   _syncSetupState = null;
   document.getElementById('sync-setup-mode-content').innerHTML = '';
+  document.getElementById('sync-setup-id').innerHTML = '';
   closeWindow('sync-setup-modal');
 }
 
@@ -5003,30 +5096,32 @@ function syncSetupRenderModeContent() {
 
   if (_syncSetupState.mode === 'generate') {
     const nsec = nsecEncode(_syncSetupState.secretKey);
-    const npub = npubFromSecret(_syncSetupState.secretKey);
     el.innerHTML =
       '<div class="settings-help" style="margin-bottom:10px">' +
-        'Save this sync key (nsec) somewhere safe - your password manager, an offline note, or a piece of paper. ' +
-        "You'll need it to add this account to other devices, and there's no recovery if it's lost." +
+        'This is your sync code. Save it somewhere safe, for example in your password manager. ' +
+        'You need it to add your other devices, and nobody can give you a lost code again.' +
       '</div>' +
-      '<div class="settings-section-label" style="margin-bottom:4px;text-align:left">Sync key (nsec)</div>' +
-      '<div style="font-family:var(--mono);font-size:12px;word-break:break-all;background:var(--surface2);padding:8px;border-radius:4px;margin-bottom:6px">' + escHtml(nsec) + '</div>' +
-      '<button class="settings-close-btn" onclick="syncSetupCopyNsec()" style="width:100%;margin-bottom:14px">Copy nsec to clipboard</button>' +
-      '<div class="settings-section-label" style="margin-bottom:4px;text-align:left">Public identifier (npub)</div>' +
-      '<div style="font-family:var(--mono);font-size:12px;word-break:break-all;color:var(--text-muted);margin-bottom:14px">' + escHtml(npub) + '</div>' +
-      '<label style="display:flex;align-items:center;gap:8px;cursor:pointer">' +
-        '<input type="checkbox" id="sync-setup-saved-cb" onchange="syncSetupToggleSaved(this.checked)">' +
-        '<span class="settings-help" style="margin:0">I\'ve saved this sync key somewhere safe</span>' +
+      '<div class="sync-code">' + escHtml(nsec) + '</div>' +
+      '<button class="settings-close-btn" onclick="syncSetupCopyNsec()" style="width:100%;margin-bottom:8px">Copy sync code</button>' +
+      '<label style="display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer">' +
+        '<input type="checkbox" id="sync-setup-saved-cb" onchange="syncSetupToggleSaved(this.checked)" style="width:24px;height:24px;margin:0;accent-color:var(--accent)">' +
+        '<span class="settings-help" style="margin:0">I saved my sync code</span>' +
       '</label>';
   } else {
     el.innerHTML =
       '<div class="settings-help" style="margin-bottom:10px">' +
-        'Paste the nsec from another Cache device or your backup. ' +
+        'Enter the sync code from your other device. ' +
         'Cache looks for the synced ledger first and changes nothing when it finds none.' +
       '</div>' +
-      '<input type="text" class="settings-input" id="sync-setup-paste-input" placeholder="nsec1..." oninput="syncSetupPasteValidate(this.value)" style="font-family:var(--mono);font-size:13px">' +
-      '<div id="sync-setup-paste-error" style="color:var(--red);font-size:13px;margin-top:6px"></div>';
+      '<input type="text" class="settings-input" id="sync-setup-paste-input" placeholder="nsec1..." aria-label="Sync code" autocomplete="off" autocapitalize="off" spellcheck="false" oninput="syncSetupPasteValidate(this.value)">' +
+      '<div id="sync-setup-paste-error" role="alert" style="color:var(--red);font-size:14px;margin-top:6px"></div>';
   }
+  syncSetupShowId();
+}
+
+function syncSetupShowId() {
+  const sk = _syncSetupState.secretKey;
+  document.getElementById('sync-setup-id').innerHTML = syncPublicId(sk && npubFromSecret(sk));
 }
 
 function syncSetupCopyNsec() {
@@ -5034,11 +5129,11 @@ function syncSetupCopyNsec() {
   const nsec = nsecEncode(_syncSetupState.secretKey);
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(nsec).then(
-      () => showToast('Sync key copied', 'success'),
-      () => showProblem('Could not copy', 'Select the sync key and copy it yourself.')
+      () => showToast('Sync code copied', 'success'),
+      () => showProblem('Could not copy', 'Select the sync code and copy it yourself.')
     );
   } else {
-    showProblem('Could not copy', 'Select the sync key and copy it yourself.');
+    showProblem('Could not copy', 'Select the sync code and copy it yourself.');
   }
 }
 
@@ -5054,11 +5149,12 @@ function syncSetupPasteValidate(value) {
   if (!sk) {
     if (_syncSetupState.secretKey) { try { _syncSetupState.secretKey.fill(0); } catch(_){} }
     _syncSetupState.secretKey = null;
-    if (errEl) errEl.textContent = value.trim() ? 'Invalid nsec format' : '';
+    if (errEl) errEl.textContent = value.trim() ? 'This is not a complete sync code. It starts with nsec1 and has 63 characters.' : '';
   } else {
     _syncSetupState.secretKey = sk;
     if (errEl) errEl.textContent = '';
   }
+  syncSetupShowId();
   syncSetupRefreshFinishButton();
 }
 
@@ -5066,21 +5162,16 @@ function syncSetupRenderRelayList() {
   const el = document.getElementById('sync-setup-relay-list');
   if (!el || !_syncSetupState) return;
   let html = '';
-  for (const url of _syncSetupState.relays) {
-    html += '<div class="sync-relay-row">' +
-              '<div class="sync-relay-url">' + escHtml(url) + '</div>' +
-              "<button class=\"sync-relay-rm\" onclick=\"syncSetupRemoveRelay('" + escSqAttr(url) + "')\" title=\"Remove\">×</button>" +
-            '</div>';
-  }
-  el.innerHTML = html || '<div class="settings-help" style="margin:6px 0">Add at least one relay below.</div>';
+  for (const url of _syncSetupState.relays) html += syncServerRow(url, 'syncSetupRemoveRelay');
+  el.innerHTML = html || '<div class="settings-help" style="margin:6px 0">Add at least one server below.</div>';
 }
 
 function syncSetupAddRelay() {
   if (!_syncSetupState) return;
   const input = document.getElementById('sync-setup-relay-input');
   if (!input) return;
-  const url = input.value.trim();
-  if (!/^wss?:\/\//.test(url)) { showProblem('Check the address', 'A relay address starts with wss:// or ws://.'); return; }
+  const url = plainUrl(input.value);
+  if (!/^\s*wss?:\/\//i.test(input.value)) { showProblem('Check the address', 'A server address starts with wss:// or ws://.'); return; }
   if (_syncSetupState.relays.includes(url)) { showToast('Already added', 'info'); input.value = ''; return; }
   _syncSetupState.relays.push(url);
   input.value = '';
@@ -5098,7 +5189,7 @@ function syncSetupRemoveRelay(url) {
 function syncSetupRefreshFinishButton() {
   const btn = document.getElementById('sync-setup-finish-btn');
   if (!btn || !_syncSetupState) return;
-  if (_syncSetupState.run) { _syncSetupState.run = null; btn.textContent = 'Enable sync'; }
+  if (_syncSetupState.run) { _syncSetupState.run = null; btn.textContent = 'Turn on sync'; }
   let enabled = !!_syncSetupState.secretKey && _syncSetupState.relays.length > 0;
   if (_syncSetupState.mode === 'generate') enabled = enabled && _syncSetupState.saveConfirmed;
   btn.disabled = !enabled;
@@ -5114,7 +5205,7 @@ async function syncSetupFinish() {
     btn.disabled = false; btn.textContent = label;
     document.getElementById('sync-setup-error').textContent = text;
   };
-  btn.disabled = true; btn.textContent = 'Enabling…';
+  btn.disabled = true; btn.textContent = 'Turning on…';
   document.getElementById('sync-setup-error').textContent = '';
 
   const prevState = syncState, prevNsec = currentNsec;
@@ -5127,11 +5218,11 @@ async function syncSetupFinish() {
 
     // Joining: nothing is sent or changed until the synced ledger was found
     if (mode === 'paste') {
-      btn.textContent = 'Checking relays…';
+      btn.textContent = 'Looking for your ledger…';
       event = (await fetchLatestSyncEvent(relays, NostrTools.getPublicKey(sk), 'all')).event;
       if (!open()) return;
-      if (!event) return stop('Try again', 'No synced ledger was found for this key, so nothing was changed. Check your connection, open Cache on your other device and press Push there. Then try again.');
-      if (event.content === '') return stop('Try again', 'Sync was turned off for this key. Create a new key on your other device.');
+      if (!event) return stop('Try again', 'No synced ledger was found for this code, so nothing was changed. Check your connection, open Cache on your other device and tap Send mine there. Then try again.');
+      if (event.content === '') return stop('Try again', 'Sync was turned off for this code. Create a new sync code on your other device.');
       remote = await readSyncEvent(sk, event);
       if (!remote) return stop('Try again', 'A synced ledger was found but could not be read. Reload this page to get the newest version of Cache.');
       if (!syncIsEmpty(remote)) {
@@ -5139,7 +5230,7 @@ async function syncSetupFinish() {
           'A synced ledger was found, and this device has one too. Which do you want to keep? The other one is replaced on all devices.', 'Synced ledger', remote, 'This device', undefined, null); // another ledger, so the note of this one does not fit
       }
       if (!open()) return;
-      if (!pick) return stop('Enable sync', '');
+      if (!pick) return stop('Turn on sync', '');
     }
 
     const encryptedNsec = await encryptNsecForStorage(sk);
@@ -5175,7 +5266,7 @@ async function syncSetupFinish() {
       if (replaced) showLedger();
       if (!prevUnsaved) clearUnsaved();
     }
-    if (open()) stop('Enable sync', 'Could not turn on sync: ' + (err && err.message || err));
+    if (open()) stop('Turn on sync', 'Could not turn on sync: ' + (err && err.message || err));
   }
 }
 
