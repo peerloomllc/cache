@@ -2047,6 +2047,7 @@ const CHANGELOG = [
     'Sync is easier to understand: one sync code for all your devices, with the buttons "Get the latest" and "Send mine". The list of servers moved to Advanced',
     'If your ledger gets too large to sync, Cache can shorten the history that is older than a year. It asks you first',
     'When you remove a server from the list, Cache asks it to remove the locked copy too',
+    'If there is no copy on your servers any more, Cache tells you what to do and does not send an older ledger by itself',
   ]},
   { version: '1.17', items: [
     'Text, hints and field borders are easier to see, in light and dark. The smallest letters are larger',
@@ -2372,6 +2373,10 @@ function getSyncPool() {
   return _syncPool;
 }
 
+// The same server can be written in several ways, for example with a / at the end
+function plainUrl(url) {
+  try { return NostrTools.utils.normalizeURL(url.trim()).replace(/\/$/, ''); } catch (_) { return url.trim(); }
+}
 function relayNames(urls) { return urls.map(u => u.replace(/^wss?:\/\//, '')).join(', '); }
 
 async function sendToRelay(url, event) {
@@ -3151,6 +3156,7 @@ function applyLoadedPayload(p, own) {
     if (!Array.isArray(syncState.relays) || syncState.relays.length === 0) {
       syncState.relays = DEFAULT_SYNC_RELAYS.slice();
     }
+    syncState.relays = [...new Set(syncState.relays.map(plainUrl))];
   } else {
     syncState = defaultSyncState();
   }
@@ -4674,6 +4680,7 @@ function applyRemoteSnapshot(remotePayload, own = syncIsEmpty(ledgerPayload()) ?
 //   copy   the ledger to send, taken while saving, so locking the app meanwhile does no harm
 //   first  the key was just created, so there is nothing to look for
 //   pull   Pull was pressed        force  send even when nothing changed
+//   servers  the list of servers is changing, which is no reason to send an older ledger
 // Resolves to { ok, text }.
 function syncNow(opts = {}) {
   const st = syncState, sk = currentNsec && currentNsec.slice();
@@ -4717,8 +4724,8 @@ async function syncRound(st, sk, copy, opts) {
     return syncReport(st, false, 'No answer from ' + relayNames(found.silent) + '. Cache tries again at the next save or unlock.');
   }
 
-  if (!event && st.lastSyncedEventId && !opts.force) {
-    return syncReport(st, false, 'There is no copy on your servers any more. If you changed the servers on another device, make the same change here under Advanced. If not, tap Send mine.');
+  if (!event && st.lastSyncedEventId && (!opts.force || opts.servers)) {
+    return syncReport(st, false, 'There is no copy on your servers any more. If you changed the servers on another device, make the same change here under Advanced. If not, tap Send mine on the device with your newest changes.');
   }
 
   let isNew = !!event && event.id !== st.lastSyncedEventId && event.created_at >= st.lastSyncedEventTime;
@@ -4761,7 +4768,7 @@ async function syncRound(st, sk, copy, opts) {
     }
     if (pick === null) {
       if (here()) _syncLater = event.id;
-      return syncReport(st, false, 'This device and another one were both changed. Tap Get the latest to choose which one to keep.');
+      return { ...syncReport(st, false, 'This device and another one were both changed. Tap Get the latest to choose which one to keep.'), undecided: true };
     }
     if (pick === 'other') {
       if (!here()) return stopped;
@@ -4951,13 +4958,13 @@ async function showSyncKey() {
 async function addSyncRelay() {
   const input = document.getElementById('sync-relay-input');
   if (!input) return;
-  const url = input.value.trim();
-  if (!url) return;
-  if (!/^wss?:\/\//.test(url)) { showProblem('Check the address', 'A server address starts with wss:// or ws://.'); return; }
+  if (!input.value.trim()) return;
+  const url = plainUrl(input.value);
+  if (!/^\s*wss?:\/\//i.test(input.value)) { showProblem('Check the address', 'A server address starts with wss:// or ws://.'); return; }
   if (syncState.relays.includes(url)) { showToast('This server is already in the list', 'info'); input.value = ''; return; }
   syncState.relays.push(url);
   await saveSyncState();
-  syncNow({ force: true });
+  syncNow({ force: true, servers: true });
   renderSyncSettings();
 }
 
@@ -4966,8 +4973,12 @@ async function removeSyncRelay(url) {
   const last = () => syncState.relays.length < 2 && !!showProblem('Add another server first', 'Sync needs at least one server. If you want to stop syncing, turn sync off.');
   if (last() || !await ask({ title: 'Remove this server?', text: escHtml(name) + ' gets no more copies from this device, and Cache asks it to remove the locked copy it has. If you use other devices, make sure first that they have one of your other servers in their list.', ok: 'Remove' })) return;
   if (!currentNsec) return;
-  showToast('Removing the server…');
-  await syncNow({ force: true }); // the other servers get the newest copy first
+  const row = [...document.querySelectorAll('#sync-relay-list .sync-relay-row')].find(r => r.firstChild.textContent === url);
+  if (row) row.innerHTML = '<div class="settings-help">Removing ' + escHtml(name) + '. This can take a while if it does not answer…</div>';
+  const round = await syncNow({ force: true, servers: true }); // the other servers get the newest copy first
+  if (isLocked) return;
+  renderSyncSettings();
+  if (round.undecided) return; // this server may be the only one with the other version
   if (!currentNsec || !syncState.relays.includes(url) || last()) return;
   syncState.relays = syncState.relays.filter(r => r !== url);
   syncMissed = syncMissed.filter(r => r !== url);
@@ -5159,8 +5170,8 @@ function syncSetupAddRelay() {
   if (!_syncSetupState) return;
   const input = document.getElementById('sync-setup-relay-input');
   if (!input) return;
-  const url = input.value.trim();
-  if (!/^wss?:\/\//.test(url)) { showProblem('Check the address', 'A server address starts with wss:// or ws://.'); return; }
+  const url = plainUrl(input.value);
+  if (!/^\s*wss?:\/\//i.test(input.value)) { showProblem('Check the address', 'A server address starts with wss:// or ws://.'); return; }
   if (_syncSetupState.relays.includes(url)) { showToast('Already added', 'info'); input.value = ''; return; }
   _syncSetupState.relays.push(url);
   input.value = '';
