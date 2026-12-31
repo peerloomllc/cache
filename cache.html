@@ -32,23 +32,23 @@
 <style>
   :root {
     --bg:#0d0f0e; --surface:#141714; --surface2:#1a1e1a;
-    --border:#252a25; --border-light:#2e352e;
-    --accent:#a8d08d; --accent-dim:#6a9e52; --accent-glow:rgba(168,208,141,0.12);
+    --border:#252a25; --border-light:#2e352e; --edge:#606b60;
+    --accent:#a8d08d; --accent-dim:#6a9e52; --accent-glow:rgba(168,208,141,0.12); --accent-hover:#bfe0a0;
     --red:#e07070; --red-dim:#a84f4f; --red-glow:rgba(224,112,112,0.10);
     --gold:#d4a843; --btc:#f7931a; --btc-glow:rgba(247,147,26,0.10);
-    --blue:#6aafcd;
-    --text:#e8ede8; --text-muted:#7a8a7a; --text-dim:#4a5a4a;
+    --blue:#6aafcd; --teal:#60b89a;
+    --text:#e8ede8; --text-muted:#9aab9a; --text-dim:#7d917d;
     --mono:'DM Mono',monospace; --serif:'DM Serif Display',serif; --sans:'DM Sans',sans-serif;
-    --radius:6px;
+    --radius:6px; --tap:28px;
   }
   [data-theme="light"] {
     --bg:#f4f6f4; --surface:#ffffff; --surface2:#edf0ed;
-    --border:#d0d8d0; --border-light:#bec8be;
-    --accent:#3d7a22; --accent-dim:#5a9e3a; --accent-glow:rgba(61,122,34,0.10);
+    --border:#d0d8d0; --border-light:#bec8be; --edge:#7f8e7f;
+    --accent:#386f1f; --accent-dim:#457a2c; --accent-glow:rgba(61,122,34,0.10); --accent-hover:#2c5a18;
     --red:#c0392b; --red-dim:#a83226; --red-glow:rgba(192,57,43,0.08);
-    --gold:#b8860b; --btc:#e67e00; --btc-glow:rgba(230,126,0,0.08);
-    --blue:#2874a6;
-    --text:#1a1e1a; --text-muted:#5a6a5a; --text-dim:#8a9a8a;
+    --gold:#7f5c08; --btc:#935100; --btc-glow:rgba(230,126,0,0.08);
+    --blue:#22638e; --teal:#1f6b50;
+    --text:#1a1e1a; --text-muted:#4a5a4a; --text-dim:#5f705f;
     --header-bg:linear-gradient(180deg,#f4f6f4,#edf0ed);
     --bar-bg:#f4f6f4;
   }
@@ -139,7 +139,8 @@
     padding:10px 14px 10px 10px;
     cursor:pointer;user-select:none;transition:background .15s;
   }
-  .category-header.has-refresh{position:relative}
+  .category-header.has-refresh{grid-template-columns:16px 28px auto 1fr auto 20px}
+  .has-refresh :is(.category-total,.toggle-btn){order:1}
   .category-header:hover{background:rgba(255,255,255,.02)}
 
   /* sort button - always in col 1, fixed width cell */
@@ -154,7 +155,7 @@
   .sort-btn.sorted-desc{color:var(--accent);border-color:var(--accent-dim);background:var(--accent-glow)}
   .sort-btn.sorted-asc{color:var(--gold);border-color:var(--gold);background:rgba(212,168,67,.1)}
 
-  .category-label{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:500;color:var(--text-muted);letter-spacing:.5px;padding-left:8px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+  .category-label{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:500;color:var(--text-muted);letter-spacing:.5px;padding-left:8px;overflow-wrap:anywhere}
   .cat-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
   .cat-dot.real-estate{background:#82b366}.cat-dot.stocks{background:#6aafcd}.cat-dot.bitcoin{background:#f7931a}
   .cat-dot.business{background:#b07de0}.cat-dot.cash{background:#60b89a}.cat-dot.retirement{background:#d4a843}
@@ -174,12 +175,12 @@
   .entry-card{border-top:1px solid rgba(255,255,255,.03);transition:background .1s}
   .entry-card:hover{background:rgba(255,255,255,.015)}
   .entry-card.auto-collateral{background:rgba(247,147,26,.04);border-left:2px solid rgba(247,147,26,.3)}
-  .auto-collateral-badge{font-size:13px;background:rgba(247,147,26,.15);color:#f7931a;padding:1px 5px;border-radius:3px;margin-left:6px;vertical-align:middle;letter-spacing:.3px}
+  .auto-collateral-badge{font-size:13px;background:rgba(247,147,26,.15);color:var(--btc);padding:1px 5px;border-radius:3px;margin-left:6px;vertical-align:middle;letter-spacing:.3px}
 
   /* Summary line - always visible */
   .entry-summary{
     display:grid;
-    grid-template-columns:16px 1fr auto auto;
+    grid-template-columns:16px minmax(150px,1fr) auto auto;
     align-items:center;gap:8px;
     padding:8px 14px 8px 20px;
     cursor:pointer;
@@ -187,16 +188,16 @@
   .entry-expand-icon{font-size:13px;color:var(--text-dim);transition:transform .2s;text-align:center}
   .entry-expand-icon.open{transform:rotate(90deg)}
 
-  .entry-name{font-size:18px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .entry-name{font-size:18px;color:var(--text);overflow-wrap:anywhere}
   .entry-name.has-institution::after{content:attr(data-inst);font-size:15px;color:var(--text-dim);margin-left:6px}
 
   .entry-value{font-family:var(--mono);font-size:18px;color:var(--text);text-align:right;white-space:nowrap}
   .entry-value.btc-color{color:var(--btc)}
   .entry-delete{background:none;border:none;color:var(--text-dim);cursor:pointer;font-size:18px;padding:2px 3px;border-radius:3px;opacity:0;transition:opacity .15s,color .15s;line-height:1;flex-shrink:0}
-  .entry-card:hover .entry-delete{opacity:1}
+  .entry-card:is(:hover,:focus-within) .entry-delete{opacity:1}
   .entry-delete:hover{color:var(--red)}
   .entry-pay{background:none;border:1px solid var(--border-light);color:var(--text-dim);cursor:pointer;font-family:var(--mono);font-size:14px;padding:2px 8px;border-radius:3px;opacity:0;transition:opacity .15s,color .15s,border-color .15s;white-space:nowrap}
-  .entry-card:hover .entry-pay{opacity:1}
+  .entry-card:is(:hover,:focus-within) .entry-pay{opacity:1}
   .entry-pay:hover{color:var(--accent);border-color:var(--accent-dim)}
   .pay-inline{display:inline-flex;align-items:center;gap:4px}
   .pay-inline input{background:var(--surface2);border:1px solid var(--accent-dim);border-radius:3px;color:var(--text);font-family:var(--mono);font-size:16px;padding:3px 6px;width:100px;outline:none}
@@ -212,7 +213,7 @@
 
   .field-group{display:flex;flex-direction:column;gap:3px}
   .field-label{font-family:var(--mono);font-size:13px;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-dim);display:flex;align-items:center;min-height:22px;line-height:1.2}
-  .field-input{background:var(--surface2);border:1px solid var(--border);border-radius:3px;color:var(--text);font-family:var(--sans);font-size:16px;padding:5px 8px;outline:none;transition:border-color .15s;width:100%;box-sizing:border-box;height:34px;line-height:22px}
+  .field-input{background:var(--surface2);border:1px solid var(--edge);border-radius:3px;color:var(--text);font-family:var(--sans);font-size:16px;padding:5px 8px;outline:none;transition:border-color .15s;width:100%;box-sizing:border-box;height:34px;line-height:22px}
   select.field-input{appearance:none;-webkit-appearance:none;-moz-appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'><path d='M0 0 L5 6 L10 0 Z' fill='%237a8a7a'/></svg>");background-repeat:no-repeat;background-position:right 10px center;background-size:10px 6px;padding-right:26px}
   .field-input:focus{border-color:var(--accent-dim)}
   .field-input.mono{font-family:var(--mono)}
@@ -236,7 +237,7 @@
   .holdings-table td{padding:4px 6px;border-bottom:1px solid rgba(255,255,255,.03);vertical-align:middle}
   .holdings-table th.r,.holdings-table td.r{text-align:right}
   .holdings-table td.r input{margin-left:auto}
-  .holdings-table input{background:var(--surface2);border:1px solid var(--border);border-radius:3px;color:var(--text);font-family:var(--mono);font-size:15px;padding:3px 6px;outline:none;transition:border-color .15s}
+  .holdings-table input{background:var(--surface2);border:1px solid var(--edge);border-radius:3px;color:var(--text);font-family:var(--mono);font-size:16px;padding:3px 6px;outline:none;transition:border-color .15s}
   .holdings-table input:focus{border-color:var(--accent-dim)}
   .holdings-table input::placeholder{color:var(--text-dim)}
   .holdings-fetch-one{background:none;border:none;color:var(--text-dim);cursor:pointer;font-size:15px;padding:0 3px;transition:color .15s}
@@ -246,14 +247,14 @@
   .holdings-add-btn{font-family:var(--mono);font-size:14px;color:var(--text-dim);background:none;border:1px dashed var(--border);border-radius:3px;padding:4px 10px;cursor:pointer;transition:all .15s;margin-top:6px}
   .holdings-add-btn:hover{color:var(--accent);border-color:var(--accent-dim)}
   .holdings-delete{background:none;border:none;color:var(--text-dim);cursor:pointer;font-size:14px;padding:0 3px;opacity:0;transition:all .15s}
-  .holdings-table tr:hover .holdings-delete{opacity:1}
+  .holdings-table tr:is(:hover,:focus-within) .holdings-delete{opacity:1}
   .holdings-delete:hover{color:var(--red)}
   .holdings-mode{display:flex;gap:4px;margin-top:2px}
   .holdings-mode button{font-family:var(--mono);font-size:13px;letter-spacing:.5px;background:none;border:1px solid var(--border);color:var(--text-dim);padding:2px 7px;border-radius:3px;cursor:pointer;transition:all .15s}
   .holdings-mode button:hover{color:var(--accent);border-color:var(--accent-dim)}
   .holdings-mode button.active{color:var(--accent);border-color:var(--accent-dim)}
   .holdings-value{color:var(--text-muted);font-family:var(--mono);font-size:15px}
-  .cat-refresh-btn{position:absolute;left:50%;transform:translateX(-50%);background:none;border:1px solid var(--border);color:var(--text-dim);font-family:var(--mono);font-size:13px;letter-spacing:1px;padding:3px 8px;border-radius:3px;cursor:pointer;transition:all .15s;white-space:nowrap}
+  .cat-refresh-btn{justify-self:start;margin-left:12px;background:none;border:1px solid var(--border);color:var(--text-dim);font-family:var(--mono);font-size:13px;letter-spacing:1px;padding:3px 8px;border-radius:3px;cursor:pointer;transition:all .15s;white-space:nowrap}
   .cat-refresh-btn:hover{color:var(--accent);border-color:var(--accent-dim)}
 
   /* BTC unit toggle inside category */
@@ -262,10 +263,10 @@
   .unit-btn.active{background:rgba(247,147,26,.15);color:var(--btc)}
 
   /* BTC USD equivalent shown in entry value */
-  .entry-usd-sub{font-family:var(--mono);font-size:14px;color:var(--btc);opacity:.7;display:block;text-align:right}
+  .entry-usd-sub{font-family:var(--mono);font-size:14px;color:var(--btc);display:block;text-align:right}
 
   /* BTC loan collateral sub-line */
-  .entry-collateral{font-family:var(--mono);font-size:14px;color:var(--btc);opacity:.7;display:block;text-align:right}
+  .entry-collateral{font-family:var(--mono);font-size:14px;color:var(--btc);display:block;text-align:right;white-space:normal}
   .entry-ltv{font-family:var(--mono);font-size:14px;display:block;text-align:right;margin-top:1px}
   .entry-re-ltv{font-family:var(--mono);font-size:14px;display:block;text-align:right;margin-top:1px;color:var(--text-dim)}
 
@@ -331,13 +332,13 @@
   .cf-table tr:hover td{background:rgba(255,255,255,.02)}
   .cf-empty{padding:24px;text-align:center;color:var(--text-dim);font-family:var(--mono);font-size:16px}
   .cf-bar{height:4px;border-radius:2px;background:var(--red);opacity:.7;min-width:2px}
-  .cf-inline-input{font-family:var(--mono);font-size:16px;background:transparent;border:1px solid transparent;border-radius:3px;color:var(--text);padding:4px 6px;width:100%;box-sizing:border-box;transition:border-color .15s}
+  .cf-inline-input{font-family:var(--mono);font-size:16px;background:transparent;border:1px solid var(--edge);border-radius:3px;color:var(--text);padding:4px 6px;width:100%;box-sizing:border-box;transition:border-color .15s}
   .cf-inline-input:hover,.cf-inline-input:focus{border-color:var(--border-light);outline:none}
   .cf-inline-amount{text-align:right;width:100px}
-  .cf-inline-select{font-family:var(--mono);font-size:15px;background:var(--surface2);border:1px solid transparent;border-radius:3px;color:var(--text-muted);padding:4px 6px;cursor:pointer;transition:border-color .15s}
+  .cf-inline-select{font-family:var(--mono);font-size:16px;background:var(--surface2);border:1px solid var(--edge);border-radius:3px;color:var(--text-muted);padding:4px 6px;cursor:pointer;transition:border-color .15s}
   .cf-inline-select:hover,.cf-inline-select:focus{border-color:var(--border-light);outline:none}
   .cf-delete-btn{font-family:var(--mono);font-size:15px;background:transparent;border:none;color:var(--text-dim);cursor:pointer;padding:2px 6px;border-radius:3px;opacity:0;transition:all .15s}
-  .cf-table tr:hover .cf-delete-btn{opacity:1}
+  .cf-table tr:is(:hover,:focus-within) .cf-delete-btn{opacity:1}
   .cf-delete-btn:hover{color:var(--red);background:rgba(255,80,80,.1)}
   .cf-amt-cell{cursor:text}
   .cf-rec-actions{display:flex;gap:8px;padding:10px 16px;border-bottom:1px solid var(--border)}
@@ -349,14 +350,14 @@
   .cf-rec-section-total{font-family:var(--mono);font-size:16px;font-weight:500;margin-left:auto}
   .cf-table th.sortable{cursor:pointer;user-select:none;transition:color .15s}
   .cf-table th.sortable:hover{color:var(--text)}
-  .cf-table th.sortable .cf-sort-arrow{font-size:13px;margin-left:3px;opacity:.4}
+  .cf-table th.sortable .cf-sort-arrow{font-size:13px;margin-left:3px;}
   .cf-table th.sortable.active .cf-sort-arrow{opacity:1;color:var(--accent)}
 
   /* ── FORECAST MODELS TAB ── */
   .fc-grid{position:relative;z-index:10;max-width:1400px;margin:0 auto;padding:40px 32px 100px;display:flex;flex-direction:column;gap:24px}
   .fc-intro{font-family:var(--mono);font-size:15px;color:var(--text-dim);line-height:1.6;padding:4px;text-align:center}
-  .fc-intro a.fc-link{color:var(--accent);cursor:pointer;text-decoration:none;border-bottom:1px dashed var(--accent-dim)}
-  .fc-intro a.fc-link:hover{color:var(--text);border-bottom-color:var(--text)}
+  .fc-intro .fc-link{color:var(--accent);cursor:pointer;text-decoration:none;border-bottom:1px dashed var(--accent-dim)}
+  .fc-intro .fc-link:hover{color:var(--text);border-bottom-color:var(--text)}
   .fc-card{background:var(--surface);border:1px solid var(--border);border-radius:8px;overflow:hidden}
   .fc-card-header{display:flex;align-items:center;justify-content:center;padding:14px 20px;border-bottom:1px solid var(--border);background:var(--surface2)}
   .fc-card-title{font-family:var(--mono);font-size:16px;color:var(--text);letter-spacing:1px;text-transform:uppercase}
@@ -370,13 +371,13 @@
   .fc-cat-dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:8px;vertical-align:middle}
   .fc-entry-name{color:var(--text);font-size:15px;min-width:180px}
   .fc-ro{color:var(--text-muted)}
-  .fc-input{background:var(--surface2);border:1px solid var(--border);border-radius:3px;color:var(--text);font-family:var(--mono);font-size:14px;padding:4px 8px;outline:none;transition:border-color .15s;width:160px;text-align:right}
+  .fc-input{background:var(--surface2);border:1px solid var(--edge);border-radius:3px;color:var(--text);font-family:var(--mono);font-size:16px;padding:4px 8px;outline:none;transition:border-color .15s;width:160px;text-align:right}
   .fc-input:focus{border-color:var(--accent-dim)}
   .fc-input::placeholder{color:var(--text-dim)}
   .fc-edit-link{font-family:var(--mono);font-size:13px;color:var(--text-dim);cursor:pointer;background:none;border:1px solid var(--border);border-radius:3px;padding:4px 10px;transition:all .15s;white-space:nowrap}
   .fc-edit-link:hover{color:var(--text);border-color:var(--text-dim)}
   .fc-empty{text-align:center;color:var(--text-dim);padding:32px 16px;font-family:var(--mono);font-size:14px}
-  .fc-select{font-family:var(--mono);font-size:14px;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:3px;padding:5px 10px;cursor:pointer;outline:none}
+  .fc-select{font-family:var(--mono);font-size:16px;background:var(--surface);color:var(--text);border:1px solid var(--edge);border-radius:3px;padding:5px 10px;cursor:pointer;outline:none}
   .fc-select:focus{border-color:var(--accent-dim)}
   .fc-horizon-row{display:flex;justify-content:center;padding:14px 20px;background:var(--surface2);border-bottom:1px solid var(--border)}
   .fc-chart-wrap{position:relative;width:100%;height:320px;padding:16px 20px 20px}
@@ -385,9 +386,9 @@
   .fc-add-btn{font-family:var(--mono);font-size:13px;color:var(--text-muted);background:var(--surface);border:1px dashed var(--border);border-radius:4px;padding:8px 16px;cursor:pointer;transition:all .15s;letter-spacing:0.5px}
   .fc-add-btn:hover{color:var(--accent);border-color:var(--accent-dim);background:var(--accent-glow)}
   .fc-extra-row td{background:rgba(212,168,67,0.03)}
-  .fc-extra-name{background:var(--surface2);border:1px solid var(--border);border-radius:3px;color:var(--text);font-family:var(--mono);font-size:14px;padding:4px 8px;outline:none;width:100%;min-width:160px;max-width:220px}
+  .fc-extra-name{background:var(--surface2);border:1px solid var(--edge);border-radius:3px;color:var(--text);font-family:var(--mono);font-size:16px;padding:4px 8px;outline:none;width:100%;min-width:160px;max-width:220px}
   .fc-extra-name:focus{border-color:var(--accent-dim)}
-  .fc-extra-badge{display:inline-block;font-size:10px;color:var(--gold);background:rgba(212,168,67,0.1);border:1px solid rgba(212,168,67,0.3);border-radius:3px;padding:1px 6px;margin-left:8px;letter-spacing:1px;text-transform:uppercase;vertical-align:middle}
+  .fc-extra-badge{display:inline-block;font-size:12px;color:var(--gold);background:rgba(212,168,67,0.1);border:1px solid rgba(212,168,67,0.3);border-radius:3px;padding:1px 6px;margin-left:8px;letter-spacing:1px;text-transform:uppercase;vertical-align:middle}
   .fc-extra-delete{font-family:var(--mono);font-size:14px;color:var(--text-dim);background:none;border:1px solid var(--border);border-radius:3px;padding:4px 10px;cursor:pointer;transition:all .15s}
   .fc-extra-delete:hover{color:#e07070;border-color:#e07070}
   .fc-scenarios{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
@@ -403,15 +404,13 @@
   .fc-pill-add:hover{background:var(--accent-glow);color:var(--text)}
   .fc-input-scenario{border-style:dashed}
   .fc-input-scenario:focus{border-style:solid}
-  #liab-import-modal{position:fixed;inset:0;z-index:999;background:rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;animation:fadeIn .15s ease}
-  #liab-import-modal.hidden{display:none}
   .liab-import-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:24px 28px;width:100%;max-width:480px;max-height:80vh;display:flex;flex-direction:column;gap:14px;animation:fadeUp .2s ease}
   .liab-import-sub{font-family:var(--mono);font-size:15px;color:var(--text-dim)}
   #liab-import-body{display:flex;flex-direction:column;gap:6px;overflow-y:auto;max-height:50vh;padding:4px 0}
   .liab-import-row{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:5px;cursor:pointer;transition:background .1s}
   .liab-import-row:hover{background:var(--surface2)}
   .liab-import-row input[type=checkbox]{accent-color:var(--accent);width:16px;height:16px;flex-shrink:0}
-  .liab-import-label{font-family:var(--mono);font-size:16px;color:var(--text);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .liab-import-label{font-family:var(--mono);font-size:16px;color:var(--text);flex:1;min-width:0;overflow-wrap:anywhere}
   .liab-import-amt{font-family:var(--mono);font-size:15px;color:var(--text-dim);flex-shrink:0}
   .accent{color:var(--accent)}
   .interest-sub{display:block;font-family:var(--mono);font-size:14px;color:var(--gold);margin-top:2px}
@@ -423,7 +422,7 @@
   .btn-group{display:flex;gap:8px}
   .btn{font-family:var(--mono);font-size:15px;letter-spacing:1px;padding:8px 16px;border-radius:4px;cursor:pointer;border:1px solid transparent;box-sizing:border-box;min-width:80px;text-align:center;transition:all .15s}
   .btn-primary{background:var(--accent);color:var(--bg);font-weight:500}
-  .btn-primary:hover{background:#bfe0a0}
+  .btn-primary:hover{background:var(--accent-hover)}
   .btn-privacy{background:transparent;border:1px solid var(--border-light);color:var(--text-muted)}
   .btn-privacy:hover{border-color:var(--accent);color:var(--accent)}
   .btn-privacy.on{background:rgba(168,208,141,0.12);border-color:var(--accent);color:var(--accent)}
@@ -482,41 +481,45 @@
   .liq-stress-toggle.stressed .liq-stress-summary{color:var(--btc)}
   .liq-stress-bar{display:none;flex-wrap:wrap;gap:20px;align-items:center;padding:14px 20px;border-bottom:1px solid var(--border);background:rgba(255,255,255,.015)}
   .liq-stress-bar.open{display:flex}
-  .liq-unit-box{display:inline-flex;align-items:center;background:var(--surface2);border:1px solid var(--border);border-radius:3px;overflow:hidden;transition:border-color .15s}
+  .liq-unit-box{display:inline-flex;align-items:center;background:var(--surface2);border:1px solid var(--edge);border-radius:3px;overflow:hidden;transition:border-color .15s}
   .liq-unit-box:focus-within{border-color:var(--accent-dim)}
   .liq-unit-box span{font-family:var(--mono);font-size:12px;color:var(--text-dim);padding:4px 6px;background:rgba(255,255,255,.02);user-select:none;white-space:nowrap}
-  .liq-unit-box input{background:transparent !important;border:none !important;color:var(--text);font-family:var(--mono);font-size:14px;padding:4px 6px;width:78px;text-align:right;outline:none}
-  .liq-unit-box input.liq-u-xs{width:46px}
-  .liq-unit-box input.liq-u-md{width:104px}
+  .liq-unit-box input{background:transparent !important;border:none !important;color:var(--text);font-family:var(--mono);font-size:16px;padding:4px 6px;width:90px;text-align:right;outline:none}
+  .liq-unit-box input.liq-u-xs{width:54px}
+  .liq-unit-box input.liq-u-md{width:120px}
   .liq-slider-group{flex:1 1 220px;display:flex;flex-direction:column;gap:5px}
   .liq-slider{width:100%;accent-color:var(--accent);cursor:pointer}
   .liq-alert{margin:12px 20px 0;padding:10px 14px;border-radius:4px;border:1px solid var(--red-dim);background:rgba(224,112,112,.08);color:var(--red);font-family:var(--mono);font-size:14px}
   .liq-pill-row{display:flex;flex-wrap:wrap;gap:6px}
   .liq-summary-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:14px 20px;border-bottom:1px solid var(--border);background:rgba(255,255,255,.01)}
   .liq-mini-stat{display:flex;flex-direction:column;gap:3px;text-align:center}
-  .liq-mini-label{font-family:var(--mono);font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--text-dim)}
+  .liq-mini-label{font-family:var(--mono);font-size:12px;letter-spacing:1.2px;text-transform:uppercase;color:var(--text-dim)}
   .liq-mini-val{font-family:var(--mono);font-size:18px;font-weight:500;color:var(--text)}
   .liq-mini-val.accent{color:var(--accent)}
   .liq-mini-val.red{color:var(--red)}
   .liq-mini-val.gold{color:var(--gold)}
   .liq-chart-wrap{position:relative;width:100%;height:300px;padding:16px 20px 12px}
-  .liq-tier-select{font-family:var(--mono);font-size:13px;background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:3px;padding:4px 8px;cursor:pointer;outline:none}
+  .liq-tier-select{font-family:var(--mono);font-size:16px;background:var(--surface2);color:var(--text);border:1px solid var(--edge);border-radius:3px;padding:4px 8px;cursor:pointer;outline:none}
   .liq-tier-select:focus{border-color:var(--accent-dim)}
   .liq-input-sm{width:108px !important}
   .liq-input-xs{width:78px !important}
-  .liq-badge{display:inline-block;font-family:var(--mono);font-size:11px;padding:1px 6px;border-radius:3px;letter-spacing:.6px;text-transform:uppercase;margin-left:6px;vertical-align:middle}
-  .liq-badge-cash{color:#60b89a;background:rgba(96,184,154,.12);border:1px solid rgba(96,184,154,.3)}
-  .liq-badge-liquid{color:#6aafcd;background:rgba(106,175,205,.12);border:1px solid rgba(106,175,205,.3)}
-  .liq-badge-credit{color:#d4a843;background:rgba(212,168,67,.12);border:1px solid rgba(212,168,67,.3)}
+  .liq-badge{display:inline-block;font-family:var(--mono);font-size:12px;padding:1px 6px;border-radius:3px;letter-spacing:.6px;text-transform:uppercase;margin-left:6px;vertical-align:middle}
+  .liq-badge-cash{color:var(--teal);background:rgba(96,184,154,.12);border:1px solid rgba(96,184,154,.3)}
+  .liq-badge-liquid{color:var(--blue);background:rgba(106,175,205,.12);border:1px solid rgba(106,175,205,.3)}
+  .liq-badge-credit{color:var(--gold);background:rgba(212,168,67,.12);border:1px solid rgba(212,168,67,.3)}
   .liq-badge-excluded{color:var(--text-dim);background:rgba(255,255,255,.04);border:1px solid var(--border)}
   .liq-excl-toggle{width:100%;text-align:left;background:rgba(255,255,255,.015);border:none;border-top:1px solid var(--border);padding:12px 16px;color:var(--text-dim);font-family:var(--mono);font-size:13px;letter-spacing:1.2px;text-transform:uppercase;cursor:pointer;display:flex;align-items:center;gap:8px}
   .liq-excl-toggle:hover{color:var(--text);background:rgba(255,255,255,.03)}
 
   /* ── TOAST ── */
-  .toast{position:fixed;top:24px;right:32px;z-index:200;background:var(--surface2);border:1px solid var(--border-light);color:var(--text);font-family:var(--mono);font-size:16px;padding:10px 18px;border-radius:5px;opacity:0;transform:translateY(-8px);transition:all .2s;pointer-events:none}
+  dialog.window{position:fixed;inset:0;z-index:999;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;overflow:hidden;color:inherit;background:rgba(0,0,0,0.6);align-items:center;justify-content:center}
+  dialog.window[open]{display:flex;animation:fadeIn .15s ease}
+  dialog.window::backdrop{background:none}
+  dialog.window h2{margin:0;outline:none}
+
+  .toast{position:fixed;inset:24px 32px auto auto;margin:0;z-index:200;background:var(--surface2);border:1px solid var(--border-light);color:var(--text);font-family:var(--mono);font-size:16px;padding:10px 18px;border-radius:5px;opacity:0;transform:translateY(-8px);transition:all .2s;pointer-events:none}
   .toast.show{opacity:1;transform:translateY(0)}
   .toast.success{border-color:var(--accent-dim);color:var(--accent)}
-  .toast.error{border-color:var(--red-dim);color:var(--red)}
   .toast.warning{border-color:#b8860b;color:#f0c040}
 
   .changed-indicator{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--gold);margin-left:6px;opacity:0;transition:opacity .3s}
@@ -555,12 +558,12 @@
   .lock-subtitle{font-family:var(--mono);font-size:15px;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-dim);text-align:center}
   .lock-field{display:flex;flex-direction:column;gap:6px}
   .lock-label{font-family:var(--mono);font-size:14px;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-dim)}
-  .lock-input{background:var(--surface2);border:1px solid var(--border-light);border-radius:4px;color:var(--text);font-family:var(--mono);font-size:18px;padding:10px 12px;outline:none;transition:border-color .15s;width:100%}
+  .lock-input{background:var(--surface2);border:1px solid var(--edge);border-radius:4px;color:var(--text);font-family:var(--mono);font-size:18px;padding:10px 12px;outline:none;transition:border-color .15s;width:100%}
   .lock-input:focus{border-color:var(--accent-dim)}
   .lock-input.error{border-color:var(--red);animation:shake .3s ease}
   @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
   .lock-btn{background:var(--accent);color:var(--bg);font-family:var(--mono);font-size:16px;font-weight:500;letter-spacing:1px;padding:11px;min-height:44px;border:none;border-radius:4px;cursor:pointer;transition:background .15s;width:100%}
-  .lock-btn:hover{background:#bfe0a0}
+  .lock-btn:hover{background:var(--accent-hover)}
   .lock-btn:disabled{opacity:.5;cursor:not-allowed}
   .lock-btn.secondary{background:transparent;border:1px solid var(--border-light);color:var(--text-muted)}
   .lock-btn.secondary:hover{border-color:var(--text-dim);color:var(--text);background:transparent}
@@ -582,17 +585,15 @@
   .settings-btn:hover{color:var(--text-muted);background:rgba(255,255,255,0.05)}
 
   /* ── SETTINGS MODAL ── */
-  #settings-modal{position:fixed;inset:0;z-index:999;background:rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;animation:fadeIn .15s ease}
-  #settings-modal.hidden{display:none}
   .settings-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:32px 36px;width:100%;max-width:580px;max-height:90vh;overflow-y:auto;display:flex;flex-direction:column;gap:20px;animation:fadeUp .2s ease}
   .settings-title{font-family:var(--serif);font-size:25px;font-weight:400;letter-spacing:-.3px;text-align:center}
   .settings-section-label{font-family:var(--mono);font-size:14px;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-dim);text-align:center}
-  .settings-input{background:var(--surface2);border:1px solid var(--border-light);border-radius:4px;color:var(--text);font-family:var(--mono);font-size:18px;padding:9px 11px;outline:none;transition:border-color .15s;width:100%}
+  .settings-input{background:var(--surface2);border:1px solid var(--edge);border-radius:4px;color:var(--text);font-family:var(--mono);font-size:18px;padding:9px 11px;outline:none;transition:border-color .15s;width:100%}
   .settings-input:focus{border-color:var(--accent-dim)}
   .settings-help{font-family:var(--mono);font-size:14px;color:var(--text-dim);line-height:1.5}
   .settings-row{display:flex;gap:8px}
   .settings-save-btn{background:var(--accent);color:var(--bg);font-family:var(--mono);font-size:15px;font-weight:500;letter-spacing:1px;padding:9px 16px;border:1px solid transparent;box-sizing:border-box;min-width:80px;text-align:center;border-radius:4px;cursor:pointer;transition:background .15s;white-space:nowrap}
-  .settings-save-btn:hover{background:#bfe0a0}
+  .settings-save-btn:hover{background:var(--accent-hover)}
   .settings-close-btn{background:transparent;border:1px solid var(--border-light);box-sizing:border-box;min-width:80px;text-align:center;color:var(--text-muted);font-family:var(--mono);font-size:15px;letter-spacing:1px;padding:9px 16px;border-radius:4px;cursor:pointer;transition:all .15s;white-space:nowrap}
   .settings-close-btn:hover{border-color:var(--text-dim);color:var(--text)}
   /* ── SHARED FORM ACTIONS ──
@@ -601,7 +602,7 @@
      and evenly split, without each form restyling its own buttons. */
   .form-actions{display:flex;gap:8px;align-items:stretch}
   .form-btn{flex:1 1 0;min-width:80px;background:var(--accent);color:var(--bg);font-family:var(--mono);font-size:15px;font-weight:500;letter-spacing:1px;padding:9px 16px;border:1px solid transparent;box-sizing:border-box;border-radius:4px;cursor:pointer;text-align:center;white-space:nowrap;transition:background .15s}
-  .form-btn:hover{background:#bfe0a0}
+  .form-btn:hover{background:var(--accent-hover)}
   .form-btn:disabled{opacity:.5;cursor:not-allowed}
   .form-btn:disabled:hover{background:var(--accent)}
   .form-btn.cancel{background:transparent;border-color:var(--border-light);color:var(--text-muted);font-weight:400;transition:all .15s}
@@ -622,14 +623,12 @@
   .avm-meta{font-family:var(--mono);font-size:14px;color:var(--text-dim)}
   .avm-actions{display:flex;gap:6px;margin-top:2px}
   .avm-use-btn{background:var(--accent);color:var(--bg);font-family:var(--mono);font-size:14px;font-weight:500;letter-spacing:.5px;padding:4px 10px;border:none;border-radius:3px;cursor:pointer;transition:background .15s}
-  .avm-use-btn:hover{background:#bfe0a0}
+  .avm-use-btn:hover{background:var(--accent-hover)}
   .avm-fetch-btn{background:transparent;border:1px solid var(--border-light);color:var(--text-muted);font-family:var(--mono);font-size:14px;letter-spacing:.5px;padding:4px 10px;border-radius:3px;cursor:pointer;transition:all .15s}
   .avm-fetch-btn:hover{border-color:var(--accent-dim);color:var(--accent)}
   .avm-fetch-btn:disabled{opacity:.5;cursor:not-allowed}
 
   /* ── ABOUT MODAL ── */
-  #about-modal{position:fixed;inset:0;z-index:999;background:rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;animation:fadeIn .15s ease}
-  #about-modal.hidden{display:none}
   .about-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:32px 36px;width:100%;max-width:580px;display:flex;flex-direction:column;gap:18px;animation:fadeUp .2s ease;max-height:90vh;overflow-y:auto}
 
   .about-section-label{font-family:var(--mono);font-size:14px;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent-dim);text-align:center;margin-bottom:8px}
@@ -652,8 +651,6 @@
   .ln-hint{font-family:var(--mono);font-size:14px;color:var(--text-dim)}
 
   /* ── WHAT'S NEW MODAL ── */
-  #whats-new-modal{position:fixed;inset:0;z-index:999;background:rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;animation:fadeIn .15s ease}
-  #whats-new-modal.hidden{display:none}
   .whats-new-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:32px 36px;width:100%;max-width:440px;display:flex;flex-direction:column;gap:18px;animation:fadeUp .2s ease;max-height:90vh;overflow-y:auto}
   .whats-new-version{font-family:var(--mono);font-size:14px;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent-dim);text-align:center}
   .whats-new-list{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:10px}
@@ -661,8 +658,6 @@
   .whats-new-list li::before{content:'\2022';position:absolute;left:0;color:var(--accent)}
 
   /* ── BOOKMARKLET TUTORIAL MODAL ── */
-  #bookmarklet-modal{position:fixed;inset:0;z-index:999;background:rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;animation:fadeIn .15s ease}
-  #bookmarklet-modal.hidden{display:none}
   .bm-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:32px 36px;width:100%;max-width:500px;display:flex;flex-direction:column;gap:20px;animation:fadeUp .2s ease;max-height:90vh;overflow-y:auto}
   .bm-step{display:flex;flex-direction:column;gap:8px}
   .bm-step-label{font-family:var(--mono);font-size:14px;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent-dim)}
@@ -673,8 +668,6 @@
   .bm-drag-hint{font-family:var(--mono);font-size:14px;color:var(--text-dim);margin-top:4px}
   .bm-divider{border:none;border-top:1px solid var(--border);margin:0}
   /* ── ONBOARDING MODAL ── */
-  #rentcast-onboarding{position:fixed;inset:0;z-index:999;background:rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;animation:fadeIn .15s ease}
-  #rentcast-onboarding.hidden{display:none}
   .onboarding-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:32px 36px;width:100%;max-width:400px;display:flex;flex-direction:column;gap:16px;animation:fadeUp .2s ease}
   .onboarding-title{font-family:var(--serif);font-size:25px;font-weight:400}
   .onboarding-title span{color:var(--accent);font-style:italic}
@@ -682,8 +675,6 @@
   .onboarding-body strong{color:var(--text)}
 
   /* ── NOSTR SYNC ── */
-  #sync-setup-modal{position:fixed;inset:0;z-index:999;background:rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;animation:fadeIn .15s ease}
-  #sync-setup-modal.hidden{display:none}
   .sync-relay-row{display:flex;gap:6px;align-items:center;margin-bottom:4px;font-family:var(--mono);font-size:13px}
   .sync-relay-url{flex:1;word-break:break-all;overflow:hidden;color:var(--text-muted)}
   .sync-relay-rm{background:none;border:1px solid var(--border-light);color:var(--text-dim);font-family:var(--mono);font-size:14px;width:24px;height:24px;border-radius:3px;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;padding:0;line-height:1}
@@ -723,8 +714,6 @@
   dialog .lock-label{display:block;margin-bottom:6px}
   dialog .lock-error{margin:8px 0}
   .ask-wide{width:100%;min-height:44px;margin-bottom:16px;font-family:var(--mono);font-size:14px;border-radius:4px;cursor:pointer;border:1px solid var(--accent-dim);background:transparent;color:var(--text)}
-  #version-modal{position:fixed;inset:0;z-index:999;background:rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;animation:fadeIn .15s ease}
-  #version-modal.hidden{display:none}
   #version-modal .settings-card{max-width:min(460px,calc(100vw - 32px))}
   #version-text{color:var(--text-muted)}
   #version-boxes{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -744,7 +733,7 @@
   .tour-nav{display:flex;gap:8px;align-items:center}
   .tour-nav button{font-family:var(--mono);font-size:15px;padding:8px 16px;border-radius:4px;cursor:pointer;border:none;transition:background .15s}
   .tour-nav .tour-next{background:var(--accent);color:var(--bg);font-weight:500}
-  .tour-nav .tour-next:hover{background:#bfe0a0}
+  .tour-nav .tour-next:hover{background:var(--accent-hover)}
   .tour-nav .tour-back{background:transparent;border:1px solid var(--border-light);color:var(--text-muted)}
   .tour-nav .tour-back:hover{border-color:var(--text-dim);color:var(--text)}
   .tour-nav .tour-skip{background:transparent;color:var(--text-dim);margin-left:auto;font-size:14px;padding:8px 10px}
@@ -753,6 +742,11 @@
 
   @keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
 
+  /* Update Prices goes below the name when there is no room next to it */
+  @media(max-width:1180px){
+    .category-header.has-refresh{grid-template-columns:16px 28px 1fr auto 20px}
+    .category-header.has-refresh .cat-refresh-btn{grid-area:2/3/3/-1;margin:6px 0 0 8px}
+  }
   @media(max-width:900px){
     .main,.charts-grid{grid-template-columns:1fr;padding:14px 16px 100px}
     header{padding:10px 14px;grid-template-columns:1fr auto;gap:10px}
@@ -761,43 +755,47 @@
     .header-right{gap:4px}
     .net-worth-value{font-size:28px}
     .btc-pill{padding:2px 8px}
-    .btc-logo,.btc-price-val{font-size:11px}
+    .btc-logo,.btc-price-val{font-size:12px}
     .summary-bar-wrap{padding:12px 16px 0}
-    .summary-bar{grid-template-columns:1fr 1fr 1fr}
-    .summary-item{padding:8px 6px;gap:2px}
-    .s-label{font-size:10px;letter-spacing:.8px}
+    .summary-bar{display:flex;flex-wrap:wrap}
+    .summary-item{flex:1 1 30%;padding:8px 6px;gap:2px}
+    .s-label{font-size:12px;letter-spacing:.8px}
     .chart-card.wide{grid-column:1}
     /* Save bar: icon-only non-primary buttons on mobile */
-    .save-bar{padding:10px 12px;gap:8px;flex-wrap:nowrap;justify-content:center}
+    .save-bar{padding:10px 6px;gap:8px;flex-wrap:nowrap;justify-content:center}
     .save-hint{display:none}
-    .btn-group{flex-wrap:nowrap;flex-shrink:0;gap:6px}
+    .btn-group{flex-wrap:nowrap;min-width:0;gap:5px}
     .btn-group .btn{font-size:14px;white-space:nowrap;flex-shrink:0}
     .btn-label{display:none}
     .btn-group .btn:not(.btn-primary){width:40px;height:40px;min-width:0;padding:0;display:inline-flex;align-items:center;justify-content:center;font-size:16px;line-height:1}
     .btn-group .btn-about .about-icon{margin-right:0}
     /* Tab nav: fit all 5 tabs in portrait without scrolling */
-    .tab-nav{padding:0 4px;overflow-x:auto;-webkit-overflow-scrolling:touch;flex-wrap:nowrap;justify-content:space-around}
-    .tab-btn{padding:9px 4px;flex-shrink:1;white-space:nowrap;font-size:11px;letter-spacing:0.3px}
+    .tab-nav{padding:0 4px;overflow:auto hidden;scrollbar-width:none;flex-wrap:nowrap;justify-content:space-between}
+    .tab-btn{padding:9px 4px;flex-shrink:1;white-space:nowrap;font-size:12px;letter-spacing:0.3px}
     .tab-btn .tab-long{display:none}
     .entry-fields{grid-template-columns:1fr;padding:0 12px 12px 18px}
     .entry-fields.three-col{grid-template-columns:1fr}
+    .entry-fields>*{grid-column:auto !important}
     /* Make pay/delete buttons always visible on touch (hover doesn't work) */
     .entry-delete{opacity:1;font-size:20px;padding:6px 8px}
     .entry-pay{opacity:1;font-size:13px;padding:5px 10px}
     /* Tighter summary padding on narrow screens */
-    .entry-summary{padding:8px 10px 8px 14px;gap:6px}
+    .entry-summary{grid-template-columns:16px minmax(90px,1fr) minmax(0,auto) auto;padding:8px 10px 8px 14px;gap:6px}
+    .entry-value,.entry-collateral{white-space:normal}
     /* Category header: slightly tighter */
     .category-header{padding:10px 12px 10px 8px}
-    /* Categories with an Update Prices button: stack the button below the title row so it doesn't overlap */
-    .category-header.has-refresh{padding-bottom:32px}
-    .category-header.has-refresh .cat-refresh-btn{top:auto;bottom:6px}
+    .snapshot-table{display:block;overflow-x:auto}
+    .snapshot-table :is(thead,tbody){width:100%}
+    .snapshot-table :is(th,td){padding-left:4px;padding-right:4px;letter-spacing:0}
+    .category-header.has-refresh .cat-refresh-btn{margin-top:14px}
     /* Summary bar values */
     .s-value{font-size:18px}
     /* Section header: wrap controls below title */
-    .section-header{grid-template-columns:auto 1fr auto;padding:12px 14px;gap:8px}
-    .section-header-controls{gap:6px}
+    .section-header{grid-template-columns:auto 1fr;padding:12px 14px;gap:14px 8px}
+    .section-header-controls{grid-column:1/-1;justify-content:flex-start;gap:8px}
+    .section-total{text-align:right}
     .section-total{font-size:18px}
-    .collapse-all-btn{font-size:11px;padding:2px 6px}
+    .collapse-all-btn{font-size:12px;padding:2px 6px}
     /* Cash flow: stack summary row */
     .cf-grid{padding:20px 16px 100px}
     .cf-summary-row{grid-template-columns:1fr}
@@ -814,14 +812,14 @@
     .cf-table tr{display:block;padding:10px 14px;border-bottom:1px solid rgba(255,255,255,.06)}
     .cf-table tr:last-child{border-bottom:none}
     .cf-table td{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border:none;text-align:left;gap:10px;font-size:14px}
-    .cf-table td:before{content:attr(data-label);font-size:11px;color:var(--text-dim);letter-spacing:1.1px;text-transform:uppercase;flex-shrink:0;white-space:nowrap}
+    .cf-table td:before{content:attr(data-label);font-size:12px;color:var(--text-dim);letter-spacing:1.1px;text-transform:uppercase}
     .cf-table td:first-child{display:block;padding:0 0 6px;margin-bottom:4px;border-bottom:1px solid rgba(255,255,255,.04);font-size:15px}
     .cf-table td:first-child:before{display:none}
     .cf-table td.cf-bar-cell{display:none}
     .cf-table td.cf-del-cell{justify-content:flex-end;padding-top:4px}
     .cf-table td.cf-del-cell:before{display:none}
     .cf-table .cf-delete-btn{opacity:1;padding:4px 8px}
-    .cf-table .cf-rec-name{width:100%;font-size:15px}
+    .cf-table .cf-rec-name{width:100%}
     .cf-table tr.cf-total-row td{display:flex;justify-content:space-between;border-bottom:none;margin-bottom:0;padding:4px 0}
     .cf-table tr.cf-total-row td:first-child{display:none}
     .cc-adv-drawer.open{grid-template-columns:1fr}
@@ -849,7 +847,7 @@
     .fc-table tr.fc-cat-row td:before{content:none}
     .fc-table tr.fc-extra-row{background:rgba(212,168,67,.04)}
     .fc-table td{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border:none;text-align:left;gap:12px;min-height:38px;color:var(--text)}
-    .fc-table td:before{content:attr(data-label);font-size:11px;color:var(--text-dim);letter-spacing:1.2px;text-transform:uppercase;flex-shrink:0;font-weight:400;white-space:nowrap}
+    .fc-table td:before{content:attr(data-label);font-size:12px;color:var(--text-dim);letter-spacing:1.2px;text-transform:uppercase;font-weight:400}
     .fc-table td:first-child{display:block;padding:0 0 8px;margin-bottom:4px;border-bottom:1px solid rgba(255,255,255,.04);min-height:auto}
     .fc-table td:first-child:before{display:none}
     .fc-table td.fc-entry-name{font-size:16px;color:var(--text)}
@@ -857,7 +855,7 @@
     .fc-table td:last-child:before{display:none}
     /* Inputs claim the right side of each card row */
     .fc-table td .fc-input{width:auto;flex:1 1 auto;max-width:60%;min-width:110px;text-align:right}
-    .fc-table td .fc-extra-name{width:100%;max-width:none;min-width:0;font-size:15px}
+    .fc-table td .fc-extra-name{width:100%;max-width:none;min-width:0}
     /* Empty state: show as a single centered message */
     .fc-table tr td.fc-empty{display:block;padding:24px 12px}
     .fc-table tr td.fc-empty:before{display:none}
@@ -874,9 +872,17 @@
     .liq-plan-table td:last-child:before{display:inline}
     /* Holdings: compact on mobile */
     .holdings-section{padding:0 10px 10px 20px}
-    .holdings-table input{font-size:14px;padding:2px 4px}
+    .holdings-table input{padding:2px 4px}
     .holdings-table th,.holdings-table td{padding:3px 4px;font-size:14px}
-    .cat-refresh-btn{font-size:11px;padding:2px 5px}
+    /* two lines per holding, so that every button is visible */
+    .holdings-table tr{display:grid;grid-template-columns:1fr 1fr calc(33% - 88px) 44px 44px;align-items:center;border-bottom:1px solid var(--border)}
+    .holdings-table :is(th,td){border-bottom:0}
+    .holdings-table :is(th,td):nth-child(3){grid-column:3/-1}
+    .holdings-table :is(th,td):nth-child(4){grid-column:1/4;text-align:left}
+    .holdings-table th:nth-child(n+4){display:none}
+    .holdings-table td:nth-child(4)::before{content:'Value ';color:var(--text-dim)}
+    .holdings-table td:nth-child(n+5){padding:0}
+    .holdings-table input{width:100% !important}
     /* Modals: full-width on small screens */
     .settings-card,.about-card,.bm-card,.onboarding-card,.lock-card,.pwa-gate-card,.liab-import-card,.whats-new-card{max-width:calc(100vw - 32px);padding:24px 20px;max-height:85vh;overflow-y:auto}
     .form-actions{width:100%;justify-content:center;gap:12px}
@@ -888,6 +894,41 @@
     /* Tour tooltip */
     #tour-tooltip{width:calc(100vw - 32px);max-width:340px}
   }
+
+  /* ── TAP AREAS ── at least 28 px with a mouse and 44 px on phones, small buttons keep their look and get a larger area around them */
+  :is(.row-btn,.sort-btn,.collapse-all-btn,.unit-btn,.holdings-mode button,.entry-pay){position:relative}
+  :is(.row-btn,.sort-btn,.collapse-all-btn,.unit-btn,.holdings-mode button,.entry-pay)::after{content:'';position:absolute;top:50%;left:50%;width:max(100%,var(--tap));height:max(100%,var(--tap));transform:translate(-50%,-50%)}
+  .url-wrap .field-input.url-input{padding-right:58px}
+  .url-wrap :is(.url-sync,.url-open){width:28px;height:28px;right:1px}
+  .url-wrap .url-sync{right:29px}
+  .sync-relay-rm{width:28px;height:28px}
+  :is(.holdings-fetch-one,.holdings-delete){min-width:28px;min-height:28px}
+  .unit-toggle,.nw-unit-toggle{overflow:visible}
+  .settings-section-label:is(summary),label:has(> #sync-setup-saved-cb){min-height:var(--tap)}
+  .sent-note a,.about-body a,.cf-banner-link{display:inline-block;padding:4px;margin:-4px}
+  @media(max-width:900px),(pointer:coarse){
+    button:not(.row-btn),select,summary,input:not([type=checkbox],[type=radio],[type=range],[type=file],[type=hidden]),a:is(.about-link,.field-input){min-height:44px}
+    :root{--tap:44px}
+    :is(.row-btn,.sort-btn,.collapse-all-btn,.unit-btn,.holdings-mode button,.entry-pay){min-height:0}
+    .url-wrap .field-input.url-input{padding-right:88px}
+    .url-wrap :is(.url-sync,.url-open){right:0;width:44px;height:44px}
+    .url-wrap .url-sync{right:44px}
+    :is(.entry-delete,.cf-delete-btn,.fc-pill-action,.sync-relay-rm,.fc-extra-delete,.holdings-delete,.holdings-fetch-one){min-width:44px}
+    .save-bar .btn:not(.btn-primary){min-width:44px}
+    .cf-amt-cell,.cf-rec-section-header{min-height:44px}
+    .entry-name,.category-label{hyphens:auto}
+    .save-bar .btn-primary{min-width:0;padding:8px 12px;letter-spacing:0}
+    .sort-btn{z-index:1}
+    :is(.entry-delete,.entry-pay,.cf-delete-btn,.holdings-delete){opacity:1}
+    .sent-note a,.about-body a{display:inline-block;padding:12px 4px;margin:-12px -4px}
+  }
+
+  /* ── KEYBOARD AND LESS MOTION ── */
+  :where(.row-btn){background:none;border:0;border-radius:3px;padding:0;margin:0;font:inherit;color:inherit;letter-spacing:inherit;text-transform:inherit;text-align:inherit;cursor:inherit;min-width:0}
+  :is(button,a,input,select,summary,[tabindex="0"]):focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+  .row-btn:focus-visible{outline-offset:-1px}
+  dialog h2:focus{outline:none}
+  @media(prefers-reduced-motion:reduce){*,*::before,*::after,::backdrop{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}}
 </style>
 </head>
 <body>
@@ -967,9 +1008,9 @@
 </div>
 
 <!-- ══ SETTINGS MODAL ══ -->
-<div id="settings-modal" class="hidden" onclick="if(event.target===this)closeSettings()">
+<dialog id="settings-modal" class="window" aria-labelledby="settings-title" onclick="if(event.target===this)closeSettings()" onclose="if(!this.open)closeSettings()">
   <div class="settings-card">
-    <div class="settings-title">Settings</div>
+    <h2 class="settings-title" id="settings-title" tabindex="-1" autofocus>Settings</h2>
     <div>
       <div class="settings-section-label" style="margin-bottom:8px">Theme</div>
       <div style="display:flex;gap:8px">
@@ -995,8 +1036,8 @@
       <div class="settings-help sent-note" style="margin-top:8px">Used to fetch live stock prices for holdings. Finnhub gets the ticker symbols and your key when you update prices, not how many shares you own. Free tier: 60 calls/min. Sign up at <a href="https://finnhub.io" target="_blank" rel="noopener" style="color:var(--accent);font-weight:700">finnhub.io</a>. Stored encrypted with your data.</div>
     </div>
     <div class="form-actions">
-      <button class="form-btn" onclick="saveSettings()">Save Settings</button>
       <button class="form-btn cancel" onclick="closeSettings()">Cancel</button>
+      <button class="form-btn" onclick="saveSettings()">Save Settings</button>
     </div>
     <hr class="about-divider">
     <div>
@@ -1039,12 +1080,12 @@
     </div>
     <button class="about-close-btn" onclick="closeSettings()">Close</button>
   </div>
-</div>
+</dialog>
 
 <!-- ══ RENTCAST ONBOARDING ══ -->
-<div id="rentcast-onboarding" class="hidden" onclick="if(event.target===this)closeOnboarding()">
+<dialog id="rentcast-onboarding" class="window" aria-labelledby="rentcast-onboarding-title" onclick="if(event.target===this)closeOnboarding()" onclose="if(!this.open)closeOnboarding()">
   <div class="onboarding-card">
-    <div class="onboarding-title">Get Property <span>Estimates</span></div>
+    <h2 class="onboarding-title" id="rentcast-onboarding-title" tabindex="-1" autofocus>Get Property <span>Estimates</span></h2>
     <div class="onboarding-body">
       RentCast provides automated valuation model (AVM) estimates for US properties. It gets the address of the home you look up and your key.<br><br>
       <strong>To get started:</strong><br>
@@ -1054,16 +1095,16 @@
       Free tier includes <strong>50 API calls/month</strong>.
     </div>
     <div class="form-actions">
-      <button class="form-btn" onclick="closeOnboarding();openSettings()">Open Settings</button>
       <button class="form-btn cancel" onclick="closeOnboarding()">Cancel</button>
+      <button class="form-btn" onclick="closeOnboarding();openSettings()">Open Settings</button>
     </div>
   </div>
-</div>
+</dialog>
 
 <!-- ══ NOSTR SYNC SETUP WIZARD ══ -->
-<div id="sync-setup-modal" class="hidden" onclick="if(event.target===this)closeSyncSetup()">
-  <div class="settings-card" style="max-width:460px">
-    <div class="settings-title">Set up cross-device sync</div>
+<dialog id="sync-setup-modal" class="window" aria-labelledby="sync-setup-title" onclick="if(event.target===this)closeSyncSetup()" onclose="if(!this.open)closeSyncSetup()">
+  <div class="settings-card" style="max-width:min(460px,calc(100vw - 32px))">
+    <h2 class="settings-title" id="sync-setup-title" tabindex="-1" autofocus>Set up cross-device sync</h2>
     <div class="settings-help sent-note">Sync sends an encrypted copy of your ledger to the relays below. They cannot read it. They can see that it comes from Cache, when you open or save it, how big it is and your internet address. A copy can stay there after you turn sync off.</div>
     <div>
       <div class="settings-section-label" style="margin-bottom:8px">Mode</div>
@@ -1090,12 +1131,12 @@
     </div>
     <div class="sync-problem" id="sync-setup-error"></div>
   </div>
-</div>
+</dialog>
 
 <!-- ══ TWO VERSIONS: other device or other tab ══ -->
-<div id="version-modal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="version-title">
+<dialog id="version-modal" class="window" aria-labelledby="version-title" onclose="if(!this.open)pickVersion(null)">
   <div class="settings-card">
-    <div class="settings-title" id="version-title"></div>
+    <h2 class="settings-title" id="version-title" tabindex="-1" autofocus></h2>
     <div class="settings-help" id="version-text"></div>
     <div id="version-boxes"></div>
     <div class="form-actions">
@@ -1104,10 +1145,10 @@
     </div>
     <button class="settings-close-btn" onclick="pickVersion(null)">Decide later</button>
   </div>
-</div>
+</dialog>
 
 <!-- ══ QUESTIONS ══ -->
-<dialog id="ask-dialog" aria-labelledby="ask-title"></dialog>
+<dialog id="ask-dialog" aria-labelledby="ask-title" aria-describedby="ask-text"></dialog>
 
 <!-- ══ KEEP YOUR DATA (Safari tab) ══ -->
 <dialog id="keep-dialog" aria-labelledby="keep-title">
@@ -1126,9 +1167,9 @@
 </dialog>
 
 <!-- ══ ABOUT ══ -->
-<div id="about-modal" class="hidden" onclick="if(event.target===this)closeAbout()">
+<dialog id="about-modal" class="window" aria-labelledby="about-title" onclick="if(event.target===this)closeAbout()" onclose="if(!this.open)closeAbout()">
   <div class="about-card">
-    <div class="settings-title">About Cache</div>
+    <h2 class="settings-title" id="about-title" tabindex="-1" autofocus>About Cache</h2>
     <hr class="about-divider">
     <div>
       <div class="about-section-label">Design Philosophy</div>
@@ -1185,23 +1226,23 @@
     </div>
     <button class="about-close-btn" onclick="closeAbout()">Close</button>
   </div>
-</div>
+</dialog>
 
 <!-- ══ WHAT'S NEW ══ -->
-<div id="whats-new-modal" class="hidden" onclick="if(event.target===this)dismissWhatsNew()">
+<dialog id="whats-new-modal" class="window" aria-labelledby="whats-new-title" onclick="if(event.target===this)dismissWhatsNew()" onclose="if(!this.open&&!isLocked)dismissWhatsNew()">
   <div class="whats-new-card">
-    <div class="settings-title">What's New</div>
+    <h2 class="settings-title" id="whats-new-title" tabindex="-1" autofocus>What's New</h2>
     <div class="whats-new-version" id="whats-new-version"></div>
     <hr class="about-divider">
     <ul class="whats-new-list" id="whats-new-list"></ul>
     <button class="settings-save-btn" onclick="dismissWhatsNew()" style="width:100%">Got It</button>
   </div>
-</div>
+</dialog>
 
 <!-- ══ LIABILITY IMPORT PICKER ══ -->
-<div id="liab-import-modal" class="hidden" onclick="if(event.target===this)closeLiabImport()">
+<dialog id="liab-import-modal" class="window" aria-labelledby="liab-import-title" onclick="if(event.target===this)closeLiabImport()" onclose="if(!this.open)closeLiabImport()">
   <div class="liab-import-card">
-    <div class="settings-title">Import from Liabilities</div>
+    <h2 class="settings-title" id="liab-import-title" tabindex="-1" autofocus>Import from Liabilities</h2>
     <div class="liab-import-sub">Select liabilities to add as recurring expenses.</div>
     <div id="liab-import-body"></div>
     <div class="form-actions">
@@ -1209,12 +1250,12 @@
       <button class="form-btn" onclick="confirmLiabImport()">Import</button>
     </div>
   </div>
-</div>
+</dialog>
 
 <!-- ══ BOOKMARKLET TUTORIAL ══ -->
-<div id="bookmarklet-modal" class="hidden" onclick="if(event.target===this)closeBookmarkletSetup()">
+<dialog id="bookmarklet-modal" class="window" aria-labelledby="bookmarklet-title" onclick="if(event.target===this)closeBookmarkletSetup()" onclose="if(!this.open)closeBookmarkletSetup()">
   <div class="bm-card">
-    <div class="settings-title">Balance Bookmarklet</div>
+    <h2 class="settings-title" id="bookmarklet-title" tabindex="-1" autofocus>Balance Bookmarklet</h2>
     <div class="bm-step-body">Update account balances without manually typing - log into your bank, click the bookmarklet, and Cache captures the balance automatically.</div>
     <hr class="bm-divider">
     <div class="bm-step">
@@ -1247,7 +1288,7 @@
     </div>
     <button class="settings-close-btn" onclick="closeBookmarkletSetup()">Close</button>
   </div>
-</div>
+</dialog>
 
 <div class="tab-nav">
   <button class="tab-btn active" onclick="switchTab('ledger',this)">Ledger</button>
@@ -1287,7 +1328,7 @@
       <div class="category-header" onclick="toggleCat('real-estate')">
         <span class="drag-handle" draggable="false">⠿</span>
         <button class="sort-btn" id="sort-real-estate" onclick="sortCat(event,'real-estate')" title="Sort by value">↕</button>
-        <div class="category-label"><span class="cat-dot real-estate"></span>Real Estate</div>
+        <button class="category-label row-btn" data-opens="rows-real-estate"><span class="cat-dot real-estate"></span>Real Estate</button>
         <div class="category-total" id="cat-total-real-estate">—</div>
         <span class="toggle-btn open" id="toggle-real-estate">▾</span>
       </div>
@@ -1300,7 +1341,7 @@
       <div class="category-header has-refresh" onclick="toggleCat('stocks')">
         <span class="drag-handle" draggable="false">⠿</span>
         <button class="sort-btn" id="sort-stocks" onclick="sortCat(event,'stocks')" title="Sort by value">↕</button>
-        <div class="category-label"><span class="cat-dot stocks"></span>Stocks &amp; Brokerage</div>
+        <button class="category-label row-btn" data-opens="rows-stocks"><span class="cat-dot stocks"></span>Stocks &amp; Brokerage</button>
         <div class="category-total" id="cat-total-stocks">—</div>
         <button class="cat-refresh-btn" onclick="event.stopPropagation();refreshAllStockPrices()" title="Refresh all stock prices">Update Prices</button>
         <span class="toggle-btn open" id="toggle-stocks">▾</span>
@@ -1314,7 +1355,7 @@
       <div class="category-header" onclick="toggleCat('bitcoin')">
         <span class="drag-handle" draggable="false">⠿</span>
         <button class="sort-btn" id="sort-bitcoin" onclick="sortCat(event,'bitcoin')" title="Sort by value">↕</button>
-        <div class="category-label"><span class="cat-dot bitcoin"></span>Bitcoin ₿</div>
+        <button class="category-label row-btn" data-opens="rows-bitcoin"><span class="cat-dot bitcoin"></span>Bitcoin ₿</button>
         <div class="category-total" id="cat-total-bitcoin">—</div>
         <span class="toggle-btn open" id="toggle-bitcoin">▾</span>
       </div>
@@ -1331,7 +1372,7 @@
       <div class="category-header" onclick="toggleCat('business')">
         <span class="drag-handle" draggable="false">⠿</span>
         <button class="sort-btn" id="sort-business" onclick="sortCat(event,'business')" title="Sort by value">↕</button>
-        <div class="category-label"><span class="cat-dot business"></span>Business Interests</div>
+        <button class="category-label row-btn" data-opens="rows-business"><span class="cat-dot business"></span>Business Interests</button>
         <div class="category-total" id="cat-total-business">—</div>
         <span class="toggle-btn open" id="toggle-business">▾</span>
       </div>
@@ -1344,7 +1385,7 @@
       <div class="category-header has-refresh" onclick="toggleCat('retirement')">
         <span class="drag-handle" draggable="false">⠿</span>
         <button class="sort-btn" id="sort-retirement" onclick="sortCat(event,'retirement')" title="Sort by value">↕</button>
-        <div class="category-label"><span class="cat-dot retirement"></span>Retirement Accounts</div>
+        <button class="category-label row-btn" data-opens="rows-retirement"><span class="cat-dot retirement"></span>Retirement Accounts</button>
         <div class="category-total" id="cat-total-retirement">—</div>
         <button class="cat-refresh-btn" onclick="event.stopPropagation();refreshAllStockPrices()" title="Refresh all stock prices">Update Prices</button>
         <span class="toggle-btn open" id="toggle-retirement">▾</span>
@@ -1358,7 +1399,7 @@
       <div class="category-header" onclick="toggleCat('cash')">
         <span class="drag-handle" draggable="false">⠿</span>
         <button class="sort-btn" id="sort-cash" onclick="sortCat(event,'cash')" title="Sort by value">↕</button>
-        <div class="category-label"><span class="cat-dot cash"></span>Cash &amp; Bank Accounts</div>
+        <button class="category-label row-btn" data-opens="rows-cash"><span class="cat-dot cash"></span>Cash &amp; Bank Accounts</button>
         <div class="category-total" id="cat-total-cash">—</div>
         <span class="toggle-btn open" id="toggle-cash">▾</span>
       </div>
@@ -1371,7 +1412,7 @@
       <div class="category-header" onclick="toggleCat('other-asset')">
         <span class="drag-handle" draggable="false">⠿</span>
         <button class="sort-btn" id="sort-other-asset" onclick="sortCat(event,'other-asset')" title="Sort by value">↕</button>
-        <div class="category-label"><span class="cat-dot other-asset"></span>Other Assets</div>
+        <button class="category-label row-btn" data-opens="rows-other-asset"><span class="cat-dot other-asset"></span>Other Assets</button>
         <div class="category-total" id="cat-total-other-asset">—</div>
         <span class="toggle-btn open" id="toggle-other-asset">▾</span>
       </div>
@@ -1399,7 +1440,7 @@
       <div class="category-header" onclick="toggleCat('mortgage')">
         <span class="drag-handle" draggable="false">⠿</span>
         <button class="sort-btn" id="sort-mortgage" onclick="sortCat(event,'mortgage')" title="Sort by value">↕</button>
-        <div class="category-label"><span class="cat-dot mortgage"></span>Mortgages</div>
+        <button class="category-label row-btn" data-opens="rows-mortgage"><span class="cat-dot mortgage"></span>Mortgages</button>
         <div class="category-total" id="cat-total-mortgage">—</div>
         <span class="toggle-btn open" id="toggle-mortgage">▾</span>
       </div>
@@ -1412,7 +1453,7 @@
       <div class="category-header" onclick="toggleCat('auto-loan')">
         <span class="drag-handle" draggable="false">⠿</span>
         <button class="sort-btn" id="sort-auto-loan" onclick="sortCat(event,'auto-loan')" title="Sort by value">↕</button>
-        <div class="category-label"><span class="cat-dot auto-loan"></span>Auto &amp; Vehicle Loans</div>
+        <button class="category-label row-btn" data-opens="rows-auto-loan"><span class="cat-dot auto-loan"></span>Auto &amp; Vehicle Loans</button>
         <div class="category-total" id="cat-total-auto-loan">—</div>
         <span class="toggle-btn open" id="toggle-auto-loan">▾</span>
       </div>
@@ -1425,7 +1466,7 @@
       <div class="category-header" onclick="toggleCat('credit')">
         <span class="drag-handle" draggable="false">⠿</span>
         <button class="sort-btn" id="sort-credit" onclick="sortCat(event,'credit')" title="Sort by value">↕</button>
-        <div class="category-label"><span class="cat-dot credit"></span>Credit Cards</div>
+        <button class="category-label row-btn" data-opens="rows-credit"><span class="cat-dot credit"></span>Credit Cards</button>
         <div class="category-total" id="cat-total-credit">—</div>
         <span class="toggle-btn open" id="toggle-credit">▾</span>
       </div>
@@ -1438,7 +1479,7 @@
       <div class="category-header" onclick="toggleCat('student')">
         <span class="drag-handle" draggable="false">⠿</span>
         <button class="sort-btn" id="sort-student" onclick="sortCat(event,'student')" title="Sort by value">↕</button>
-        <div class="category-label"><span class="cat-dot student"></span>Student Loans</div>
+        <button class="category-label row-btn" data-opens="rows-student"><span class="cat-dot student"></span>Student Loans</button>
         <div class="category-total" id="cat-total-student">—</div>
         <span class="toggle-btn open" id="toggle-student">▾</span>
       </div>
@@ -1451,7 +1492,7 @@
       <div class="category-header" onclick="toggleCat('btc-loan')">
         <span class="drag-handle" draggable="false">⠿</span>
         <button class="sort-btn" id="sort-btc-loan" onclick="sortCat(event,'btc-loan')" title="Sort by value">↕</button>
-        <div class="category-label"><span class="cat-dot btc-loan"></span>Bitcoin-Backed Loans</div>
+        <button class="category-label row-btn" data-opens="rows-btc-loan"><span class="cat-dot btc-loan"></span>Bitcoin-Backed Loans</button>
         <div class="category-total" id="cat-total-btc-loan">—</div>
         <span class="toggle-btn open" id="toggle-btc-loan">▾</span>
       </div>
@@ -1468,7 +1509,7 @@
       <div class="category-header" onclick="toggleCat('other-liab')">
         <span class="drag-handle" draggable="false">⠿</span>
         <button class="sort-btn" id="sort-other-liab" onclick="sortCat(event,'other-liab')" title="Sort by value">↕</button>
-        <div class="category-label"><span class="cat-dot other-liab"></span>Other Liabilities</div>
+        <button class="category-label row-btn" data-opens="rows-other-liab"><span class="cat-dot other-liab"></span>Other Liabilities</button>
         <div class="category-total" id="cat-total-other-liab">—</div>
         <span class="toggle-btn open" id="toggle-other-liab">▾</span>
       </div>
@@ -1585,7 +1626,7 @@
 <div class="view" id="view-forecast">
 <div class="fc-grid">
   <div class="fc-intro">
-    Set per-entry growth and contribution assumptions for projections. Current balances stay read-only here: <a class="fc-link" onclick="switchTab('ledger',document.querySelector('.tab-btn'))">edit them on the Ledger tab</a>. Create named scenarios to compare alternative plans side by side. Liability payments are debited from your cash, stock and retirement assets each month so projections reflect the opportunity cost of servicing debt.
+    Set per-entry growth and contribution assumptions for projections. Current balances stay read-only here: <span style="white-space:nowrap"><button class="fc-link row-btn" style="white-space:normal" onclick="switchTab('ledger',document.querySelector('.tab-btn'))">edit them on the Ledger tab</button>.</span> Create named scenarios to compare alternative plans side by side. Liability payments are debited from your cash, stock and retirement assets each month so projections reflect the opportunity cost of servicing debt.
   </div>
   <div class="fc-scenarios" id="fc-scenarios-bar"></div>
   <div class="fc-card">
@@ -1813,7 +1854,7 @@
   </div>
 </div>
 
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" popover="manual"></div>
 
 <!-- ══ PWA INSTALL GATE ══ -->
 <div id="pwa-install-gate" class="hidden">
@@ -1861,7 +1902,7 @@
 <!-- ══ GUIDED TOUR ══ -->
 <div id="tour-overlay" class="hidden"></div>
 <div id="tour-spotlight" class="hidden"></div>
-<div id="tour-tooltip" class="hidden">
+<div id="tour-tooltip" class="hidden" role="dialog" aria-labelledby="tour-label" aria-describedby="tour-body">
   <div class="tour-step-label" id="tour-label"></div>
   <div class="tour-step-body" id="tour-body"></div>
   <div class="tour-nav">
@@ -1978,10 +2019,33 @@ const STORAGE_META   = 'cache-v1-meta';  // salt of ledgers last saved before 1.
     });
   } catch (_) {} // the lock screen says that storage is blocked
 })();
-const APP_VERSION = '1.16';
+const APP_VERSION = '1.17';
+const calm = matchMedia('(prefers-reduced-motion: reduce)'); // someone who wants less motion
+// Text follows the text size set on the phone, up to 140%
+function followTextSize() {
+  const probe = document.createElement('div');
+  probe.style.cssText = 'position:absolute;visibility:hidden;font:-apple-system-body;width:calc(100px * env(preferred-text-scale, 1))';
+  document.documentElement.append(probe);
+  const iphone = navigator.maxTouchPoints > 0 && CSS.supports('font', '-apple-system-body');
+  const size = iphone ? parseFloat(getComputedStyle(probe).fontSize) / 17 : probe.offsetWidth / 100;
+  probe.remove();
+  document.documentElement.style.setProperty('-webkit-text-size-adjust', Math.round(Math.min(1.4, Math.max(1, size)) * 100) + '%');
+  dispatchEvent(new Event('resize'));
+}
+followTextSize();
+document.addEventListener('visibilitychange', () => { if (!document.hidden) followTextSize(); });
 const APP_NAME    = 'Cache';
 const FILE_NAME   = 'cache'; // start of the names of exported files
 const CHANGELOG = [
+  { version: '1.17', items: [
+    'Text, hints and field borders are easier to see, in light and dark. The smallest letters are larger',
+    'Cache follows the text size set on your phone, and long names go to a second line instead of being cut off',
+    'Buttons and fields are easier to hit with a finger',
+    'Questions and problems show in one kind of window, with Cancel always on the left. A problem no longer disappears before you can read it',
+    'You can use the app with the keyboard, and screen readers announce windows, fields and buttons',
+    'Animations stop if your phone or computer asks for less motion',
+    'Update Prices has its own place and no longer covers the name next to it',
+  ]},
   { version: '1.16', items: [
     'Changing your password asks for the current one first',
     'New passwords get a stronger lock, and Cache tells you how good a new password is. Change your password once to get it for the data you have',
@@ -2595,6 +2659,7 @@ async function submitUnlock() {
       renderAll(); recalc();
       requestAnimationFrame(setStickyOffsets);
       showBackupNote();
+      checkWhatsNew();
       offerUnsaved(ledger.savedAt).catch(err => console.warn('Unsaved changes could not be opened:', err))
         .then(() => { if (syncState.enabled && !isLocked) return syncNow(); })
         .then(() => askOldAmounts());
@@ -2762,10 +2827,8 @@ function eraseDevice() {
 }
 
 // ── LOCK / IDLE ─────────────────────────────────────────────────────────────
-function lockApp() {
-  if (hasUnsavedChanges) {
-    if (!confirm('You have unsaved changes. Lock anyway? (unsaved changes will be lost)')) return;
-  }
+async function lockApp() {
+  if (hasUnsavedChanges && !await ask({ title: 'Lock without saving?', text: 'You have changes that are not saved. They are lost when you lock now.', ok: 'Lock', danger: true })) return;
   dropLedger();
 }
 
@@ -2804,8 +2867,8 @@ function dropLedger() {
   closeLiabImport();
   document.getElementById('toast').textContent = '';
   document.getElementById('toast').className = 'toast';
-  document.getElementById('keep-dialog').close();
   pickVersion(null);
+  document.querySelectorAll('dialog[open]').forEach(d => d.close());
   showSyncStatus();
   renderSyncSettings();
   showLockScreen('unlock');
@@ -2830,12 +2893,12 @@ function resetIdleTimer() {
         });
       } catch (e) {
         console.warn('Auto-save before lock failed', e);
-        showToast('Auto-save failed - app not locked', 'error');
+        showProblem('Cache is not locked', 'Your changes could not be saved, so Cache stayed open. Press Save to try again.');
         resetIdleTimer();
         return;
       }
     }
-    lockApp();
+    dropLedger();
   }, IDLE_TIMEOUT);
 }
 function clearIdleTimer() { if (idleTimer) { clearTimeout(idleTimer); idleTimer=null; } }
@@ -2889,14 +2952,14 @@ async function encryptAndSave(opts = {}) {
   } catch(e) {
     if (e.settled) throw e;
     markChanged();
-    showToast(e.otherTab ? 'Not saved. Another tab has a newer version' : 'Could not save. Your changes are not stored yet', 'error');
+    if (!e.otherTab) showProblem('Not saved', 'Your changes could not be stored on this device. They are still open here, so press Save to try again.');
     throw e;
   }
   _savedAt = ledger.savedAt;
   noteSaved(ledger);
   if (send) {
     syncNow({ ...opts, copy }).then(r => {
-      if (r.text && !r.ok) showToast('Saved here, but not synced', 'error');
+      if (r.text && !r.ok) opts.first ? showProblem('Not synced', r.text) : showToast('Saved on this device, not synced yet');
       else if (r.text && opts.first) showToast(r.text, 'success');
     });
   }
@@ -2910,7 +2973,7 @@ async function keepOverOtherTab(opts) {
   const raw = storedRaw();
   const enc = JSON.parse(localStorage.getItem(STORAGE_ENC) || 'null');
   if (!enc || !sessionKey || enc.salt !== sessionSalt) {
-    if (confirm('The password was changed or Cache was reset in another tab, so this tab can no longer save.\n\nOK reloads this page. Changes you did not save here are lost.\nCancel lets you export them first.')) {
+    if (await ask({ title: 'This tab can no longer save', text: 'The password was changed or Cache was reset in another tab. Reload this page to go on. Changes you did not save here are then lost, so press Cancel if you want to export them first.', ok: 'Reload' })) {
       hasUnsavedChanges = false;
       location.reload();
     }
@@ -2942,7 +3005,7 @@ async function offerUnsaved(savedAt) {
   if (!enc) return;
   if (enc.salt !== sessionSalt) {
     localStorage.removeItem(STORAGE_UNSAVED);
-    showToast('Changes from before the password change could not be kept', 'error');
+    showProblem('Some changes are gone', 'Changes from before the password change could not be kept.');
     return;
   }
   const other = JSON.parse(await decryptPayload(enc.iv, enc.ct, sessionKey));
@@ -3121,8 +3184,8 @@ function initLockSystem() {
     hideLockScreen();
     requestAnimationFrame(setStickyOffsets);
     // Prompt to upgrade to password protection
-    setTimeout(()=>{
-      if (confirm('Your data is currently unencrypted. Set a password to protect it?')) {
+    setTimeout(async ()=>{
+      if (await ask({ title: 'Protect your data?', text: 'Your data is not encrypted yet. A password protects it.', ok: 'Set a password', cancel: 'Not now' })) {
         showChangePassword();
       }
     }, 600);
@@ -3209,7 +3272,7 @@ function startTour() {
   // Open all category sections so tour targets are visible
   openAll();
   // Scroll to top so the first steps are in view
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  window.scrollTo({ top: 0, behavior: calm.matches ? 'auto' : 'smooth' });
   currentTourSteps = TOUR_STEPS;
   tourIndex = 0;
   document.getElementById('tour-overlay').classList.remove('hidden');
@@ -3249,6 +3312,7 @@ function showTourStep() {
     tooltip.style.top = '50%';
     tooltip.style.transform = 'translate(-50%, -50%)';
     tooltip.classList.remove('hidden');
+    nextBtn.focus({ preventScroll: true });
     return;
   }
 
@@ -3262,7 +3326,7 @@ function showTourStep() {
   if (!el) { tooltip.classList.remove('hidden'); return; }
 
   // Scroll element into view if needed
-  el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  el.scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth', block: 'center' });
 
   // Position spotlight and tooltip after scroll settles
   setTimeout(() => {
@@ -3293,6 +3357,7 @@ function showTourStep() {
     tooltip.style.left = tipLeft + 'px';
     tooltip.style.top  = tipTop + 'px';
     tooltip.classList.remove('hidden');
+    nextBtn.focus({ preventScroll: true });
   }, 350);
 }
 
@@ -3307,6 +3372,8 @@ function prevTourStep() {
   tourIndex--;
   showTourStep();
 }
+
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && tourIndex >= 0 && !document.querySelector('dialog[open]')) endTour(); });
 
 function endTour() {
   tourIndex = -1;
@@ -3347,8 +3414,8 @@ function applyProjectionDefaults(row, cat) {
 
 // LTV threshold colors and alert tracking
 function ltvColor(ratio) {
-  if (ratio < 0.3) return '#4caf50';
-  if (ratio > 0.7) return '#e07070';
+  if (ratio < 0.3) return 'var(--accent)';
+  if (ratio > 0.7) return 'var(--red)';
   return 'var(--text-dim)';
 }
 function ltvBand(ratio) { return ratio < 0.3 ? 'low' : ratio > 0.7 ? 'high' : 'mid'; }
@@ -3465,7 +3532,6 @@ function init() {
   refreshPrices();
   setInterval(checkPrices, 5 * 60 * 1000);
   setTimeout(()=>initAllDragDrop(), 300);
-  checkWhatsNew();
 }
 
 // ── BTC PRICE ─────────────────────────────────────────────────────────────
@@ -3497,7 +3563,7 @@ async function fetchBtcPrice(manual) {
   if (document.getElementById('view-cashflow')?.classList.contains('active')) buildCashFlowTab();
   if (document.getElementById('view-liquidity')?.classList.contains('active')) buildLiquidityTab();
   if (fresh) checkLtvAlerts();
-  if (manual) showToast(fresh ? 'BTC price updated' : 'Could not fetch BTC price', fresh ? 'success' : 'error');
+  if (manual) fresh ? showToast('BTC price updated', 'success') : showProblem('No Bitcoin price', 'The Bitcoin price could not be updated. Check your connection and try again.');
 }
 
 function showBtcPrice() {
@@ -3668,7 +3734,7 @@ function setBtcLoanUnit(unit) {
 
 function setDisplayUnit(unit) {
   if (unit === 'sats' && !btcPrice) {
-    showToast('BTC price unavailable - cannot denominate in sats', 'error');
+    showProblem('No Bitcoin price', 'Amounts cannot be shown in sats while the Bitcoin price is not known.');
     return;
   }
   displayUnit = unit;
@@ -3737,7 +3803,7 @@ function showPayInput(cat, id) {
 
 function applyPayment(cat, id, val) {
   const amount = parseFloat(typed('value', val));
-  if (isNaN(amount) || amount <= 0) { showToast('Enter a valid payment amount', 'error'); return; }
+  if (isNaN(amount) || amount <= 0) { showProblem('Enter an amount', 'The payment must be more than 0.'); return; }
   const row = data[cat].find(r => r.id === id);
   if (!row) return;
   const oldVal = parseFloat(row.value) || 0;
@@ -3937,11 +4003,11 @@ function buildEntryCard(cat, row, isBtc, isBtcLoan, isSimple) {
   const deleteBtn = row._autoCollateral ? '<span class="entry-delete" style="visibility:hidden">✕</span>' : `<button class="entry-delete" onclick="event.stopPropagation();deleteRow('${cat}','${row.id}')" title="Remove">✕</button>`;
   const isLiab = LIAB_CATS.includes(cat);
   const payBtn = (isLiab && !row._autoCollateral) ? `<button class="entry-pay" onclick="event.stopPropagation();showPayInput('${cat}','${row.id}')" title="Apply payment">− Pay</button>` : '';
-  const payGrid = payBtn ? 'grid-template-columns:16px 1fr auto auto auto;' : '';
+  const payGrid = payBtn ? 'grid-template-columns:16px minmax(clamp(90px,12vw,150px),1fr) auto auto auto;' : '';
   card.innerHTML = `
     <div class="entry-summary" onclick="toggleEntry('${row.id}')" ${payGrid?`style="${payGrid}"`:''}>
       <span class="entry-expand-icon" id="icon-${row.id}">▶</span>
-      <span class="entry-name">${escHtml(row.name)||'<span style="color:var(--text-dim)">Untitled</span>'}${autoBadge}${instTag}</span>
+      <button class="entry-name row-btn" data-opens="detail-${row.id}">${escHtml(row.name)||'<span style="color:var(--text-dim)">Untitled</span>'}${autoBadge}${instTag}</button>
       <span class="entry-value${isBtc?' btc-color':''}">${valueDisplay}${valueSub}</span>
       ${payBtn}
       ${deleteBtn}
@@ -3992,9 +4058,9 @@ function buildDetailFields(cat, row, isBtc, isBtcLoan, isSimple) {
       : sats.toLocaleString();
     const usd = satsToFiat(sats);
     const loanCount = data['btc-loan'].filter(r=>(parseFloat(r.collateralSats)||0)>0).length;
-    return `<div class="entry-fields" style="opacity:.85">
+    return `<div class="entry-fields">
       <div class="field-group" style="grid-column:span 2">
-        <div class="field-label" style="color:#f7931a">Auto-Calculated from Bitcoin-Backed Loans</div>
+        <div class="field-label" style="color:var(--btc)">Auto-Calculated from Bitcoin-Backed Loans</div>
         <div style="font-size:16px;color:var(--text-muted);line-height:1.6">
           Total collateral across <strong>${loanCount}</strong> loan${loanCount!==1?'s':''}: <span class="mono" style="color:var(--text)">${displayVal} ${btcUnit==='btc'?'BTC':'sats'}</span>${usd>0?' ≈ '+fmtS(usd):''}
           <br><span style="font-size:15px">This entry updates automatically when you change collateral amounts on your BTC-backed loans.</span>
@@ -4421,12 +4487,12 @@ function openSettings() {
   // Never reopen the modal holding a password someone typed last time.
   resetExportPanels();
   showBackupNote();
-  document.getElementById('settings-modal').classList.remove('hidden');
+  openWindow('settings-modal');
 }
 function closeSettings() {
   resetExportPanels();
   for (const id of ['settings-rentcast-key', 'settings-stock-key']) document.getElementById(id).value = '';
-  document.getElementById('settings-modal').classList.add('hidden');
+  closeWindow('settings-modal');
 }
 // Clears both password panels and their checkboxes, so a typed password never
 // sits in the DOM between visits to Settings.
@@ -4452,10 +4518,10 @@ async function saveSettings() {
 
 // ── RENTCAST ONBOARDING ───────────────────────────────────────────────────────
 function showRentcastOnboarding() {
-  document.getElementById('rentcast-onboarding').classList.remove('hidden');
+  openWindow('rentcast-onboarding');
 }
 function closeOnboarding() {
-  document.getElementById('rentcast-onboarding').classList.add('hidden');
+  closeWindow('rentcast-onboarding');
 }
 
 // ══════════════════════════════════════════════════════════════════════════
@@ -4482,7 +4548,7 @@ function showSyncStatus() {
     note.classList.toggle('hidden', !syncProblem);
   }
   const typing = document.getElementById('sync-relay-input');
-  const open = !document.getElementById('settings-modal').classList.contains('hidden');
+  const open = document.getElementById('settings-modal').open;
   if (open && !_syncOffOpen && !(typing && typing.value)) renderSyncSettings();
 }
 function openSyncSettings() {
@@ -4653,7 +4719,7 @@ async function syncRound(st, sk, copy, opts) {
     }
     if (remote && syncIsEmpty(remote)) send = true;
     if (!remote) {
-      if (!(opts.force && here() && confirm('The synced copy cannot be read. Replace it with the ledger on this device?'))) {
+      if (!(opts.force && here() && await ask({ title: 'Replace the synced copy?', text: 'It cannot be read. The ledger on this device takes its place.', ok: 'Replace' }) && here())) {
         return syncReport(st, false, 'The synced copy could not be read. Reload this page to get the newest version, then try again.');
       }
     } else if (!syncIsEmpty(remote) && (isNew || copy.empty)) {
@@ -4776,11 +4842,11 @@ function askVersion(title, text, otherName, other, mineName, mineSavedAt, own = 
     box(mineName, hasUnsavedChanges ? 'Now, with unsaved changes' : when(mineSavedAt), mySummary());
   document.getElementById('version-other').textContent = 'Use the other';
   document.getElementById('version-mine').textContent = 'Keep this one';
-  document.getElementById('version-modal').classList.remove('hidden');
+  openWindow('version-modal');
   return new Promise(resolve => { _versionDone = resolve; });
 }
 function pickVersion(choice) {
-  document.getElementById('version-modal').classList.add('hidden');
+  closeWindow('version-modal');
   document.getElementById('version-boxes').innerHTML = '';
   const done = _versionDone;
   _versionDone = null;
@@ -4792,7 +4858,7 @@ async function forcePullSync() {
   const run = syncNow({ pull: true });
   renderSyncSettings();
   const r = await run;
-  if (r.text) showToast(r.text, r.ok ? 'success' : 'error');
+  if (r.text) r.ok ? showToast(r.text, 'success') : showProblem('Not synced', r.text);
 }
 
 async function forcePushSync() {
@@ -4800,12 +4866,12 @@ async function forcePushSync() {
   const run = syncNow({ force: true });
   renderSyncSettings();
   const r = await run;
-  if (r.text) showToast(r.text, r.ok ? 'success' : 'error');
+  if (r.text) r.ok ? showToast(r.text, 'success') : showProblem('Not synced', r.text);
 }
 
 async function showSyncKey() {
   if (!currentNsec || !syncState.encryptedNsec) {
-    showToast('Sync is disabled or sync key not loaded', 'error');
+    showProblem('No sync key', 'Sync is off, or the sync key could not be opened.');
     return;
   }
   if (!await askPassword('Show sync key', 'Enter your app password to see your sync key.', 'Show') || !currentNsec) return;
@@ -4822,7 +4888,7 @@ async function addSyncRelay() {
   if (!input) return;
   const url = input.value.trim();
   if (!url) return;
-  if (!/^wss?:\/\//.test(url)) { showToast('Relay URL must start with wss:// or ws://', 'error'); return; }
+  if (!/^wss?:\/\//.test(url)) { showProblem('Check the address', 'A relay address starts with wss:// or ws://.'); return; }
   if (syncState.relays.includes(url)) { showToast('Relay already in list', 'info'); input.value = ''; return; }
   syncState.relays.push(url);
   await saveSyncState();
@@ -4894,7 +4960,7 @@ function startSyncSetup(mode) {
   };
   const btn = document.getElementById('sync-setup-finish-btn');
   if (btn) { btn.disabled = true; btn.textContent = 'Enable sync'; }
-  document.getElementById('sync-setup-modal').classList.remove('hidden');
+  openWindow('sync-setup-modal');
   syncSetupSetMode(mode || 'generate');
 }
 
@@ -4904,7 +4970,7 @@ function closeSyncSetup() {
   }
   _syncSetupState = null;
   document.getElementById('sync-setup-mode-content').innerHTML = '';
-  document.getElementById('sync-setup-modal').classList.add('hidden');
+  closeWindow('sync-setup-modal');
 }
 
 function syncSetupSetMode(mode) {
@@ -4969,10 +5035,10 @@ function syncSetupCopyNsec() {
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(nsec).then(
       () => showToast('Sync key copied', 'success'),
-      () => showToast('Copy failed - select and copy manually', 'error')
+      () => showProblem('Could not copy', 'Select the sync key and copy it yourself.')
     );
   } else {
-    showToast('Clipboard unavailable - select and copy manually', 'error');
+    showProblem('Could not copy', 'Select the sync key and copy it yourself.');
   }
 }
 
@@ -5014,7 +5080,7 @@ function syncSetupAddRelay() {
   const input = document.getElementById('sync-setup-relay-input');
   if (!input) return;
   const url = input.value.trim();
-  if (!/^wss?:\/\//.test(url)) { showToast('Relay URL must start with wss:// or ws://', 'error'); return; }
+  if (!/^wss?:\/\//.test(url)) { showProblem('Check the address', 'A relay address starts with wss:// or ws://.'); return; }
   if (_syncSetupState.relays.includes(url)) { showToast('Already added', 'info'); input.value = ''; return; }
   _syncSetupState.relays.push(url);
   input.value = '';
@@ -5135,7 +5201,7 @@ async function fetchRentcastAVM(rowId) {
   if (!rentcastApiKey) { showRentcastOnboarding(); return; }
   const row = data['real-estate'].find(r => r.id === rowId);
   if (!row) return;
-  if (!row.address || !row.address.trim()) { showToast('Enter a property address first', 'error'); return; }
+  if (!row.address || !row.address.trim()) { showProblem('No address yet', 'Enter the address of the home first.'); return; }
 
   const btn = document.getElementById(`re-avm-btn-${rowId}`);
   if (btn) { btn.disabled = true; btn.textContent = '… Fetching'; }
@@ -5146,7 +5212,7 @@ async function fetchRentcastAVM(rowId) {
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
       const msg = err.message || `API error ${res.status}`;
-      showToast(msg, 'error');
+      showProblem('No estimate', msg);
       return;
     }
     const json = await res.json();
@@ -5174,7 +5240,7 @@ async function fetchRentcastAVM(rowId) {
     }
     showToast('Estimate fetched');
   } catch(e) {
-    showToast('Failed to fetch estimate', 'error');
+    showProblem('No estimate', 'RentCast did not answer. Check your connection and try again.');
   } finally {
     if (btn) { btn.disabled = false; btn.textContent = '⬡ Fetch Estimate'; }
   }
@@ -5201,8 +5267,8 @@ function bookmarkletCode() {
   return `(function(){function gSel(el){if(el.id)return'#'+el.id;var p=[],e=el;while(e&&e!==document.body){var t=e.tagName.toLowerCase(),c=Array.from(e.classList).slice(0,2).map(function(x){return'.'+x}).join(''),sb=e.parentNode?Array.from(e.parentNode.children).filter(function(x){return x.tagName===e.tagName}):[],i=sb.indexOf(e);p.unshift(t+c+(i>0?':nth-of-type('+(i+1)+')':''));e=e.parentElement}return p.join('>')}function parse(t){return parseFloat(t.replace(/[^0-9.\\-]/g,''))||NaN}function toast(m,c){var d=document.createElement('div');d.style.cssText='position:fixed;top:16px;right:16px;z-index:999999;background:#141714;color:'+(c||'#a8d08d')+';font-family:monospace;font-size:18px;padding:12px 18px;border-radius:6px;border:1px solid '+(c||'#a8d08d')+';box-shadow:0 4px 24px rgba(0,0,0,.5)';d.textContent=m;document.body.appendChild(d);setTimeout(function(){d.remove()},3000)}function send(v,s){var p={type:'cache-balance-update',value:v,domain:location.hostname};if(s)p.selector=s;if(window.opener){window.opener.postMessage(p,'*');toast('Sent to Cache: $'+v.toLocaleString())}else toast('Open this site from Cache first','#e07070')}if(!window.opener){toast('Open this site from Cache first','#e07070');return}var done=false;function pick(){if(done)return;done=true;var ov=document.createElement('div');ov.style.cssText='position:fixed;top:20px;left:50%;transform:translateX(-50%);z-index:999999;background:#141714;color:#e8ede8;font-family:monospace;font-size:16px;padding:12px 20px;border-radius:6px;border:1px solid #2e352e;pointer-events:none;box-shadow:0 4px 24px rgba(0,0,0,.5)';ov.textContent='Click on your account balance';document.body.appendChild(ov);var hv=null,ho='';function mv(e){var t=document.elementFromPoint(e.clientX,e.clientY);if(t===hv)return;if(hv)hv.style.outline=ho;hv=t;if(hv){ho=hv.style.outline;hv.style.outline='2px solid #a8d08d'}}function ck(e){e.preventDefault();e.stopPropagation();var el=e.target,s=gSel(el),v=parse(el.textContent);if(hv)hv.style.outline=ho;document.removeEventListener('mousemove',mv,true);document.removeEventListener('click',ck,true);ov.remove();if(isNaN(v)||v<=0){toast('Could not read a number - try a different element','#e07070');return}send(v,s)}document.addEventListener('mousemove',mv,true);document.addEventListener('click',ck,true)}window.addEventListener('message',function h(e){if(!e.data||e.data.type!=='cache-balance-config')return;window.removeEventListener('message',h);if(done)return;var sel=e.data.selector;if(sel){var el=document.querySelector(sel);if(el){var v=parse(el.textContent);if(!isNaN(v)&&v>0){done=true;send(v,sel);return}}}pick()});window.opener.postMessage({type:'cache-balance-init'},'*');setTimeout(pick,1500)})()`;
 }
 
-function openAbout() { document.getElementById('about-modal').classList.remove('hidden'); }
-function closeAbout() { document.getElementById('about-modal').classList.add('hidden'); document.getElementById('ln-panel').style.display='none'; }
+function openAbout() { openWindow('about-modal'); }
+function closeAbout() { closeWindow('about-modal'); document.getElementById('ln-panel').style.display='none'; }
 
 // Semver-ish "less than" - handles 'X.Y' / 'X.Y.Z' style versions used here.
 function versionLt(a, b) {
@@ -5219,6 +5285,7 @@ function versionLt(a, b) {
 }
 
 function checkWhatsNew() {
+  if (isLocked || isChangingPw) return;
   let seen;
   try { seen = localStorage.getItem('cache-changelog-seen'); } catch (_) { return; }
   if (seen === APP_VERSION) return;
@@ -5245,11 +5312,11 @@ function checkWhatsNew() {
       list.appendChild(li);
     });
   });
-  document.getElementById('whats-new-modal').classList.remove('hidden');
+  openWindow('whats-new-modal');
 }
 function dismissWhatsNew() {
   const previousSeen = localStorage.getItem('cache-changelog-seen');
-  document.getElementById('whats-new-modal').classList.add('hidden');
+  closeWindow('whats-new-modal');
   localStorage.setItem('cache-changelog-seen', APP_VERSION);
   // Existing users upgrading past the sync release get a 2-step mini-tour.
   // Fresh installs (no previousSeen) and anyone already past SYNC_TOUR_INTRODUCED_IN skip it.
@@ -5257,8 +5324,6 @@ function dismissWhatsNew() {
     setTimeout(() => startSyncMiniTour(), 350);
   }
 }
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && !document.getElementById('about-modal').classList.contains('hidden')) closeAbout(); });
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && !document.getElementById('settings-modal').classList.contains('hidden')) closeSettings(); });
 
 const LN_ADDR = 'peerloomllc@strike.me';
 function isMobile() { return navigator.maxTouchPoints > 0 && /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent); }
@@ -5304,17 +5369,17 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
 function openBookmarkletSetup() {
   const link = document.getElementById('bookmarklet-link');
   if (link) link.href = 'javascript:' + bookmarkletCode();
-  document.getElementById('bookmarklet-modal').classList.remove('hidden');
+  openWindow('bookmarklet-modal');
 }
 function closeBookmarkletSetup() {
-  document.getElementById('bookmarklet-modal').classList.add('hidden');
+  closeWindow('bookmarklet-modal');
 }
 
 // Open institution login URL and set pending balance update
 function openBankTab(rowId, cat) {
   const row = data[cat] && data[cat].find(r => r.id === rowId);
   if (!row) return;
-  if (!row.loginUrl) { showToast('Add a login URL for this account first', 'error'); return; }
+  if (!row.loginUrl) { showProblem('No login URL yet', 'Add the login URL of this account first.'); return; }
   pendingBalanceUpdate = { rowId, cat };
   const url = bankUrl(row);
   const tab = window.open(url, '_blank');
@@ -5367,7 +5432,7 @@ window.addEventListener('message', async function(e) {
   const value = parseFloat(e.data.value);
   if (!(value > 0 && value < Infinity)) return;
   if (!known || !pendingBalanceUpdate) {
-    showToast('Click ↻ on an account first, then use the bookmarklet', 'error');
+    showProblem('No account chosen', 'Click ↻ on an account first, then use the bookmarklet.');
     return;
   }
   const pending = pendingBalanceUpdate, { rowId, cat } = pending;
@@ -5690,11 +5755,11 @@ function openLiabImport() {
     </label>`;
   }).join('');
   modal._items = items;
-  modal.classList.remove('hidden');
+  openWindow('liab-import-modal');
 }
 
 function closeLiabImport() {
-  document.getElementById('liab-import-modal').classList.add('hidden');
+  closeWindow('liab-import-modal');
   document.getElementById('liab-import-body').innerHTML = '';
   document.getElementById('liab-import-modal')._items = null;
 }
@@ -5753,7 +5818,7 @@ function buildRecRows(items) {
         <option value="quarterly"${r.frequency==='quarterly'?' selected':''}>Quarterly</option>
         <option value="annual"${r.frequency==='annual'?' selected':''}>Annual</option>
       </select></td>
-      <td class="r cf-amt-cell" data-label="Amount" onclick="startAmountEdit(this,'${r.id}')">${amtDisplay}</td>
+      <td class="r cf-amt-cell" data-label="Amount" onclick="startAmountEdit(this,'${r.id}')"><button class="row-btn">${amtDisplay}</button></td>
       <td class="r ${isInc?'accent':'red'}" data-label="Monthly">${isInc?'+':'−'}${fmtS(fx(mo))}</td>
       <td class="r cf-del-cell"><button class="cf-delete-btn" onclick="deleteRecurring('${r.id}')" title="Remove">&#x2715;</button></td>
     </tr>`;
@@ -5778,7 +5843,7 @@ function buildRecSection(dir, items, label, colorClass) {
   return `<div id="cf-rec-${dir}">
     <div class="cf-rec-section-header" onclick="toggleRecSection('${dir}')">
       <span class="cf-rec-arrow">${arrow}</span>
-      <span class="cf-rec-section-label">${label}</span>
+      <button class="cf-rec-section-label row-btn" aria-expanded="${!collapsed}">${label}</button>
       <span class="cf-rec-section-count">${items.length}</span>
       <span class="cf-rec-section-total ${colorClass}">${totalStr}</span>
     </div>
@@ -6132,11 +6197,11 @@ function recalc() {
 }
 
 // ── CHARTS ────────────────────────────────────────────────────────────────
-function TTIP(){return{backgroundColor:chartColor('#1a1e1a','#ffffff'),borderColor:chartColor('#2e352e','#d0d8d0'),borderWidth:1,titleColor:chartColor('#e8ede8','#1a1e1a'),bodyColor:chartColor('#7a8a7a','#5a6a5a'),padding:10};}
+function TTIP(){return{backgroundColor:chartColor('#1a1e1a','#ffffff'),borderColor:chartColor('#2e352e','#d0d8d0'),borderWidth:1,titleColor:chartColor('#e8ede8','#1a1e1a'),bodyColor:chartColor('#9aab9a','#4a5a4a'),padding:10};}
 function cBg(){return chartColor('#0d0f0e','#ffffff');}
 function cEmpty(){return chartColor('#252a25','#d0d8d0');}
-function cTick(){return chartColor('#4a5a4a','#8a9a8a');}
-function cTickHi(){return chartColor('#7a8a7a','#5a6a5a');}
+function cTick(){return chartColor('#7d917d','#5f705f');}
+function cTickHi(){return chartColor('#9aab9a','#4a5a4a');}
 function cGrid(){return chartColor('rgba(255,255,255,.04)','rgba(0,0,0,.06)');}
 function cGridSub(){return chartColor('rgba(255,255,255,.03)','rgba(0,0,0,.04)');}
 function cGridNone(){return chartColor('#1a1e1a','#edf0ed');}
@@ -6173,7 +6238,7 @@ function mkTable(tA,tL){
   const grand=tA+tL;
   const rows=ALL_CATS.map(c=>({c,val:catSumDisplay(c),type:ASSET_CATS.includes(c)?'Asset':'Liability',color:CAT_META[c].color,label:CAT_META[c].label})).filter(r=>r.val>0).sort((a,b)=>b.val-a.val);
   const tbody=document.getElementById('breakdownBody'); if(!tbody)return;
-  tbody.innerHTML=rows.length?rows.map(r=>{const pct=grand>0?((r.val/grand)*100).toFixed(1):'0.0';const tc=r.type==='Asset'?'#a8d08d':'#e07070';return `<tr><td><span class="swatch" style="background:${r.color}"></span>${r.label}</td><td><span style="color:${tc};font-size:15px">${r.type}</span></td><td class="val">${fmt(r.val)}</td><td class="pct">${pct}%</td></tr>`;}).join(''):`<tr><td colspan="4" style="text-align:center;color:var(--text-dim);padding:24px">No data yet - add entries in the Ledger tab</td></tr>`;
+  tbody.innerHTML=rows.length?rows.map(r=>{const pct=grand>0?((r.val/grand)*100).toFixed(1):'0.0';const tc=r.type==='Asset'?'var(--accent)':'var(--red)';return `<tr><td><span class="swatch" style="background:${r.color}"></span>${r.label}</td><td><span style="color:${tc};font-size:15px">${r.type}</span></td><td class="val">${fmt(r.val)}</td><td class="pct">${pct}%</td></tr>`;}).join(''):`<tr><td colspan="4" style="text-align:center;color:var(--text-dim);padding:24px">No data yet - add entries in the Ledger tab</td></tr>`;
 }
 function mkHistoryChart(){
   if(chartInst['hist'])chartInst['hist'].destroy();
@@ -6226,13 +6291,13 @@ function setCfSort(table, col) {
 function cfSortArrow(table, col) {
   const s = cfSort[table];
   const active = s.col === col;
-  const arrow = active ? (s.asc ? '▲' : '▼') : '▼';
+  const arrow = active ? (s.asc ? '▲' : '▼') : '⇅';
   return `<span class="cf-sort-arrow">${arrow}</span>`;
 }
 
 function cfSortTh(table, col, label, cls) {
   const active = cfSort[table].col === col ? ' active' : '';
-  return `<th class="${cls||''} sortable${active}" onclick="setCfSort('${table}','${col}')">${label}${cfSortArrow(table,col)}</th>`;
+  return `<th class="${cls||''} sortable${active}" ${active ? `aria-sort="${cfSort[table].asc?'ascending':'descending'}"` : ''} onclick="setCfSort('${table}','${col}')"><button class="row-btn">${label}${cfSortArrow(table,col)}</button></th>`;
 }
 
 function applyCfSort(table, items, getters) {
@@ -6604,9 +6669,11 @@ function setActiveScenario(id) {
   buildForecastTab();
 }
 
-function addScenario() {
-  const name = prompt('Scenario name (e.g. "College X"):');
-  if (!name || !name.trim()) return;
+const needsName = v => v.trim() ? '' : 'Enter a name.';
+
+async function addScenario() {
+  const name = await askText({ title: 'New scenario', text: 'For example "College X".', label: 'Name', ok: 'Add', check: needsName });
+  if (name === null) return;
   const id = 'sce-' + uid();
   scenarios.push({id, name: name.trim(), overrides: {}});
   activeScenarioId = id;
@@ -6614,20 +6681,20 @@ function addScenario() {
   markChanged();
 }
 
-function renameScenario(id) {
-  const s = scenarios.find(x => x.id === id);
-  if (!s) return;
-  const name = prompt('Rename scenario:', s.name);
-  if (!name || !name.trim()) return;
+async function renameScenario(id) {
+  const find = () => scenarios.find(x => x.id === id);
+  if (!find()) return;
+  const name = await askText({ title: 'Rename scenario', label: 'Name', value: find().name, ok: 'Rename', check: needsName }), s = find();
+  if (name === null || !s) return;
   s.name = name.trim();
   buildForecastTab();
   markChanged();
 }
 
-function deleteScenario(id) {
+async function deleteScenario(id) {
   const s = scenarios.find(x => x.id === id);
   if (!s) return;
-  if (!confirm(`Delete scenario "${s.name}"?`)) return;
+  if (!await ask({ title: 'Delete scenario "' + escHtml(s.name) + '"?', text: 'You cannot undo this.', ok: 'Delete', danger: true })) return;
   scenarios = scenarios.filter(x => x.id !== id);
   if (activeScenarioId === id) activeScenarioId = null;
   buildForecastTab();
@@ -6662,10 +6729,10 @@ function addForecastExtra(type) {
   }, 30);
 }
 
-function deleteForecastExtra(id) {
+async function deleteForecastExtra(id) {
   const ex = forecastExtras.find(x => x.id === id);
   if (!ex) return;
-  if (!confirm(`Delete theoretical entry "${ex.name || '(unnamed)'}"?`)) return;
+  if (!await ask({ title: 'Delete "' + escHtml(ex.name || '(unnamed)') + '"?', text: 'You cannot undo this.', ok: 'Delete', danger: true })) return;
   forecastExtras = forecastExtras.filter(x => x.id !== id);
   scenarios.forEach(s => { if (s.overrides) delete s.overrides[id]; });
   buildForecastTab();
@@ -6807,7 +6874,7 @@ function editInLedger(rowId) {
   }
   setTimeout(() => {
     const card = document.getElementById(`card-${rowId}`);
-    if (card) card.scrollIntoView({behavior:'smooth', block:'center'});
+    if (card) card.scrollIntoView({behavior: calm.matches ? 'auto' : 'smooth', block:'center'});
   }, 150);
 }
 
@@ -7365,10 +7432,10 @@ function addLiquidityExtra() {
   }, 30);
 }
 
-function deleteLiquidityExtra(id) {
+async function deleteLiquidityExtra(id) {
   const ex = (liquidityState.extras || []).find(x => x.id === id);
   if (!ex) return;
-  if (!confirm(`Delete facility "${ex.name || '(unnamed)'}"?`)) return;
+  if (!await ask({ title: 'Delete "' + escHtml(ex.name || '(unnamed)') + '"?', text: 'You cannot undo this.', ok: 'Delete', danger: true })) return;
   liquidityState.extras = liquidityState.extras.filter(x => x.id !== id);
   markChanged();
   buildLiquidityTab();
@@ -7409,7 +7476,7 @@ function toggleLiquidityStress() {
 
 function scrollToLiquiditySources() {
   const card = document.getElementById('liq-sources-card');
-  if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  if (card) card.scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth', block: 'start' });
 }
 
 function toggleLiquidityExcluded() {
@@ -7503,7 +7570,7 @@ function refreshLiquidityComputed() {
       elCredSub.textContent = `${weightedCreditApr.toFixed(2)}% weighted avg APR`;
     } else {
       const linkText = needType === 'cash-only' ? 'Set cash advance or line limits ↓' : 'Set credit limits below ↓';
-      elCredSub.innerHTML = `<a class="fc-link" onclick="scrollToLiquiditySources()">${linkText}</a>`;
+      elCredSub.innerHTML = `<button class="fc-link row-btn" onclick="scrollToLiquiditySources()">${linkText}</button>`;
     }
   }
 
@@ -7546,8 +7613,8 @@ function refreshLiquidityComputed() {
         const meta = LIQ_TIER_META[st.tier];
         let rateNote = '';
         if (st.tier === 'credit') {
-          if (st.upfrontFeePct > 0) rateNote = `<span style="display:block;font-size:11px;color:var(--red)">+${st.upfrontFeePct}% fee (${fmtS(fx(st.upfrontFee))})</span>`;
-          else if (st.promoLabel) rateNote = `<span style="display:block;font-size:11px;color:var(--gold)">${escHtml(st.promoLabel)}${st.afterPromoApr ? ' -> ' + st.afterPromoApr.toFixed(1) + '%' : ''}</span>`;
+          if (st.upfrontFeePct > 0) rateNote = `<span style="display:block;font-size:12px;color:var(--red)">+${st.upfrontFeePct}% fee (${fmtS(fx(st.upfrontFee))})</span>`;
+          else if (st.promoLabel) rateNote = `<span style="display:block;font-size:12px;color:var(--gold)">${escHtml(st.promoLabel)}${st.afterPromoApr ? ' -> ' + st.afterPromoApr.toFixed(1) + '%' : ''}</span>`;
         }
         return `<tr>
           <td class="fc-entry-name" data-label="Source">${escHtml(st.name)}${st.institution ? `<span style="color:var(--text-dim);font-size:13px;margin-left:6px">${escHtml(st.institution)}</span>` : ''}</td>
@@ -7666,9 +7733,9 @@ function buildLiquidityTab() {
       let aprCell = '<span style="color:var(--text-dim)">0%</span>';
       let subNote = '';
       if (src.kind === 'asset' && src.linkedLoanCount > 0) {
-        subNote = `<span style="display:block;font-size:11px;color:var(--gold)">-${fmtS(fx(src.linkedDebt))} in ${src.linkedLoanCount} linked policy loan${src.linkedLoanCount > 1 ? 's' : ''}</span>`;
+        subNote = `<span style="display:block;font-size:12px;color:var(--gold)">-${fmtS(fx(src.linkedDebt))} in ${src.linkedLoanCount} linked policy loan${src.linkedLoanCount > 1 ? 's' : ''}</span>`;
       } else if (src.cat === 'btc-loan' && src.colSats > 0) {
-        subNote = `<span id="liq-btc-sub-${src.id}" class="liq-blur" style="display:block;font-size:11px;color:var(--btc)">${escHtml(formatBtcLoanSubNote(src))}</span>`;
+        subNote = `<span id="liq-btc-sub-${src.id}" class="liq-blur" style="display:block;font-size:12px;color:var(--btc)">${escHtml(formatBtcLoanSubNote(src))}</span>`;
       }
       if (src.kind === 'asset' && (tierKey === 'cash' || tierKey === 'liquid')) {
         const pctVal = (ov.usablePct !== undefined && ov.usablePct !== '') ? ov.usablePct : '';
@@ -7699,7 +7766,7 @@ function buildLiquidityTab() {
         } else {
           limitCell = `<span class="liq-unit-box"><span>${fieldSign()}</span><input class="liq-u-md liq-blur" type="number" min="0" step="500" placeholder="Credit Limit" value="${escHtml(String(limVal))}" oninput="updateLiquidityCreditLimit('${src.cat}','${src.id}',this.value)"></span>`;
           const promoBadge = src.promoLabel
-            ? `<span style="display:block;font-size:11px;color:var(--gold)">${escHtml(src.promoLabel)}${src.promoMonthsLeft > 0 && src.afterPromoApr ? ' -> ' + src.afterPromoApr.toFixed(1) + '%' : ''}</span>`
+            ? `<span style="display:block;font-size:12px;color:var(--gold)">${escHtml(src.promoLabel)}${src.promoMonthsLeft > 0 && src.afterPromoApr ? ' -> ' + src.afterPromoApr.toFixed(1) + '%' : ''}</span>`
             : '';
           aprCell = `<span class="fc-ro">${src.apr.toFixed(2)}%</span>${promoBadge}`;
         }
@@ -7778,7 +7845,7 @@ function buildLiquidityTab() {
     exclBody.innerHTML = excluded.length
       ? excluded.map(src => {
           const linkTag = src.linkedPolicyName
-            ? `<span style="display:block;font-size:11px;color:var(--gold)">Linked to ${escHtml(src.linkedPolicyName)}</span>`
+            ? `<span style="display:block;font-size:12px;color:var(--gold)">Linked to ${escHtml(src.linkedPolicyName)}</span>`
             : '';
           return `<tr>
           <td class="fc-entry-name" data-label="Account"><span class="fc-cat-dot" style="background:${src.color}"></span>${escHtml(src.name)}${src.institution ? `<span style="color:var(--text-dim);font-size:13px;margin-left:6px">${escHtml(src.institution)}</span>` : ''}${linkTag}</td>
@@ -7837,8 +7904,8 @@ function loadData(){
   const raw=localStorage.getItem(STORAGE_KEY); if(!raw)return;
   try{ applyLoadedPayload(JSON.parse(raw)); }catch(e){ console.warn('Load failed',e); }
 }
-function clearAll(){
-  if(!confirm('Clear all entries? This cannot be undone.'))return;
+async function clearAll(){
+  if(!await ask({ title: 'Clear all entries?', text: 'All entries, recurring items, scenarios and the history are removed. It is final once you press Save.', ok: 'Clear', danger: true }))return;
   ALL_CATS.forEach(c=>{data[c]=[];sortState[c]=null;});
   snapshots = [];
   recurring = [];
@@ -7940,13 +8007,103 @@ function tellOldVersion(event) {
   ask({ title: 'Update your other device', text: 'Your other device has an older version of ' + APP_NAME + '. Reload it there, and check amounts you typed on it.', ok: 'OK', cancel: '' });
 }
 
+// ── For the keyboard and screen readers ──
+if (calm.matches) Chart.defaults.animation = false;
+// The part a row or header opens, and if it is open
+function areaOf(btn) { return btn.dataset.opens && document.getElementById(btn.dataset.opens); }
+function isOpen(area) { return (area.id.startsWith('rows-') ? document.getElementById(area.id.replace('rows', 'toggle')) : area).classList.contains('open'); }
+// Runs after every change of the page
+function describePage() {
+  for (const btn of document.querySelectorAll('.row-btn')) {
+    const area = areaOf(btn);
+    if (!area) continue;
+    const open = isOpen(area);
+    if (btn.getAttribute('aria-expanded') !== String(open)) btn.setAttribute('aria-expanded', open);
+    if (area.inert === open) area.inert = !open;
+  }
+  // A field is called what the text next to it says
+  for (const field of document.querySelectorAll('input:not([aria-label], [type=file], [inert] *), select:not([aria-label], [inert] *)')) {
+    if (field.labels.length) continue;
+    const cell = field.closest('td'), head = cell && cell.closest('table').tHead;
+    let name = cell && (cell.dataset.label || (head && head.rows[0].cells[cell.cellIndex] || {}).textContent) || '';
+    for (let el = field; !name && el && !el.matches('dialog, .view'); el = el.parentElement) {
+      for (let s = el.previousElementSibling; !name && s; s = s.previousElementSibling) {
+        if (!s.querySelector('input, select, button') && /[a-z]{2}/i.test(s.textContent)) name = s.textContent;
+      }
+    }
+    if (name) field.setAttribute('aria-label', name.trim().replace(/\s+/g, ' ').slice(0, 80));
+  }
+  // A button with only a sign on it is called what its tip says
+  for (const btn of document.querySelectorAll('button[title]:not([aria-label])')) {
+    if (!/[a-z]/i.test(btn.textContent)) btn.setAttribute('aria-label', btn.title);
+  }
+  // The keyboard does not reach what is behind the lock screen
+  const covered = ['lock-screen', 'pwa-install-gate'].some(id => document.getElementById(id).checkVisibility());
+  for (const el of document.body.children) {
+    if (!el.matches('#lock-screen, #pwa-install-gate, #pwa-reminder, #toast, dialog')) el.inert = covered;
+  }
+  if (!_keyDown) backToPlace();
+}
+
+// When the page draws a row again, the keyboard goes back to the same button or at least to the same row.
+// Only for someone who uses the keyboard: after a tap or a click the next key would go to the wrong place
+let _place = null, _key = '', _keyDown = false;
+function alike(area, el) { return [...area.querySelectorAll(el.classList.length ? '.' + CSS.escape(el.classList[0]) : el.tagName)]; }
+function rememberPlace(el) {
+  // A field that took the place of a button goes back to that button
+  if (!_key || el === document.body || el.closest('dialog') || (_place && !_place.el.isConnected && !el.matches('button, [role=switch]'))) return;
+  const areas = [];
+  for (let a = el.parentElement; a && a !== document.body; a = a.parentElement) {
+    const q = a.dataset.recRow ? '[data-rec-row="' + a.dataset.recRow + '"]' : a.dataset.editFor ? '[data-edit-for="' + a.dataset.editFor + '"]' : a.id ? '#' + CSS.escape(a.id) : '';
+    if (q) areas.push({ q, n: alike(a, el).indexOf(el) });
+    if (a.matches('.view')) break;
+  }
+  _place = { el, areas, text: el.textContent };
+}
+function backToPlace() {
+  if (!_place || !_key || document.activeElement !== document.body) return;
+  const win = [...document.querySelectorAll('dialog[open]')].pop();
+  if (win) { const title = win.querySelector('h2[tabindex]'); if (title) title.focus({ preventScroll: true }); return; }
+  if (_place.el.isConnected && _place.el.checkVisibility()) return;
+  const field = _place.el.matches('input, select');
+  if (field && !['Enter', 'Escape', 'Tab'].includes(_key)) return;
+  for (const { q, n } of _place.areas) {
+    let area = document.querySelector(q);
+    if (area && area.dataset.editFor && !area.checkVisibility()) area = area.previousElementSibling;
+    if (!area || !area.checkVisibility()) continue;
+    const same = alike(area, _place.el), named = same.filter(b => _place.text && b.textContent === _place.text);
+    let to = [named.length === 1 && named[0], same[n], area.querySelector('.row-btn'), area.querySelector('button')].find(b => b && b.checkVisibility());
+    if (!to) continue;
+    if (field && _key === 'Tab') { // the field was left, so go on to the next one
+      const all = [...document.querySelectorAll('a[href], button, input, select, summary, [tabindex="0"]')].filter(e => !e.disabled && e.checkVisibility() && !e.closest('[inert]'));
+      to = all[all.indexOf(to) + (_shift ? -1 : 1)] || to;
+    }
+    _place = null;
+    to.focus({ preventScroll: true });
+    return;
+  }
+}
+let _shift = false;
+document.addEventListener('focusin', e => rememberPlace(e.target));
+document.addEventListener('pointerdown', () => { _key = ''; _place = null; }, true);
+// Not while a key is down, or the key would press the button it lands on
+document.addEventListener('keydown', e => { _key = e.key; _shift = e.shiftKey; _keyDown = true; rememberPlace(document.activeElement || document.body); }, true);
+document.addEventListener('keyup', () => { _keyDown = false; setTimeout(backToPlace); }, true);
+window.addEventListener('blur', () => { _keyDown = false; });
+new MutationObserver(describePage).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'style'] });
+
+// ── Windows ──
+// The browser keeps the keyboard inside, closes with Esc and Back and returns to where it was
+function openWindow(id) { const d = document.getElementById(id); if (!d.open) d.showModal(); }
+function closeWindow(id) { document.getElementById(id).close(); }
+
 // ── One card for questions ──
 // Resolves to the picked value (true without options), or to null for Cancel, Esc and Back. Texts are HTML.
-let _askDone = null;
+let _askDone = null, _askWait = 0;
 function ask({ title, text, options, pick, extra = '', ok, cancel = 'Cancel', danger }) {
   answer(null);
   const d = document.getElementById('ask-dialog');
-  d.innerHTML = '<h2 id="ask-title">' + title + '</h2><p>' + text + '</p>' + extra +
+  d.innerHTML = '<h2 id="ask-title">' + title + '</h2>' + (text ? '<p id="ask-text">' + text + '</p>' : '') + extra +
     (options || []).map(o => '<label class="ask-option"><input type="radio" name="ask" value="' + o.value + '"' + (o.value === pick ? ' checked' : '') +
       ' onchange="document.getElementById(\'ask-ok\').disabled=false"><span>' + o.html + '</span></label>').join('') +
     '<div class="keep-buttons">' + (cancel ? '<button onclick="answer(null)">' + cancel + '</button>' : '') +
@@ -7954,6 +8111,11 @@ function ask({ title, text, options, pick, extra = '', ok, cancel = 'Cancel', da
     (options && !pick ? ' disabled' : '') + '>' + ok + '</button></div>';
   d.onclose = () => { if (!d.open) answer(null); };
   d.showModal();
+  // The key press or the double tap that opened this card does not answer it too
+  if (window.event && event.type === 'keydown') event.preventDefault();
+  d.style.pointerEvents = 'none';
+  clearTimeout(_askWait);
+  _askWait = setTimeout(() => { d.style.pointerEvents = ''; }, 500);
   return new Promise(resolve => { _askDone = resolve; });
 }
 function answer(value) {
@@ -7965,32 +8127,43 @@ function answer(value) {
   if (done) done(value);
 }
 
-// Asks for the app password. Resolves to true once it is right, or to null
-function askPassword(title, text, okLabel) {
-  const done = ask({ title, text, ok: okLabel, extra:
-    '<label class="lock-label" for="ask-pw">App password</label>' +
-    '<input class="lock-input" type="password" id="ask-pw" autocomplete="current-password">' +
-    '<div class="lock-error" id="ask-pw-error" role="alert"></div>' });
-  const input = document.getElementById('ask-pw'), ok = document.getElementById('ask-ok'), error = document.getElementById('ask-pw-error');
-  const check = async () => {
-    if (ok.disabled) return;
-    if (!input.value) { error.textContent = 'Enter your app password.'; input.focus(); return; }
-    ok.disabled = true;
+// For everything that did not work. The text is plain, not HTML
+function showProblem(title, text) { return isLocked ? null : ask({ title, text: escHtml(text), ok: 'OK', cancel: '' }); }
+
+// Asks for one line of text. check gives back what is wrong with it, or ''. Resolves to the text, or to null
+function askText({ title, text, label, value = '', type = 'text', ok, check }) {
+  const done = ask({ title, text, ok, extra:
+    '<label class="lock-label" for="ask-input">' + label + '</label>' +
+    '<input class="lock-input" type="' + type + '" id="ask-input" autocomplete="' + (type === 'password' ? 'current-password' : 'off') + '">' +
+    '<div class="lock-error" id="ask-error" role="alert"></div>' });
+  const input = document.getElementById('ask-input'), go = document.getElementById('ask-ok'), error = document.getElementById('ask-error');
+  input.value = value;
+  const submit = async () => {
+    if (go.disabled) return;
+    go.disabled = true;
     error.textContent = '';
-    try {
-      await openStored(input.value);
-      if (input.isConnected) answer(true);
-    } catch (e) {
-      ok.disabled = false;
-      error.textContent = e.plain ? e.message : 'The password could not be checked. Reload the page and try again.';
-      input.value = '';
-      input.focus();
-    }
+    const problem = await check(input.value);
+    if (!input.isConnected) return; // answered or locked meanwhile
+    if (!problem) { answer(input.value); return; }
+    go.disabled = false;
+    error.textContent = problem;
+    if (type === 'password') input.value = '';
+    input.focus();
   };
-  ok.onclick = check;
-  input.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); check(); } };
+  go.onclick = submit;
+  input.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); submit(); } };
+  input.select();
   input.focus();
   return done;
+}
+
+// Resolves to true once the app password is right, or to null
+function askPassword(title, text, ok) {
+  return askText({ title, text, ok, label: 'App password', type: 'password', check: async pw => {
+    if (!pw) return 'Enter your app password.';
+    try { await openStored(pw); return ''; }
+    catch (e) { return e.plain ? e.message : 'The password could not be checked. Reload the page and try again.'; }
+  } }).then(pw => pw === null ? null : true);
 }
 
 // For a button right below the text it copies
@@ -8309,8 +8482,8 @@ function showExportPasswordPrompt(){
     '<input type="password" class="settings-input" id="export-pw2" placeholder="Confirm password" aria-label="Repeat the password" autocomplete="new-password">'+
     '<div class="lock-error" id="export-pw-error" role="alert"></div>'+
     '<div class="form-actions">'+
-    '<button class="form-btn" id="export-pw-go" onclick="confirmEncryptedExport()">Encrypt</button>'+
-    '<button class="form-btn cancel" onclick="cancelEncryptedExport()">Cancel</button></div></div>';
+    '<button class="form-btn cancel" onclick="cancelEncryptedExport()">Cancel</button>'+
+    '<button class="form-btn" id="export-pw-go" onclick="confirmEncryptedExport()">Encrypt</button></div></div>';
   showPasswordHint('export-strength','');
   const pw1=document.getElementById('export-pw'),pw2=document.getElementById('export-pw2');
   pw1.addEventListener('keydown',e=>{if(e.key==='Enter')pw2.focus();});
@@ -8357,10 +8530,10 @@ function handleImportFile(event){
   reader.onload=e=>{
     let p;
     try{ p=JSON.parse(e.target.result); }
-    catch(err){ showToast('Failed to parse JSON file','error'); console.error(err); event.target.value=''; return; }
+    catch(err){ showProblem('Import did not work', 'This file cannot be read. Choose a JSON file you exported from Cache.'); console.error(err); event.target.value=''; return; }
     event.target.value='';
     if(p&&p._cache===ENC_EXPORT_MAGIC){
-      if(p.version>ENC_EXPORT_VERSION){showToast('That backup was written by a newer version of Cache','error');return;}
+      if(p.version>ENC_EXPORT_VERSION){showProblem('Import did not work', 'A newer version of Cache made this backup. Reload the page to get the newest version, then try again.');return;}
       pendingEncryptedBackup=p;
       showImportPasswordPrompt(p);
       return;
@@ -8372,15 +8545,15 @@ function handleImportFile(event){
 
 // Restores a decoded backup, whichever way it arrived: a plain file, or the
 // plaintext out of an encrypted one.
-function applyImportedPayload(p){
+async function applyImportedPayload(p){
   try{
-    if(p&&p._masked){showToast('That backup has masked amounts and cannot be restored','error');return;}
+    if(p&&p._masked){showProblem('Import did not work', 'The amounts in this backup are masked, so it cannot be restored.');return;}
     p=cleanPayload(p);
     const incoming=p.data||p;
     if(incoming.crypto&&!incoming.bitcoin)incoming.bitcoin=incoming.crypto;
     const finalKeys=ALL_CATS.filter(c=>Array.isArray(incoming[c]));
-    if(finalKeys.length===0){showToast('Invalid JSON: no recognized categories found','error');return;}
-    if(!confirm(`Import will replace current data with ${finalKeys.length} categories from the file. Continue?`))return;
+    if(finalKeys.length===0){showProblem('Import did not work', 'There is no Cache ledger in this file.');return;}
+    if(!await ask({ title: 'Replace your ledger?', text: 'The file takes the place of everything in this ledger. It is final once you press Save.', ok: 'Replace', danger: true }))return;
     ALL_CATS.forEach(c=>{
       data[c]=incoming[c]||[];
       data[c].forEach(row => applyProjectionDefaults(row, c));
@@ -8403,7 +8576,7 @@ function applyImportedPayload(p){
     renderAll(); recalc(); buildCashFlowTab(); markChanged();
     showToast(`Imported ${finalKeys.length} categories`,'success');
     askOldAmounts();
-  }catch(err){showToast('Failed to import JSON file','error');console.error(err);}
+  }catch(err){showProblem('Import did not work', 'Something in this file cannot be read.');console.error(err);}
 }
 
 function showImportPasswordPrompt(env){
@@ -8414,8 +8587,8 @@ function showImportPasswordPrompt(env){
     '<input type="password" class="settings-input" id="import-pw" placeholder="Backup password" autocomplete="current-password">'+
     '<div class="lock-error" id="import-pw-error"></div>'+
     '<div class="form-actions">'+
-    '<button class="form-btn" id="import-pw-go" onclick="confirmImportDecrypt()">Unlock</button>'+
-    '<button class="form-btn cancel" onclick="cancelBackupImport()">Cancel</button></div></div>';
+    '<button class="form-btn cancel" onclick="cancelBackupImport()">Cancel</button>'+
+    '<button class="form-btn" id="import-pw-go" onclick="confirmImportDecrypt()">Unlock</button></div></div>';
   const input=document.getElementById('import-pw');
   input.addEventListener('keydown',e=>{if(e.key==='Enter')confirmImportDecrypt();});
   input.focus();
@@ -8470,6 +8643,7 @@ async function confirmImportDecrypt(){
 let toastTimer;
 function showToast(msg,type=''){
   const el=document.getElementById('toast');
+  if(el.showPopover){ if(el.matches(':popover-open'))el.hidePopover(); el.showPopover(); } // above an open window
   el.textContent=msg; el.className='toast show'+(type?' '+type:'');
   clearTimeout(toastTimer); toastTimer=setTimeout(()=>el.className='toast',2500);
 }
