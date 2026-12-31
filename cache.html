@@ -512,7 +512,7 @@
   .liq-excl-toggle:hover{color:var(--text);background:rgba(255,255,255,.03)}
 
   /* ── TOAST ── */
-  dialog.window{position:fixed;inset:0;z-index:999;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;overflow:hidden;color:inherit;background:rgba(0,0,0,0.6);align-items:center;justify-content:center}
+  dialog.window{position:fixed;inset:0;z-index:999;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;overflow:hidden;color:inherit;background:rgba(0,0,0,0.6);align-items:center;justify-content:center}
   dialog.window[open]{display:flex;animation:fadeIn .15s ease}
   dialog.window::backdrop{background:none}
   dialog.window h2{margin:0;outline:none}
@@ -2042,7 +2042,7 @@ const CHANGELOG = [
     'Cache follows the text size set on your phone, and long names go to a second line instead of being cut off',
     'Buttons and fields are easier to hit with a finger',
     'Questions and problems show in one kind of window, with Cancel always on the left. A problem no longer disappears before you can read it',
-    'You can use everything with the keyboard, and screen readers announce windows, fields and buttons',
+    'You can use the app with the keyboard, and screen readers announce windows, fields and buttons',
     'Animations stop if your phone or computer asks for less motion',
     'Update Prices has its own place and no longer covers the name next to it',
   ]},
@@ -8022,7 +8022,7 @@ function describePage() {
     if (area.inert === open) area.inert = !open;
   }
   // A field is called what the text next to it says
-  for (const field of document.querySelectorAll('input:not([aria-label]):not([type=file]), select:not([aria-label])')) {
+  for (const field of document.querySelectorAll('input:not([aria-label], [type=file], [inert] *), select:not([aria-label], [inert] *)')) {
     if (field.labels.length) continue;
     const cell = field.closest('td'), head = cell && cell.closest('table').tHead;
     let name = cell && (cell.dataset.label || (head && head.rows[0].cells[cell.cellIndex] || {}).textContent) || '';
@@ -8045,13 +8045,13 @@ function describePage() {
   if (!_keyDown) backToPlace();
 }
 
-// When the page draws a row again, the keyboard goes back to the same button or at least to the same row
-let _place = null, _keyDown = false;
+// When the page draws a row again, the keyboard goes back to the same button or at least to the same row.
+// Only for someone who uses the keyboard: after a tap or a click the next key would go to the wrong place
+let _place = null, _key = '', _keyDown = false;
 function alike(area, el) { return [...area.querySelectorAll(el.classList.length ? '.' + CSS.escape(el.classList[0]) : el.tagName)]; }
-document.addEventListener('focusin', e => {
-  const el = e.target;
+function rememberPlace(el) {
   // A field that took the place of a button goes back to that button
-  if (el.closest('dialog') || (_place && !_place.el.isConnected && !el.matches('button, [role=switch]'))) return;
+  if (!_key || el === document.body || el.closest('dialog') || (_place && !_place.el.isConnected && !el.matches('button, [role=switch]'))) return;
   const areas = [];
   for (let a = el.parentElement; a && a !== document.body; a = a.parentElement) {
     const q = a.dataset.recRow ? '[data-rec-row="' + a.dataset.recRow + '"]' : a.dataset.editFor ? '[data-edit-for="' + a.dataset.editFor + '"]' : a.id ? '#' + CSS.escape(a.id) : '';
@@ -8059,23 +8059,35 @@ document.addEventListener('focusin', e => {
     if (a.matches('.view')) break;
   }
   _place = { el, areas, text: el.textContent };
-});
+}
 function backToPlace() {
-  if (!_place || document.activeElement !== document.body) return;
+  if (!_place || !_key || document.activeElement !== document.body) return;
   const win = [...document.querySelectorAll('dialog[open]')].pop();
-  if (win) { const title = win.querySelector('h2[tabindex]'); if (title) title.focus(); return; }
+  if (win) { const title = win.querySelector('h2[tabindex]'); if (title) title.focus({ preventScroll: true }); return; }
   if (_place.el.isConnected && _place.el.checkVisibility()) return;
+  const field = _place.el.matches('input, select');
+  if (field && !['Enter', 'Escape', 'Tab'].includes(_key)) return;
   for (const { q, n } of _place.areas) {
     let area = document.querySelector(q);
     if (area && area.dataset.editFor && !area.checkVisibility()) area = area.previousElementSibling;
     if (!area || !area.checkVisibility()) continue;
-    const same = alike(area, _place.el);
-    const to = [same.find(b => _place.text && b.textContent === _place.text), same[n], area.querySelector('.row-btn'), area.querySelector('button')].find(b => b && b.checkVisibility());
-    if (to) { to.focus({ preventScroll: true }); return; }
+    const same = alike(area, _place.el), named = same.filter(b => _place.text && b.textContent === _place.text);
+    let to = [named.length === 1 && named[0], same[n], area.querySelector('.row-btn'), area.querySelector('button')].find(b => b && b.checkVisibility());
+    if (!to) continue;
+    if (field && _key === 'Tab') { // the field was left, so go on to the next one
+      const all = [...document.querySelectorAll('a[href], button, input, select, summary, [tabindex="0"]')].filter(e => !e.disabled && e.checkVisibility() && !e.closest('[inert]'));
+      to = all[all.indexOf(to) + (_shift ? -1 : 1)] || to;
+    }
+    _place = null;
+    to.focus({ preventScroll: true });
+    return;
   }
 }
+let _shift = false;
+document.addEventListener('focusin', e => rememberPlace(e.target));
+document.addEventListener('pointerdown', () => { _key = ''; _place = null; }, true);
 // Not while a key is down, or the key would press the button it lands on
-document.addEventListener('keydown', () => { _keyDown = true; }, true);
+document.addEventListener('keydown', e => { _key = e.key; _shift = e.shiftKey; _keyDown = true; rememberPlace(document.activeElement || document.body); }, true);
 document.addEventListener('keyup', () => { _keyDown = false; setTimeout(backToPlace); }, true);
 window.addEventListener('blur', () => { _keyDown = false; });
 new MutationObserver(describePage).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'style'] });
@@ -8087,7 +8099,7 @@ function closeWindow(id) { document.getElementById(id).close(); }
 
 // ── One card for questions ──
 // Resolves to the picked value (true without options), or to null for Cancel, Esc and Back. Texts are HTML.
-let _askDone = null;
+let _askDone = null, _askWait = 0;
 function ask({ title, text, options, pick, extra = '', ok, cancel = 'Cancel', danger }) {
   answer(null);
   const d = document.getElementById('ask-dialog');
@@ -8099,6 +8111,11 @@ function ask({ title, text, options, pick, extra = '', ok, cancel = 'Cancel', da
     (options && !pick ? ' disabled' : '') + '>' + ok + '</button></div>';
   d.onclose = () => { if (!d.open) answer(null); };
   d.showModal();
+  // The key press or the double tap that opened this card does not answer it too
+  if (window.event && event.type === 'keydown') event.preventDefault();
+  d.style.pointerEvents = 'none';
+  clearTimeout(_askWait);
+  _askWait = setTimeout(() => { d.style.pointerEvents = ''; }, 500);
   return new Promise(resolve => { _askDone = resolve; });
 }
 function answer(value) {
@@ -8111,7 +8128,7 @@ function answer(value) {
 }
 
 // For everything that did not work. The text is plain, not HTML
-function showProblem(title, text) { return ask({ title, text: escHtml(text), ok: 'OK', cancel: '' }); }
+function showProblem(title, text) { return isLocked ? null : ask({ title, text: escHtml(text), ok: 'OK', cancel: '' }); }
 
 // Asks for one line of text. check gives back what is wrong with it, or ''. Resolves to the text, or to null
 function askText({ title, text, label, value = '', type = 'text', ok, check }) {
