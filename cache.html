@@ -1113,8 +1113,8 @@
     <div>
       <div class="settings-section-label" style="margin-bottom:8px">Sync code</div>
       <div style="display:flex;gap:8px">
-        <button class="settings-close-btn" id="sync-mode-generate" onclick="syncSetupSetMode('generate')" style="flex:1">New sync code</button>
-        <button class="settings-close-btn" id="sync-mode-paste" onclick="syncSetupSetMode('paste')" style="flex:1">I have a code</button>
+        <button class="settings-close-btn" id="sync-mode-generate" onclick="syncSetupSetMode('generate')" style="flex:1;padding-left:8px;padding-right:8px">New sync code</button>
+        <button class="settings-close-btn" id="sync-mode-paste" onclick="syncSetupSetMode('paste')" style="flex:1;padding-left:8px;padding-right:8px">I have a code</button>
       </div>
     </div>
     <hr class="about-divider">
@@ -4717,6 +4717,10 @@ async function syncRound(st, sk, copy, opts) {
     return syncReport(st, false, 'No answer from ' + relayNames(found.silent) + '. Cache tries again at the next save or unlock.');
   }
 
+  if (!event && st.lastSyncedEventId && !opts.force) {
+    return syncReport(st, false, 'There is no copy on your servers any more. If you changed the servers on another device, make the same change here under Advanced. If not, tap Send mine.');
+  }
+
   let isNew = !!event && event.id !== st.lastSyncedEventId && event.created_at >= st.lastSyncedEventTime;
   if (isNew && event.content === '') {
     if (here()) await stopSyncHere('Sync was turned off on another device. The ledger on this device is kept.');
@@ -4836,17 +4840,21 @@ function removeSyncedCopy() {
   return run;
 }
 
-// Ask a server that left the list to delete its copy. Resolves to true when it has none any more.
+// Ask a server that left the list to delete its copy, but only when all others have one that is at least as new.
+// Resolves to { gone, missing }: missing are the servers without the newest copy.
 // The empty copy is not used here: it would turn sync off on the other devices.
-function removeCopyFrom(url) {
+function removeCopyFrom(url, others) {
   const sk = currentNsec.slice(), pubkeyHex = NostrTools.getPublicKey(sk);
   const run = _syncTurn.then(async () => {
     const look = await fetchLatestSyncEvent([url], pubkeyHex, 'all');
-    if (!look.event) return !look.silent.length;
-    await publishSyncEvent([url], deleteRequest(sk, pubkeyHex, Math.max(Math.floor(Date.now() / 1000), look.event.created_at)));
+    if (!look.event) return { gone: !look.silent.length, missing: [] };
+    const { answers } = await fetchLatestSyncEvent(others, pubkeyHex, 'all');
+    const missing = others.filter(u => !answers.some(a => a.url === u && a.ok && a.event && a.event.created_at >= look.event.created_at));
+    if (missing.length) return { gone: false, missing };
+    await publishSyncEvent([url], deleteRequest(sk, pubkeyHex, look.event.created_at));
     const after = await fetchLatestSyncEvent([url], pubkeyHex, 'all');
-    return !after.event && !after.silent.length;
-  }).catch(() => false).finally(() => sk.fill(0));
+    return { gone: !after.event && !after.silent.length, missing };
+  }).catch(() => ({ gone: false, missing: [] })).finally(() => sk.fill(0));
   _syncTurn = run;
   return run;
 }
@@ -4868,7 +4876,7 @@ function shortHistory() {
 async function shortenHistory() {
   if (!await ask({
     title: 'Shorten old history?',
-    text: 'Cache keeps the last point of every month for everything older than a year. The last 12 months and your accounts stay as they are. You cannot undo this, so save a backup first.',
+    text: 'Cache keeps the last point of every month for everything older than a year. The last 12 months and your accounts stay as they are. This happens on all your devices and cannot be undone, so save a backup first.',
     extra: '<button class="ask-wide" onclick="backupHistory(this)">Save a backup</button>',
     ok: 'Shorten', danger: true
   }) || isLocked) return;
@@ -4955,17 +4963,23 @@ async function addSyncRelay() {
 
 async function removeSyncRelay(url) {
   const name = relayNames([url]);
-  if (!await ask({ title: 'Remove this server?', text: escHtml(name) + ' gets no more copies from this device, and Cache asks it to remove the locked copy it has. Your other devices keep using it until you remove it there too.', ok: 'Remove' })) return;
-  if (!currentNsec || !syncState.relays.includes(url)) return;
-  syncState.relays = (syncState.relays || []).filter(r => r !== url);
+  const last = () => syncState.relays.length < 2 && !!showProblem('Add another server first', 'Sync needs at least one server. If you want to stop syncing, turn sync off.');
+  if (last() || !await ask({ title: 'Remove this server?', text: escHtml(name) + ' gets no more copies from this device, and Cache asks it to remove the locked copy it has. If you use other devices, make sure first that they have one of your other servers in their list.', ok: 'Remove' })) return;
+  if (!currentNsec) return;
+  showToast('Removing the server…');
+  await syncNow({ force: true }); // the other servers get the newest copy first
+  if (!currentNsec || !syncState.relays.includes(url) || last()) return;
+  syncState.relays = syncState.relays.filter(r => r !== url);
   syncMissed = syncMissed.filter(r => r !== url);
-  const gone = removeCopyFrom(url);
+  const asked = removeCopyFrom(url, syncState.relays.slice());
   await saveSyncState();
   renderSyncSettings();
-  const ok = await gone;
-  if (isLocked) return;
-  if (ok) showToast('Server removed', 'success');
-  else showProblem('A copy may still be there', name + ' is no longer in the list, but it did not confirm that the locked copy is gone.');
+  const { gone, missing } = await asked;
+  if (gone) { if (!isLocked) showToast('Server removed', 'success'); return; }
+  while (_askDone) await new Promise(r => setTimeout(r, 300)); // another question is open
+  showProblem(missing.length ? 'The copy there stays' : 'A copy may still be there', name + ' is no longer in the list. ' + (missing.length
+    ? 'Its locked copy stays, because these servers do not have your last change yet: ' + relayNames(missing) + '.'
+    : 'It did not confirm that the locked copy is gone.'));
 }
 
 function disableSync() { renderSyncOff(''); }
