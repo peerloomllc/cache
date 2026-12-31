@@ -890,7 +890,7 @@
     /* Modals: full-width on small screens */
     .settings-card,.about-card,.bm-card,.onboarding-card,.lock-card,.pwa-gate-card,.liab-import-card,.whats-new-card{max-width:calc(100vw - 32px);padding:24px 20px;max-height:85vh;overflow-y:auto}
     .form-actions{width:100%;justify-content:center;gap:12px}
-    .form-actions .form-btn{flex:1 1 0;max-width:200px;min-width:0;padding:9px 10px}
+    .form-actions .form-btn{flex:1 1 0;max-width:200px;min-width:0;padding:9px 10px;white-space:normal}
     .about-card{max-height:80vh;gap:12px}
     .about-card .about-body{font-size:14px;line-height:1.5}
     .about-card .about-link{font-size:15px;padding:7px 10px}
@@ -1113,8 +1113,8 @@
     <div>
       <div class="settings-section-label" style="margin-bottom:8px">Sync code</div>
       <div style="display:flex;gap:8px">
-        <button class="settings-close-btn" id="sync-mode-generate" onclick="syncSetupSetMode('generate')" style="flex:1;padding-left:8px;padding-right:8px">New sync code</button>
-        <button class="settings-close-btn" id="sync-mode-paste" onclick="syncSetupSetMode('paste')" style="flex:1;padding-left:8px;padding-right:8px">I have a code</button>
+        <button class="settings-close-btn" id="sync-mode-generate" onclick="syncSetupSetMode('generate')" style="flex:1;white-space:normal;padding-left:8px;padding-right:8px">New sync code</button>
+        <button class="settings-close-btn" id="sync-mode-paste" onclick="syncSetupSetMode('paste')" style="flex:1;white-space:normal;padding-left:8px;padding-right:8px">I have a code</button>
       </div>
     </div>
     <hr class="about-divider">
