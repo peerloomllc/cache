@@ -450,11 +450,17 @@
   body[data-privacy="on"] .liq-blur,
   body[data-privacy="on"] .privacy-amt,
   body[data-privacy="on"] .liq-chart-wrap,
+  body[data-privacy="on"] .liab-import-amt,
+  body[data-privacy="on"] .pay-inline input:not(:focus):not(:placeholder-shown),
+  body[data-privacy="on"] .entry-card input.field-input.mono:not([max]):not(:focus):not(:placeholder-shown),
   body[data-privacy="on"] .chart-card .chart-body{
     filter:blur(8px);
     transition:filter .25s ease;
     user-select:none;
   }
+  /* A field is readable while you are in it. Two rules, so that a browser without :has() still hides everything */
+  body[data-privacy="on"] .liq-blur:focus{filter:none}
+  body[data-privacy="on"] td:has(input:focus){filter:none !important}
 
   /* ── CREDIT CARD COLLAPSIBLE PROMO & CASH ADVANCE DRAWER ── */
   .cc-adv-wrap{grid-column:1/-1;margin-top:2px}
@@ -2025,7 +2031,7 @@ const STORAGE_META   = 'cache-v1-meta';  // salt of ledgers last saved before 1.
     });
   } catch (_) {} // the lock screen says that storage is blocked
 })();
-const APP_VERSION = '1.18';
+const APP_VERSION = '1.18.1';
 const calm = matchMedia('(prefers-reduced-motion: reduce)'); // someone who wants less motion
 // Text follows the text size set on the phone, up to 140%
 function followTextSize() {
@@ -2043,6 +2049,10 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) foll
 const APP_NAME    = 'Cache';
 const FILE_NAME   = 'cache'; // start of the names of exported files
 const CHANGELOG = [
+  { version: '1.18.1', items: [
+    'Privacy mode also hides the amounts inside an opened account, the home estimate, your Bitcoin collateral and amounts in short messages',
+    'In privacy mode you can read an amount field while you are in it',
+  ]},
   { version: '1.18', items: [
     'Sync is easier to understand: one sync code for all your devices, with the buttons "Get the latest" and "Send mine". The list of servers moved to Advanced',
     'If your ledger gets too large to sync, Cache can shorten the history that is older than a year. It asks you first',
@@ -3829,7 +3839,7 @@ function applyPayment(cat, id, val) {
   if (BTC_LIAB_CATS.has(cat)) delete row._lastComputed;
   renderRows(cat); recalc(); markChanged();
   if (cat === 'mortgage') renderRows('real-estate');
-  showToast(`Payment of ${fmt(fx(amount))} applied - balance now ${fmt(fx(row.value))}`, 'success');
+  showToast(privacyMode ? 'Payment applied' : `Payment of ${fmt(fx(amount))} applied - balance now ${fmt(fx(row.value))}`, 'success');
 }
 
 function deleteRow(cat, id) {
@@ -4080,7 +4090,7 @@ function buildDetailFields(cat, row, isBtc, isBtcLoan, isSimple) {
       <div class="field-group" style="grid-column:span 2">
         <div class="field-label" style="color:var(--btc)">Auto-Calculated from Bitcoin-Backed Loans</div>
         <div style="font-size:16px;color:var(--text-muted);line-height:1.6">
-          Total collateral across <strong>${loanCount}</strong> loan${loanCount!==1?'s':''}: <span class="mono" style="color:var(--text)">${displayVal} ${btcUnit==='btc'?'BTC':'sats'}</span>${usd>0?' ≈ '+fmtS(usd):''}
+          Total collateral across <strong>${loanCount}</strong> loan${loanCount!==1?'s':''}: <span class="privacy-amt"><span class="mono" style="color:var(--text)">${displayVal} ${btcUnit==='btc'?'BTC':'sats'}</span>${usd>0?' ≈ '+fmtS(usd):''}</span>
           <br><span style="font-size:15px">This entry updates automatically when you change collateral amounts on your BTC-backed loans.</span>
         </div>
       </div>
@@ -4240,7 +4250,7 @@ function buildDetailFields(cat, row, isBtc, isBtcLoan, isSimple) {
   const valueField = isComputed
     ? `<div class="field-group">
         <div class="field-label">Balance (${fieldSign()})</div>
-        <div class="field-input mono" id="computed-val-${id}" style="background:transparent;border-color:var(--border);color:var(--accent);cursor:default">${row.value!==''?fmt(fx(parseFloat(row.value)||0)):'—'}</div>
+        <div class="field-input mono privacy-amt" id="computed-val-${id}" style="background:transparent;border-color:var(--border);color:var(--accent);cursor:default">${row.value!==''?fmt(fx(parseFloat(row.value)||0)):'—'}</div>
         <span class="holdings-mode">
           <button onclick="setHoldingsMode('${cat}','${id}','manual')">Manual</button>
           <button class="active" onclick="setHoldingsMode('${cat}','${id}','computed')">Holdings</button>
@@ -5278,8 +5288,8 @@ function buildAvmResult(row, id) {
   const conf = avm.confidence ? ` · ${avm.confidence} confidence` : '';
   const fetched = avm.fetchedAt ? 'Fetched ' + new Date(avm.fetchedAt).toLocaleDateString() : '';
   return `<div class="avm-result" id="re-avm-result-${id}">
-    <div class="avm-price">${fmt(avm.price)}</div>
-    <div class="avm-range">Range: ${fmt(avm.priceRangeLow)} – ${fmt(avm.priceRangeHigh)}${conf}</div>
+    <div class="avm-price privacy-amt">${fmt(avm.price)}</div>
+    <div class="avm-range">Range: <span class="privacy-amt">${fmt(avm.priceRangeLow)} – ${fmt(avm.priceRangeHigh)}</span>${conf}</div>
     <div class="avm-meta">${fetched}</div>
     <div class="avm-actions">
       <button class="avm-use-btn" onclick="useAvmValue('${id}')">Use this value</button>
@@ -5350,7 +5360,7 @@ function useAvmValue(rowId) {
   document.getElementById(`re-avm-result-${rowId}`)?.remove();
   updateCardDisplay(rowId, 'real-estate');
   recalc(); markChanged();
-  showToast('Value updated to ' + fieldSign() + price.toLocaleString());
+  showToast(privacyMode ? 'Value updated' : 'Value updated to ' + fieldSign() + price.toLocaleString());
 }
 
 // ── BOOKMARKLET ───────────────────────────────────────────────────────────────
@@ -5532,7 +5542,7 @@ window.addEventListener('message', async function(e) {
   if (!sameSite) {
     const yes = await ask({
       title: 'Balance from another website',
-      text: '<strong>' + escHtml(new URL(e.origin).hostname) + '</strong> sent a balance of <strong>' + escHtml(fmt(fx(typed('value', value)))) + '</strong> for ' + (escHtml(row.name) || 'this account') +
+      text: '<strong>' + escHtml(new URL(e.origin).hostname) + '</strong> sent a balance of <strong class="privacy-amt">' + escHtml(fmt(fx(typed('value', value)))) + '</strong> for ' + (escHtml(row.name) || 'this account') +
         '. The login address of the account is on ' + (escHtml(bankSite) || 'another website') + '. Use this balance only if you know the website.',
       ok: 'Use it'
     });
@@ -5548,7 +5558,7 @@ window.addEventListener('message', async function(e) {
   // Update the value input in case the detail panel is open
   const input = document.getElementById(`detail-${rowId}`)?.querySelector('input[type="number"]');
   if (input) input.value = value;
-  showToast('Balance updated to ' + fmt(fx(row.value)), 'success');
+  showToast(privacyMode ? 'Balance updated' : 'Balance updated to ' + fmt(fx(row.value)), 'success');
 });
 
 function renderAll() {
